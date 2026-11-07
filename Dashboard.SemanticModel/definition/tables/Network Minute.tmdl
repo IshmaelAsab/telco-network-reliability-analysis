@@ -1,0 +1,84 @@
+/// Call detail record counts per tower per minute (grain: Date x Time Key x Tower). Sparse: minutes with no events have no row. Source: cdr_stream_minute_gold.csv.
+table 'Network Minute'
+	lineageTag: 3bc30776-8cdc-47b3-b4ed-e935ef97e397
+
+	/// Foreign key to Date.
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: cf8eacf8-27de-4b1a-b327-a423a7663da3
+		sourceColumn: Date
+
+	/// Foreign key to Time.
+	column 'Time Key'
+		dataType: int64
+		isHidden
+		lineageTag: fc577b83-b54d-427f-af36-917e356a831f
+		summarizeBy: none
+		sourceColumn: Time Key
+
+	/// Foreign key to Tower.
+	column 'Tower ID'
+		dataType: string
+		isHidden
+		lineageTag: e244124c-a7c3-41a5-8185-ccf6d7c5bae4
+		sourceColumn: Tower ID
+
+	/// Answered events.
+	column Answered
+		dataType: int64
+		isHidden
+		lineageTag: 5896a5eb-3f7c-4e57-aa16-95767cdc54aa
+		sourceColumn: Answered
+
+	/// Dropped events.
+	column Dropped
+		dataType: int64
+		isHidden
+		lineageTag: 4a5486f9-c2af-4791-891c-70bf258d18e9
+		sourceColumn: Dropped
+
+	/// Missed events.
+	column Missed
+		dataType: int64
+		isHidden
+		lineageTag: 5e82b109-46c1-4e62-91a3-9235507dce54
+		sourceColumn: Missed
+
+	/// Voice call events.
+	column Calls
+		dataType: int64
+		isHidden
+		lineageTag: 996a6ae9-b31d-46b6-b492-35ff1ad1d133
+		sourceColumn: Calls
+
+	/// Text events.
+	column Texts
+		dataType: int64
+		isHidden
+		lineageTag: 903092c2-54fc-404b-8044-54eb4ecf4282
+		sourceColumn: Texts
+
+	/// All CDR events.
+	column Records
+		dataType: int64
+		isHidden
+		lineageTag: 11f500b4-2c35-4f6e-80b2-b07001c48996
+		sourceColumn: Records
+
+	partition 'Network Minute' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Gold Folder" & "cdr_stream_minute_gold.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    AddTs = Table.AddColumn(Headers, "Timestamp", each DateTime.FromText(Text.Start([date], 19)), type datetime),
+				    AddDate = Table.AddColumn(AddTs, "Date", each DateTime.Date([Timestamp]), type date),
+				    AddTimeKey = Table.AddColumn(AddDate, "Time Key", each Time.Hour([Timestamp]) * 60 + Time.Minute([Timestamp]), Int64.Type),
+				    Selected = Table.SelectColumns(AddTimeKey, {"Date", "Time Key", "towerId", "answered", "dropped", "missed", "call", "text", "totalRecords_CDR"}),
+				    Renamed = Table.RenameColumns(Selected, {{"towerId", "Tower ID"}, {"answered", "Answered"}, {"dropped", "Dropped"}, {"missed", "Missed"}, {"call", "Calls"}, {"text", "Texts"}, {"totalRecords_CDR", "Records"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Tower ID", type text}, {"Answered", Int64.Type}, {"Dropped", Int64.Type}, {"Missed", Int64.Type}, {"Calls", Int64.Type}, {"Texts", Int64.Type}, {"Records", Int64.Type}})
+				in
+				    Typed
+

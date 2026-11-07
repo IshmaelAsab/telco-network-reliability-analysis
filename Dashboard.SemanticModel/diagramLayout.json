@@ -1,0 +1,308 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 884.05794890030563
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1608.7627943584394,
+            "y": 644.8801059026157
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "8dbf788d-473e-44f6-98fa-f1e747c9eb22",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 981.217160940192,
+            "y": -50
+          },
+          "nodeIndex": "Anomaly Log",
+          "nodeLineageTag": "88b54891-6f38-404f-8a56-ad1183f6effe",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1314.1700510633411,
+            "y": 667.36019116686293
+          },
+          "nodeIndex": "Call Outcomes Hourly",
+          "nodeLineageTag": "3221b6fe-97c7-41c5-b781-59be6e38d370",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1892.7627943584394,
+            "y": 694.8801059026157
+          },
+          "nodeIndex": "Capacity Multiplier",
+          "nodeLineageTag": "437b4c96-e7e0-4a81-8328-015c1a7e7bfa",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 795.180628473921,
+            "y": 648.39682413286982
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "09e20d8c-c4c3-4cd5-8421-6e36f676d5e8",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2176.7627943584394,
+            "y": 644.8801059026157
+          },
+          "nodeIndex": "Detector Scorecard",
+          "nodeLineageTag": "cab64639-cc99-404d-a9c9-4bfdb175d484",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2460.7627943584394,
+            "y": 694.8801059026157
+          },
+          "nodeIndex": "Drop Rate Threshold",
+          "nodeLineageTag": "75eac4b1-8ca9-4180-8aef-ef494e1d424c",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 402.71726702754654,
+            "y": 445.18822189201978
+          },
+          "nodeIndex": "ETS Forecast Hourly",
+          "nodeLineageTag": "3053ad02-9ed6-488c-8a47-40b50cbd7326",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1374.7627943584394,
+            "y": 84.892053917147223
+          },
+          "nodeIndex": "Forecast Hourly",
+          "nodeLineageTag": "605e655c-73ce-43bb-aa5f-515116e099af",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2744.7627943584394,
+            "y": 644.8801059026157
+          },
+          "nodeIndex": "Forecast Model Summary",
+          "nodeLineageTag": "05c2e145-d770-4639-861f-42a4cec42b87",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3028.7627943584394,
+            "y": 706.8801059026157
+          },
+          "nodeIndex": "Glossary",
+          "nodeLineageTag": "0aaeb5ed-1333-40f8-ac4d-36a0264a9e3c",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3312.7627943584394,
+            "y": 670.8801059026157
+          },
+          "nodeIndex": "Hypothesis Verdicts",
+          "nodeLineageTag": "e3057131-30b6-40bd-b90b-797b5726f1c3",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 215.94415707078542,
+            "y": 1047.6255847929358
+          },
+          "nodeIndex": "Incident Log",
+          "nodeLineageTag": "047d15c7-0234-4085-a75c-ee1445baca22",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 767.69253506384587
+          },
+          "nodeIndex": "Maintenance Windows",
+          "nodeLineageTag": "f5239ef4-a9f7-4c75-b1c7-64a9381946f9",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3596.7627943584394,
+            "y": 718.8801059026157
+          },
+          "nodeIndex": "Metric Selector",
+          "nodeLineageTag": "49646cd6-7467-4ab5-85fd-5c99525db355",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 538.1060996492497,
+            "y": 1267.7602118052314
+          },
+          "nodeIndex": "Network Daily",
+          "nodeLineageTag": "a3861ccf-3678-43a5-a805-2a9fff2ecce2",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 827.94879719906885,
+            "y": 1064.5634601740546
+          },
+          "nodeIndex": "Network Hourly",
+          "nodeLineageTag": "c4696562-1b27-4fab-b2ff-23f5e9cc5863",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 692.50650222031766,
+            "y": 103.8895462426201
+          },
+          "nodeIndex": "Network Minute",
+          "nodeLineageTag": "3bc30776-8cdc-47b3-b4ed-e935ef97e397",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1117.2454459400628,
+            "y": 971.97713800995666
+          },
+          "nodeIndex": "Signalling Hourly",
+          "nodeLineageTag": "70889d95-d2ab-419b-92da-1e180c5054f3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1084.9612005913762,
+            "y": 315.34909256523679
+          },
+          "nodeIndex": "Time",
+          "nodeLineageTag": "5c6f4261-a98f-4489-90cc-2268a531561c",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 505.88386634396693,
+            "y": 746.08611460529482
+          },
+          "nodeIndex": "Tower",
+          "nodeLineageTag": "4f30d935-02f2-41f0-98bd-17a7fffcd8ef",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 101.99461121811646,
+            "y": 411.19836614906012
+          },
+          "nodeIndex": "Tower Scorecard",
+          "nodeLineageTag": "8c3489b5-bbc5-4af5-b8ff-e695893b3f89",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 46,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

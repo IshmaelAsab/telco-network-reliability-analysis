@@ -1,0 +1,78 @@
+{
+  "files": {
+    "anomaly_log.csv": {"notebook": "06_anomaly_detection", "purpose": "Every tower-hour flagged by at least one detector, with detector scores, consensus flag, severity and the incident it matches (ground truth)."},
+    "capacity_outlook.csv": {"notebook": "08_capacity_and_prescriptive", "purpose": "Capacity baselines (maximum hour vs clean p99) and next-week busy-hour utilisation per tower."},
+    "detector_scorecard.csv": {"notebook": "06_anomaly_detection", "purpose": "Each anomaly detector scored against the incident log: precision, incident coverage, time to detect each incident, false flags per week."},
+    "forecast_benchmark.csv": {"notebook": "05_forecasting_benchmark", "purpose": "Rolling-origin back-test: accuracy and interval coverage per model, tower and fold."},
+    "forecast_model_summary.csv": {"notebook": "05_forecasting_benchmark", "purpose": "Benchmark averaged per model and ranked by WAPE; marks the chosen production model."},
+    "hypothesis_verdicts.csv": {"notebook": "02-07 (collected)", "purpose": "One row per hypothesis H1-H8 with verdict, evidence and caveat, written by record_verdict()."},
+    "maintenance_windows.csv": {"notebook": "08_capacity_and_prescriptive", "purpose": "Two lowest-impact 3-hour maintenance windows per tower in the forecast week."},
+    "python_forecast_hourly.csv": {"notebook": "05_forecasting_benchmark", "purpose": "Next-week hourly ETS forecast per tower with raw and daypart-calibrated 95% intervals."},
+    "tower_scorecard.csv": {"notebook": "08_capacity_and_prescriptive", "purpose": "Tower risk score, tier, components, capacity status, recommended actions and next maintenance window."}
+  },
+  "columns": {
+    "*": {
+      "Timestamp": "Start of the hour (UTC).",
+      "coverage_peak": "Share of evening-peak actuals (17:00-21:59) inside the 95% interval.",
+      "avg_width": "Average width of the 95% interval, in records per hour.",
+      "forecast_7d": "Total forecast records for the next 7 days (point forecast).",
+      "forecast_busy_hour": "Highest calibrated upper-bound hourly forecast in the next 7 days.",
+      "p99_clean": "99th-percentile hourly records excluding incident hours (clean capacity baseline).",
+      "capacity_p99_based": "Assumed hourly capacity: 1.25 x the clean p99 baseline.",
+      "util_p99_based": "Forecast busy hour (upper bound) divided by capacity_p99_based."
+    },
+    "anomaly_log.csv": {
+      "avg_procedure_ms": "Average PCMD procedure duration in the hour, in milliseconds.",
+      "vol_z": "Robust z-score of the MSTL volume remainder against the tower's clean baseline.",
+      "drop_z": "Standardised excess drops versus the drops expected at that load (binomial z, scaled by the baseline spread).",
+      "ms_z": "Robust z-score of average procedure duration against the tower-hour baseline.",
+      "iso_score": "Isolation Forest anomaly score on volume, drop, signalling and load features (higher = more unusual).",
+      "D1": "Detector 1, forecast interval (the current report logic): actual outside the Prophet 95% band.",
+      "D2": "Detector 2, volume remainder: |vol_z| above the tower's baseline 99.5th percentile.",
+      "D3": "Detector 3, drop-rate z: drop_z above 3.",
+      "D4": "Detector 4, signalling z: ms_z above 4.",
+      "D5": "Detector 5, Isolation Forest: iso_score above the baseline 99th percentile.",
+      "D6": "Detector 6, CUSUM drift: one-sided CUSUM of drop_z crosses its decision limit.",
+      "n_detectors": "Number of detectors D1-D5 that fired in the hour.",
+      "incident_id_ground_truth": "Incident (INC-01 to INC-04) whose window contains the hour; blank outside incidents. Used only for scoring."
+    },
+    "capacity_outlook.csv": {
+      "max_hour": "Highest observed hourly records (includes incident hours).",
+      "max_vs_p99": "How far the maximum hour sits above the clean p99 baseline (ratio minus 1).",
+      "capacity_max_based": "Assumed capacity if based on the maximum hour: 1.25 x max_hour (rejected baseline).",
+      "forecast_point_busy": "Highest point forecast hour in the next 7 days.",
+      "util_max_based": "Forecast busy hour divided by capacity_max_based (shown for comparison only).",
+      "headroom_p99_based": "1 - util_p99_based: capacity left at the forecast busy hour.",
+      "busy_hour_load": "Forecast busy hour relative to the clean p99 baseline (load ratio used in the drop-rate curve).",
+      "util_point_p99_based": "Point-forecast busy hour divided by capacity_p99_based.",
+      "expected_busy_hour_drop_rate": "Drop rate expected at the busy-hour load, from the notebook 03 load curve.",
+      "status": "Capacity status on the upper bound: At risk (>= 100%), Watch (>= 90%), OK."
+    },
+    "forecast_benchmark.csv": {
+      "fold": "Rolling-origin fold (1-3); each fold forecasts the following 168 hours.",
+      "incident_hours_excluded": "True when incident hours were removed before scoring."
+    },
+    "forecast_model_summary.csv": {
+      "rank": "Rank by WAPE (1 = most accurate, incident hours excluded)."
+    },
+    "hypothesis_verdicts.csv": {
+      "id": "Hypothesis identifier (H1-H8)."
+    },
+    "maintenance_windows.csv": {
+      "Rank": "1 = lowest-impact window, 2 = next best (windows do not overlap).",
+      "Expected Records (upper bound)": "Calibrated upper-bound forecast records summed over the 3-hour window.",
+      "Share of Tower Busy Hour": "Average hourly load in the window as a share of the tower's forecast busy hour."
+    },
+    "python_forecast_hourly.csv": {
+      "Raw Lower": "Lower bound of the uncalibrated ETS 95% interval.",
+      "Raw Upper": "Upper bound of the uncalibrated ETS 95% interval.",
+      "Lower": "Lower bound after per-daypart conformal calibration (used in Power BI).",
+      "Upper": "Upper bound after per-daypart conformal calibration (used in Power BI and for capacity)."
+    },
+    "tower_scorecard.csv": {
+      "capacity_utilisation": "Risk component: forecast busy-hour utilisation of assumed capacity (= util_p99_based).",
+      "signalling_ms": "Risk component: average PCMD procedure duration, in milliseconds.",
+      "rank": "Risk rank (1 = highest risk score)."
+    }
+  }
+}

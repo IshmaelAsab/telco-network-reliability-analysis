@@ -1,0 +1,93 @@
+/// Out-of-sample benchmark of six forecasting models, pooled over 3 folds x 6 towers x 168 hours (notebook 05). Utility table, no relationships. Source: forecast_model_summary.csv.
+table 'Forecast Model Summary'
+	lineageTag: 05c2e145-d770-4639-861f-42a4cec42b87
+
+	/// Forecasting model. Sorted by WAPE rank.
+	column Model
+		dataType: string
+		lineageTag: ddc1b065-1549-497e-a2ad-096e26bec06a
+		sourceColumn: Model
+		sortByColumn: 'Model Rank'
+
+	/// 1 = lowest out-of-sample WAPE.
+	column 'Model Rank'
+		dataType: int64
+		lineageTag: a1e45ec3-8187-437c-921d-031fa3266368
+		summarizeBy: none
+		sourceColumn: Model Rank
+
+	/// Weighted absolute percentage error, incident hours excluded.
+	column WAPE
+		dataType: double
+		isHidden
+		lineageTag: c691b528-6b52-4c78-a7ef-18f7193daa24
+		sourceColumn: WAPE
+
+	/// Mean absolute scaled error (vs in-sample weekly naive).
+	column MASE
+		dataType: double
+		isHidden
+		lineageTag: e4de524f-c633-4176-8ca9-3aa75ad08607
+		sourceColumn: MASE
+
+	/// Forecast minus actual as a share of actual.
+	column Bias
+		dataType: double
+		isHidden
+		lineageTag: 14f696db-30ad-4fbb-86db-9f41207113a6
+		sourceColumn: Bias
+
+	/// Raw 95% interval coverage.
+	column Coverage
+		dataType: double
+		isHidden
+		lineageTag: 725d7c27-6881-4547-a037-9e56d6b64d87
+		sourceColumn: Coverage
+
+	/// Raw 95% interval coverage, 17:00-21:59.
+	column 'Peak Coverage'
+		dataType: double
+		isHidden
+		lineageTag: 60033616-b723-4edb-859b-f3a048058bbd
+		sourceColumn: Peak Coverage
+
+	/// Average raw interval width (records).
+	column 'Avg Interval Width'
+		dataType: double
+		isHidden
+		lineageTag: e5aa7369-09de-4dda-92e8-73183b43bb77
+		sourceColumn: Avg Interval Width
+
+	/// WAPE including incident hours.
+	column 'WAPE Incl Incidents'
+		dataType: double
+		isHidden
+		lineageTag: 4471c175-3e6b-4544-bfa6-4fd4d3c880a7
+		sourceColumn: WAPE Incl Incidents
+
+	/// Coverage including incident hours.
+	column 'Coverage Incl Incidents'
+		dataType: double
+		isHidden
+		lineageTag: 2a587414-ce63-49bd-99a1-9ca8fe0d4106
+		sourceColumn: Coverage Incl Incidents
+
+	/// True for the model used in the report.
+	column Chosen
+		dataType: boolean
+		lineageTag: 9097fc4e-93f1-4a65-8cfe-457eb386b564
+		sourceColumn: Chosen
+
+	partition 'Forecast Model Summary' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Python Outputs Folder" & "forecast_model_summary.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"rank", Int64.Type}, {"WAPE", type number}, {"MASE", type number}, {"bias", type number}, {"coverage", type number}, {"coverage_peak", type number}, {"avg_width", type number}, {"WAPE (incl. incidents)", type number}, {"coverage (incl. incidents)", type number}}, "en-US"),
+				    Chosen = Table.TransformColumns(Typed, {{"chosen", each _ = "True", type logical}}),
+				    Renamed = Table.RenameColumns(Chosen, {{"model", "Model"}, {"rank", "Model Rank"}, {"WAPE", "WAPE"}, {"MASE", "MASE"}, {"bias", "Bias"}, {"coverage", "Coverage"}, {"coverage_peak", "Peak Coverage"}, {"avg_width", "Avg Interval Width"}, {"WAPE (incl. incidents)", "WAPE Incl Incidents"}, {"coverage (incl. incidents)", "Coverage Incl Incidents"}, {"chosen", "Chosen"}}),
+				    TypedText = Table.TransformColumnTypes(Renamed, {{"Model", type text}})
+				in
+				    TypedText
+

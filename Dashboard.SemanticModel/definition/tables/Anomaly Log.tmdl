@@ -1,0 +1,157 @@
+/// Tower-hours flagged by at least one of six detectors (notebook 06), with detector flags, scores, consensus and severity. Grain: Date x Time Key x Tower. Source: anomaly_log.csv.
+table 'Anomaly Log'
+	lineageTag: 88b54891-6f38-404f-8a56-ad1183f6effe
+
+	/// Foreign key to Date.
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 7fd99472-b5c0-4a88-8b56-de6836288306
+		sourceColumn: Date
+
+	/// Foreign key to Time (first minute of the hour).
+	column 'Time Key'
+		dataType: int64
+		isHidden
+		lineageTag: 6b75b593-c4e9-45ab-9f4e-c021c38fe67a
+		summarizeBy: none
+		sourceColumn: Time Key
+
+	/// Foreign key to Tower.
+	column 'Tower ID'
+		dataType: string
+		isHidden
+		lineageTag: 9540af1b-cb30-49be-a2f0-7ddb9ef82a25
+		sourceColumn: Tower ID
+
+	/// Robust z of the MSTL volume remainder (scale per tower x hour).
+	column 'Volume Z'
+		dataType: double
+		isHidden
+		lineageTag: cffabc94-0879-498c-ad0e-83415bd1f9ba
+		sourceColumn: Volume Z
+
+	/// Drop-rate binomial z vs expected for tower x hour x day type, scaled by baseline spread.
+	column 'Drop Rate Z'
+		dataType: double
+		isHidden
+		lineageTag: a245bb65-2b84-4bae-99a5-576aad824dbc
+		sourceColumn: Drop Rate Z
+
+	/// Robust z of average procedure duration vs tower x hour baseline.
+	column 'Signalling Z'
+		dataType: double
+		isHidden
+		lineageTag: a8200bb0-1b17-45f3-9f22-208e18c11b3d
+		sourceColumn: Signalling Z
+
+	/// One-sided upper CUSUM of drop-rate z (k = 0.5, alarm at 8).
+	column CUSUM
+		dataType: double
+		isHidden
+		lineageTag: 7d4642e7-d5c6-46f2-9ba9-544091bf747a
+		sourceColumn: CUSUM
+
+	/// Isolation Forest anomaly score (higher = more unusual).
+	column 'Isolation Score'
+		dataType: double
+		isHidden
+		lineageTag: 62788873-59cf-483a-9412-f95df1710668
+		sourceColumn: Isolation Score
+
+	/// D1: actual outside the R Prophet 95% band (legacy report logic).
+	column 'Forecast Band Flag'
+		dataType: boolean
+		lineageTag: c9ee5e28-6be6-4a40-8b6c-3af4ef8891f4
+		sourceColumn: Forecast Band Flag
+
+	/// D2: volume remainder beyond the tower's baseline 99.5th percentile.
+	column 'Volume Flag'
+		dataType: boolean
+		lineageTag: b81f8f2d-ffa1-4f79-9728-cfe44b2487f1
+		sourceColumn: Volume Flag
+
+	/// D3: drop-rate z above 3.
+	column 'Drop Rate Flag'
+		dataType: boolean
+		lineageTag: 966ec8f0-070a-4297-9822-5d7a3bfbc57f
+		sourceColumn: Drop Rate Flag
+
+	/// D4: signalling z above 4.
+	column 'Signalling Flag'
+		dataType: boolean
+		lineageTag: f4db37bd-dff5-416f-aa39-c766d610fbf1
+		sourceColumn: Signalling Flag
+
+	/// D5: top 1% Isolation Forest score.
+	column 'Isolation Forest Flag'
+		dataType: boolean
+		lineageTag: af59910b-8fde-470e-9727-f54b7d3998d5
+		sourceColumn: Isolation Forest Flag
+
+	/// D6: CUSUM drift alarm.
+	column 'CUSUM Flag'
+		dataType: boolean
+		lineageTag: ea50d4d4-c419-4398-a457-9433b739590d
+		sourceColumn: CUSUM Flag
+
+	/// Two or more of D1-D5, or a CUSUM alarm: the alerting rule.
+	column Consensus
+		dataType: boolean
+		lineageTag: d49cbded-3f24-4bb6-be65-915628966e6f
+		sourceColumn: Consensus
+
+	/// Number of D1-D5 detectors firing.
+	column 'Detector Count'
+		dataType: int64
+		lineageTag: 94c249fd-7543-47ee-b030-4a2207a96e51
+		summarizeBy: none
+		sourceColumn: Detector Count
+
+	/// High (consensus and 3+ detectors), Medium (consensus) or Low (single detector). Sorted High to Low.
+	column Severity
+		dataType: string
+		lineageTag: d5996890-0719-43a0-9a56-4916f0317aa8
+		sourceColumn: Severity
+		sortByColumn: 'Severity Sort'
+
+	/// Sort key for Severity.
+	column 'Severity Sort'
+		dataType: int64
+		isHidden
+		lineageTag: 33f88acf-7277-4ffa-a035-4827d6911c7d
+		summarizeBy: none
+		sourceColumn: Severity Sort
+
+	/// Detectors that fired for this tower-hour.
+	column Detectors
+		dataType: string
+		lineageTag: 853d2df8-6897-4ed1-9c1f-314191444894
+		sourceColumn: Detectors
+
+	/// Injected incident covering this tower-hour, if any (simulation ground truth).
+	column 'Ground Truth Incident'
+		dataType: string
+		lineageTag: d940337e-dc84-4a5d-b712-3f808be35eed
+		sourceColumn: Ground Truth Incident
+
+	partition 'Anomaly Log' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Python Outputs Folder" & "anomaly_log.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    AddTs = Table.AddColumn(Headers, "Ts", each DateTime.FromText([Timestamp]), type datetime),
+				    AddDate = Table.AddColumn(AddTs, "Date", each DateTime.Date([Ts]), type date),
+				    AddTimeKey = Table.AddColumn(AddDate, "Time Key", each Time.Hour([Ts]) * 60 + Time.Minute([Ts]), Int64.Type),
+				    Numbers = Table.TransformColumnTypes(AddTimeKey, {{"vol_z", type number}, {"drop_z", type number}, {"ms_z", type number}, {"cusum", type number}, {"iso_score", type number}, {"n_detectors", Int64.Type}}, "en-US"),
+				    Flags = Table.TransformColumns(Numbers, List.Transform({"D1", "D2", "D3", "D4", "D5", "D6", "Consensus"}, (c) => {c, each _ = "True", type logical})),
+				    AddSevSort = Table.AddColumn(Flags, "Severity Sort", each if [severity] = "High" then 1 else if [severity] = "Medium" then 2 else 3, Int64.Type),
+				    Blank = Table.ReplaceValue(AddSevSort, "", null, Replacer.ReplaceValue, {"incident_id_ground_truth"}),
+				    Selected = Table.SelectColumns(Blank, {"Date", "Time Key", "Tower ID", "vol_z", "drop_z", "ms_z", "cusum", "iso_score", "D1", "D2", "D3", "D4", "D5", "D6", "Consensus", "n_detectors", "severity", "Severity Sort", "detectors", "incident_id_ground_truth"}),
+				    Renamed = Table.RenameColumns(Selected, {{"vol_z", "Volume Z"}, {"drop_z", "Drop Rate Z"}, {"ms_z", "Signalling Z"}, {"cusum", "CUSUM"}, {"iso_score", "Isolation Score"}, {"D1", "Forecast Band Flag"}, {"D2", "Volume Flag"}, {"D3", "Drop Rate Flag"}, {"D4", "Signalling Flag"}, {"D5", "Isolation Forest Flag"}, {"D6", "CUSUM Flag"}, {"Consensus", "Consensus"}, {"n_detectors", "Detector Count"}, {"severity", "Severity"}, {"detectors", "Detectors"}, {"incident_id_ground_truth", "Ground Truth Incident"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Tower ID", type text}, {"Severity", type text}, {"Detectors", type text}, {"Ground Truth Incident", type text}})
+				in
+				    Typed
+

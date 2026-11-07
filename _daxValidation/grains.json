@@ -1,0 +1,150 @@
+[
+  {
+    "name": "g01_total",
+    "groupBy": [],
+    "filters": []
+  },
+  {
+    "name": "g02_tower",
+    "groupBy": [
+      "'Tower'[Tower]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g03_date",
+    "groupBy": [
+      "'Date'[Date]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g04_month",
+    "groupBy": [
+      "'Date'[Month]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g05_week",
+    "groupBy": [
+      "'Date'[Week Start]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g06_day_type",
+    "groupBy": [
+      "'Date'[Day Type]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g07_hour",
+    "groupBy": [
+      "'Time'[Hour]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g08_daypart_tower",
+    "groupBy": [
+      "'Time'[Daypart]",
+      "'Tower'[Tower]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g09_date_tower",
+    "groupBy": [
+      "'Date'[Date]",
+      "'Tower'[Tower]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g10_service_status",
+    "groupBy": [
+      "'Call Outcomes Hourly'[Service Type]",
+      "'Call Outcomes Hourly'[Status]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g11_procedure",
+    "groupBy": [
+      "'Signalling Hourly'[Procedure]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g12_anomaly_type",
+    "groupBy": [
+      "'Forecast Hourly'[Anomaly Type]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g13_whatif_tower",
+    "groupBy": [
+      "'Tower'[Tower]"
+    ],
+    "filters": [
+      "TREATAS ( { 0.04 }, 'Drop Rate Threshold'[Drop Rate Threshold] )",
+      "TREATAS ( { 1.5 }, 'Capacity Multiplier'[Capacity Multiplier] )"
+    ]
+  },
+  {
+    "name": "g14_metric_selector",
+    "groupBy": [
+      "'Metric Selector'[Metric Selector]",
+      "'Metric Selector'[Metric Selector Fields]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g15_outage_day_hour_tower",
+    "groupBy": [
+      "'Time'[Hour]",
+      "'Tower'[Tower]"
+    ],
+    "filters": [
+      "TREATAS ( { DATE ( 2023, 5, 9 ) }, 'Date'[Date] )"
+    ]
+  },
+  {
+    "name": "g16_risk_tier",
+    "groupBy": [
+      "'Tower Scorecard'[Risk Tier]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g17_anomaly_severity",
+    "groupBy": [
+      "'Anomaly Log'[Severity]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g18_forecast_model",
+    "groupBy": [
+      "'Forecast Model Summary'[Model]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g19_detector",
+    "groupBy": [
+      "'Detector Scorecard'[Detector]"
+    ],
+    "filters": []
+  },
+  {
+    "name": "g20_verdict",
+    "groupBy": [
+      "'Hypothesis Verdicts'[Verdict]"
+    ],
+    "filters": []
+  }
+]

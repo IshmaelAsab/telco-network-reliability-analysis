@@ -1,0 +1,13 @@
+{
+  "run_at": "2026-11-07T13:31:16",
+  "reference_exported_at": "2026-11-07T13:29:49",
+  "tolerance": 1e-09,
+  "measures": 146,
+  "measures_passing": 146,
+  "grains": 20,
+  "cells_tested": 102492,
+  "cells_passed": 102492,
+  "max_abs_diff": 3.4924596548080444e-10,
+  "dax_logic_bugs": 0,
+  "engine_defects_fixed": 5
+}

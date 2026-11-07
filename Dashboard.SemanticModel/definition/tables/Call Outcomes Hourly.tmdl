@@ -1,0 +1,70 @@
+/// CDR events per tower per hour by outcome and service type (grain: Date x Time Key x Tower x Status x Service Type). Source: cdr_status_type_hour_gold.csv.
+table 'Call Outcomes Hourly'
+	lineageTag: 3221b6fe-97c7-41c5-b781-59be6e38d370
+
+	/// Foreign key to Date.
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 1b068ced-e9ff-4780-988b-3ed328954fff
+		sourceColumn: Date
+
+	/// Foreign key to Time (first minute of the hour).
+	column 'Time Key'
+		dataType: int64
+		isHidden
+		lineageTag: 5aa502c2-19f7-4524-b0e4-8ae68bd62b56
+		summarizeBy: none
+		sourceColumn: Time Key
+
+	/// Foreign key to Tower.
+	column 'Tower ID'
+		dataType: string
+		isHidden
+		lineageTag: 9dba51f2-3436-4f63-a2db-18ebe94b6dec
+		sourceColumn: Tower ID
+
+	/// Call outcome: Answered, Dropped or Missed.
+	column Status
+		dataType: string
+		lineageTag: f4ca672a-fd99-42dd-8c71-7f66ccc0b779
+		sourceColumn: Status
+
+	/// Call (voice) or Text (SMS).
+	column 'Service Type'
+		dataType: string
+		lineageTag: bbcb57d8-f776-4d0b-9a14-0650d68e2f26
+		sourceColumn: Service Type
+
+	/// CDR events.
+	column Records
+		dataType: int64
+		isHidden
+		lineageTag: 6d4bc052-af4d-4435-9e1e-f68741179625
+		sourceColumn: Records
+
+	/// Sum of event durations in seconds.
+	column 'Total Duration Seconds'
+		dataType: int64
+		isHidden
+		lineageTag: 6d828bfc-9e0f-4686-92bc-afc67a11ea17
+		sourceColumn: Total Duration Seconds
+
+	partition 'Call Outcomes Hourly' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Gold Folder" & "cdr_status_type_hour_gold.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    AddTs = Table.AddColumn(Headers, "Timestamp", each DateTime.FromText(Text.Start([datetime], 19)), type datetime),
+				    AddDate = Table.AddColumn(AddTs, "Date", each DateTime.Date([Timestamp]), type date),
+				    AddTimeKey = Table.AddColumn(AddDate, "Time Key", each Time.Hour([Timestamp]) * 60 + Time.Minute([Timestamp]), Int64.Type),
+				    AddStatus = Table.AddColumn(AddTimeKey, "Status", each Text.Proper([status]), type text),
+				    AddType = Table.AddColumn(AddStatus, "Service Type", each Text.Proper([type]), type text),
+				    Selected = Table.SelectColumns(AddType, {"Date", "Time Key", "towerId", "Status", "Service Type", "records", "total_duration_s"}),
+				    Renamed = Table.RenameColumns(Selected, {{"towerId", "Tower ID"}, {"records", "Records"}, {"total_duration_s", "Total Duration Seconds"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Tower ID", type text}, {"Records", Int64.Type}, {"Total Duration Seconds", Int64.Type}}, "en-US")
+				in
+				    Typed
+

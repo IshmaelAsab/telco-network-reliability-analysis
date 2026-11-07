@@ -1,0 +1,1208 @@
+/// Home table for all report measures, organised in numbered display folders by analysis pillar.
+table _Measures
+	lineageTag: 8dbf788d-473e-44f6-98fa-f1e747c9eb22
+
+	/// Drop-rate alert threshold chosen on the what-if slicer; 10% when nothing or several values are selected.
+	measure 'Drop Rate Threshold Value' = SELECTEDVALUE ( 'Drop Rate Threshold'[Drop Rate Threshold], 0.10 )
+		formatString: 0.0%
+		displayFolder: 99 Helpers
+		lineageTag: 6bed9f8e-20b9-48a9-b1af-3c6fdc93fbb3
+
+	/// Assumed capacity as a multiple of the observed busy hour, from the what-if slicer; 1.25x by default.
+	measure 'Capacity Multiplier Value' = SELECTEDVALUE ( 'Capacity Multiplier'[Capacity Multiplier], 1.25 )
+		formatString: 0.00"x"
+		displayFolder: 99 Helpers
+		lineageTag: 2dd5cd4b-c419-416e-a845-380afbb65d5f
+
+	/// Last date with actual network records, ignoring all filters. Guards time-intelligence measures so forecast-only dates never show zero actuals.
+	measure 'Last Data Date' = CALCULATE ( MAX ( 'Network Hourly'[Date] ), REMOVEFILTERS () )
+		formatString: dd mmm yyyy
+		displayFolder: 05 Time Intelligence
+		lineageTag: 428c245c-580d-453b-b645-7ba6e4680966
+
+	/// First date with actual network records, ignoring all filters.
+	measure 'First Data Date' = CALCULATE ( MIN ( 'Network Hourly'[Date] ), REMOVEFILTERS () )
+		formatString: dd mmm yyyy
+		displayFolder: 05 Time Intelligence
+		lineageTag: e7cc8ad4-2c4e-4010-938d-3dac107dbde1
+
+	/// All call detail record (CDR) events: answered + dropped + missed, calls + texts.
+	measure 'Total Records' = SUM ( 'Network Hourly'[Records] )
+		formatString: #,##0
+		displayFolder: 01 Volume & Traffic
+		lineageTag: 8c9fac89-0883-4803-b155-155dc58d5c4c
+
+	/// Voice call events (any outcome).
+	measure 'Total Calls' = SUM ( 'Network Hourly'[Calls] )
+		formatString: #,##0
+		displayFolder: 01 Volume & Traffic
+		lineageTag: b09a45a0-f711-4e5c-920d-c49865b5a94b
+
+	/// Text (SMS) events (any outcome).
+	measure 'Total Texts' = SUM ( 'Network Hourly'[Texts] )
+		formatString: #,##0
+		displayFolder: 01 Volume & Traffic
+		lineageTag: 6ce459ce-c383-432b-b955-da1bec9927b6
+
+	/// Events that completed successfully.
+	measure 'Answered Events' = SUM ( 'Network Hourly'[Answered] )
+		formatString: #,##0
+		displayFolder: 01 Volume & Traffic
+		lineageTag: 09771587-1cc3-472d-817b-f0494b38cb68
+
+	/// Events that were connected and then lost.
+	measure 'Dropped Events' = SUM ( 'Network Hourly'[Dropped] )
+		formatString: #,##0
+		displayFolder: 01 Volume & Traffic
+		lineageTag: bfb975b8-5ca9-4960-98c5-d5d114d82ea4
+
+	/// Events that were not answered.
+	measure 'Missed Events' = SUM ( 'Network Hourly'[Missed] )
+		formatString: #,##0
+		displayFolder: 01 Volume & Traffic
+		lineageTag: 76f9cda9-8667-4d82-a30e-3968b94d1a0b
+
+	/// Distinct clock hours with network data in the current selection (towers combined).
+	measure 'Hours in Selection' = COUNTROWS ( SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Date], 'Network Hourly'[Time Key] ) )
+		formatString: #,##0
+		displayFolder: 99 Helpers
+		lineageTag: 8881a808-f090-4fbc-b642-036d33e8612c
+
+	/// Calendar days in the selection that fall inside the data window.
+	measure 'Data Days in Selection' =
+			VAR _first = [First Data Date]
+			VAR _last = [Last Data Date]
+			RETURN
+			    COUNTROWS ( FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] >= _first && 'Date'[Date] <= _last ) )
+		formatString: #,##0
+		displayFolder: 99 Helpers
+		lineageTag: 421990a0-ab3d-4f79-bfd8-6f6cd81ad91f
+
+	/// Tower-hours with actuals in the forecast table (denominator for anomaly and coverage rates).
+	measure 'History Tower-Hours' = CALCULATE ( COUNTROWS ( 'Forecast Hourly' ), KEEPFILTERS ( 'Forecast Hourly'[Is Future] = "No" ) )
+		formatString: #,##0
+		displayFolder: 99 Helpers
+		lineageTag: 2032dc73-807a-405e-b46b-442d58c89fa0
+
+	/// Records from the daily table, used only to reconcile grains.
+	measure 'Daily Table Records' = SUM ( 'Network Daily'[Records] )
+		formatString: #,##0
+		isHidden
+		displayFolder: 99 Helpers
+		lineageTag: dc26e920-ac80-485b-875e-8278c334ab05
+
+	/// Records from the minute table, used only to reconcile grains.
+	measure 'Minute Table Records' = SUM ( 'Network Minute'[Records] )
+		formatString: #,##0
+		isHidden
+		displayFolder: 99 Helpers
+		lineageTag: 32f9bfdd-fd86-4b5d-9192-6f9d4267a8c7
+
+	/// OK when hourly, daily and minute tables agree for the selection. Blank when Time is filtered (the daily table has no time of day).
+	measure 'Grain Reconciliation Check' =
+			IF (
+			    NOT ISFILTERED ( 'Time' ) && NOT ISBLANK ( [Total Records] ),
+			    IF ( [Total Records] = [Daily Table Records] && [Total Records] = [Minute Table Records], "OK", "Mismatch" )
+			)
+		displayFolder: 99 Helpers
+		lineageTag: 32dd41c7-fd5f-465a-8d9e-3c2f11e5fd6f
+
+	/// Average records per clock hour with data, towers in the selection combined.
+	measure 'Avg Records per Hour' = DIVIDE ( [Total Records], [Hours in Selection] )
+		formatString: #,##0.0
+		displayFolder: 01 Volume & Traffic
+		lineageTag: 9df906db-29a4-4885-b9ed-98c671763c45
+
+	/// Average records per day with data, towers in the selection combined.
+	measure 'Avg Records per Day' = DIVIDE ( [Total Records], COUNTROWS ( SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Date] ) ) )
+		formatString: #,##0
+		displayFolder: 01 Volume & Traffic
+		lineageTag: 831631ac-2b49-457e-bd39-a7737e6a1d8e
+
+	/// Records in the single busiest clock hour of the selection (towers combined). Capacity is sized for this, not the average.
+	measure 'Busy Hour Records' =
+			MAXX (
+			    SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Date], 'Network Hourly'[Time Key] ),
+			    CALCULATE ( SUM ( 'Network Hourly'[Records] ) )
+			)
+		formatString: #,##0
+		displayFolder: 01 Volume & Traffic
+		lineageTag: ffb3bf17-ac94-4c8d-bbd8-c96737ee1c29
+
+	/// Hour of day (HH:00) carrying the most records in the selection, summed over all days.
+	measure 'Busy Hour' =
+			VAR _ranked =
+			    TOPN ( 1, ADDCOLUMNS ( VALUES ( 'Time'[Hour Label] ), "@Records", [Total Records] ), [@Records], DESC )
+			RETURN
+			    IF ( NOT ISBLANK ( [Total Records] ), MAXX ( _ranked, 'Time'[Hour Label] ) )
+		displayFolder: 01 Volume & Traffic
+		lineageTag: 066197fc-07fe-4f4f-859e-4e739b638045
+
+	/// Busy hour records divided by the average hour. Higher values mean peakier demand.
+	measure 'Busy Hour Ratio' = DIVIDE ( [Busy Hour Records], [Avg Records per Hour] )
+		formatString: 0.00"x"
+		displayFolder: 01 Volume & Traffic
+		lineageTag: 0e4fa5c7-45c6-4bb9-a3bd-6b5a0e6ac205
+
+	/// Share of records in the evening peak period (17:00-21:59).
+	measure 'Peak Period Share' = DIVIDE ( CALCULATE ( [Total Records], KEEPFILTERS ( 'Time'[Period] = "Peak" ) ), [Total Records] )
+		formatString: 0.0%
+		displayFolder: 01 Volume & Traffic
+		lineageTag: 879b9ce5-25f4-479f-95ab-8cd5cb1caff5
+
+	/// Records per calendar minute (minutes with no events count as zero), towers combined. Uses the minute table.
+	measure 'Avg Records per Minute' =
+			VAR _minutes = [Data Days in Selection] * COUNTROWS ( 'Time' )
+			RETURN
+			    DIVIDE ( SUM ( 'Network Minute'[Records] ), _minutes )
+		formatString: #,##0.00
+		displayFolder: 01 Volume & Traffic
+		lineageTag: d3c83df3-6088-4e04-b992-de2e20cd3fff
+
+	/// Records in the single busiest minute of the selection (towers combined).
+	measure 'Busy Minute Records' =
+			MAXX (
+			    SUMMARIZE ( 'Network Minute', 'Network Minute'[Date], 'Network Minute'[Time Key] ),
+			    CALCULATE ( SUM ( 'Network Minute'[Records] ) )
+			)
+		formatString: #,##0
+		displayFolder: 01 Volume & Traffic
+		lineageTag: 91effea8-e6ef-40d4-ad02-f48c7340e206
+
+	/// Dropped events as a share of all events. Headline reliability KPI.
+	measure 'Drop Rate' = DIVIDE ( [Dropped Events], [Total Records] )
+		formatString: 0.00%
+		displayFolder: 02 Reliability
+		lineageTag: 59da653c-e07c-4458-bf81-eb9a2bb178d0
+
+	/// Missed events as a share of all events.
+	measure 'Miss Rate' = DIVIDE ( [Missed Events], [Total Records] )
+		formatString: 0.00%
+		displayFolder: 02 Reliability
+		lineageTag: bb83d8ad-b254-4e56-b941-ab98a48a88e7
+
+	/// Answered events as a share of all events (service success rate).
+	measure 'Answer Rate' = DIVIDE ( [Answered Events], [Total Records] )
+		formatString: 0.00%
+		displayFolder: 02 Reliability
+		lineageTag: 390ded0a-f7a3-42db-a1a8-f50361788054
+
+	/// Dropped plus missed events as a share of all events.
+	measure 'Failure Rate' = DIVIDE ( [Dropped Events] + [Missed Events], [Total Records] )
+		formatString: 0.00%
+		displayFolder: 02 Reliability
+		lineageTag: 66b407a7-f39f-4403-b66d-d3e722b76be7
+
+	/// Dropped voice calls as a share of voice calls (excludes texts).
+	measure 'Call Drop Rate' =
+			VAR _dropped =
+			    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Records] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Status] = "Dropped" ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = "Call" ) )
+			VAR _calls =
+			    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Records] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = "Call" ) )
+			RETURN
+			    DIVIDE ( _dropped, _calls )
+		formatString: 0.00%
+		displayFolder: 02 Reliability
+		lineageTag: f45c4a87-990e-4e38-9caf-8e4835997cb6
+
+	/// Dropped or missed texts as a share of texts.
+	measure 'Text Failure Rate' =
+			VAR _failed =
+			    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Records] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Status] IN { "Dropped", "Missed" } ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = "Text" ) )
+			VAR _texts =
+			    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Records] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = "Text" ) )
+			RETURN
+			    DIVIDE ( _failed, _texts )
+		formatString: 0.00%
+		displayFolder: 02 Reliability
+		lineageTag: 315bfb84-33c1-4830-94bd-d0de0121a6a4
+
+	/// Drop rate across all towers for the same dates and times; the benchmark for tower comparisons.
+	measure 'Network Drop Rate' = CALCULATE ( [Drop Rate], REMOVEFILTERS ( 'Tower' ) )
+		formatString: 0.00%
+		displayFolder: 02 Reliability
+		lineageTag: 9d61bbd3-21a4-4b15-b96f-69b6c982c746
+
+	/// Drop rate minus the all-tower drop rate, in basis points (1 bp = 0.01 percentage points). Positive = worse than network.
+	measure 'Drop Rate vs Network (bps)' =
+			VAR _rate = [Drop Rate]
+			RETURN
+			    IF ( NOT ISBLANK ( _rate ), ( _rate - [Network Drop Rate] ) * 10000 )
+		formatString: +#,##0;-#,##0;0
+		displayFolder: 02 Reliability
+		lineageTag: 5a95c7bf-073f-4fb3-a5c4-f54c29821633
+
+	/// 1 when the drop rate is above the selected threshold (default 10%), otherwise 0.
+	measure 'Drop Threshold Breach' =
+			VAR _rate = [Drop Rate]
+			RETURN
+			    IF ( NOT ISBLANK ( _rate ), IF ( _rate > [Drop Rate Threshold Value], 1, 0 ) )
+		formatString: 0
+		displayFolder: 02 Reliability
+		lineageTag: 53de3dfd-0696-4fc0-97c3-816abc5dba50
+
+	/// Towers whose drop rate over the selection is above the threshold.
+	measure 'Towers Above Threshold' =
+			VAR _threshold = [Drop Rate Threshold Value]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( [Total Records] ),
+			        COUNTROWS ( FILTER ( VALUES ( 'Tower'[Tower ID] ), [Drop Rate] > _threshold ) ) + 0
+			    )
+		formatString: #,##0
+		displayFolder: 02 Reliability
+		lineageTag: 0679fab2-f0fa-43a8-bca3-751ad52af0d6
+
+	/// Individual tower-hours whose drop rate is above the threshold. Small hours are noisy; read with the p-chart.
+	measure 'Tower-Hours Above Threshold' =
+			VAR _threshold = [Drop Rate Threshold Value]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( [Total Records] ),
+			        COUNTROWS (
+			            FILTER (
+			                SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Tower ID], 'Network Hourly'[Date], 'Network Hourly'[Time Key] ),
+			                [Drop Rate] > _threshold
+			            )
+			        ) + 0
+			    )
+		formatString: #,##0
+		displayFolder: 02 Reliability
+		lineageTag: 3c16b387-f035-4c6d-9281-586fdd6dfc04
+
+	/// Average length of answered voice calls, in seconds.
+	measure 'Avg Answered Call Duration (s)' =
+			VAR _seconds =
+			    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Total Duration Seconds] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Status] = "Answered" ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = "Call" ) )
+			VAR _calls =
+			    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Records] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Status] = "Answered" ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = "Call" ) )
+			RETURN
+			    DIVIDE ( _seconds, _calls )
+		formatString: #,##0.0
+		displayFolder: 02 Reliability
+		lineageTag: 202ad9e4-e1e1-4377-b1f9-631990ff103d
+
+	/// Average time a voice call lasted before it dropped, in seconds.
+	measure 'Avg Dropped Call Duration (s)' =
+			VAR _seconds =
+			    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Total Duration Seconds] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Status] = "Dropped" ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = "Call" ) )
+			VAR _calls =
+			    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Records] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Status] = "Dropped" ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = "Call" ) )
+			RETURN
+			    DIVIDE ( _seconds, _calls )
+		formatString: #,##0.0
+		displayFolder: 02 Reliability
+		lineageTag: 5bd5dade-e612-4166-b2cf-3f68d75cece0
+
+	/// Voice calls as a share of all events.
+	measure 'Call Share' = DIVIDE ( [Total Calls], [Total Records] )
+		formatString: 0.0%
+		displayFolder: 03 Service Mix
+		lineageTag: 6b79f75b-1e5e-459c-8072-8e8f3e76df45
+
+	/// Texts as a share of all events.
+	measure 'Text Share' = DIVIDE ( [Total Texts], [Total Records] )
+		formatString: 0.0%
+		displayFolder: 03 Service Mix
+		lineageTag: 0b4d3efb-61e6-490c-83c2-4f5e5bb064c0
+
+	/// Voice calls per text.
+	measure 'Call to Text Ratio' = DIVIDE ( [Total Calls], [Total Texts] )
+		formatString: 0.00
+		displayFolder: 03 Service Mix
+		lineageTag: 38511a70-5f1b-49c6-b38a-7afade23ce17
+
+	/// Towers with at least one record in the selection.
+	measure 'Active Towers' = DISTINCTCOUNT ( 'Network Hourly'[Tower ID] )
+		formatString: #,##0
+		displayFolder: 04 Towers & Geography
+		lineageTag: f69f8a9b-4f00-4eb5-b4b3-bdb9e48f75dd
+
+	/// Tower records as a share of all towers in the current slicer selection.
+	measure 'Tower Traffic Share' = DIVIDE ( [Total Records], CALCULATE ( [Total Records], ALLSELECTED ( 'Tower' ) ) )
+		formatString: 0.0%
+		displayFolder: 04 Towers & Geography
+		lineageTag: 0ff3be88-aa0d-48e6-93fc-bf0845665aee
+
+	/// Rank of the tower by drop rate among selected towers; 1 = worst.
+	measure 'Tower Drop Rate Rank' =
+			IF (
+			    HASONEVALUE ( 'Tower'[Tower] ) && NOT ISBLANK ( [Drop Rate] ),
+			    RANKX ( ALLSELECTED ( 'Tower'[Tower] ), [Drop Rate], , DESC, DENSE )
+			)
+		formatString: #,##0
+		displayFolder: 04 Towers & Geography
+		lineageTag: f0b34764-3556-4aca-86c8-b34f023c1450
+
+	/// Tower with the highest drop rate in the selection.
+	measure 'Worst Tower' =
+			VAR _top =
+			    TOPN ( 1, FILTER ( VALUES ( 'Tower'[Tower] ), NOT ISBLANK ( [Drop Rate] ) ), [Drop Rate], DESC )
+			RETURN
+			    MAXX ( _top, 'Tower'[Tower] )
+		displayFolder: 04 Towers & Geography
+		lineageTag: b73e39db-3da6-44a2-9ad2-c68f65d3f592
+
+	/// Highest tower drop rate in the selection.
+	measure 'Worst Tower Drop Rate' = MAXX ( VALUES ( 'Tower'[Tower] ), [Drop Rate] )
+		formatString: 0.00%
+		displayFolder: 04 Towers & Geography
+		lineageTag: 02d898dd-3f08-496e-847f-401741fb3302
+
+	/// Herfindahl-Hirschman Index (HHI) of tower traffic shares: 1/6 = 0.167 means evenly spread over 6 towers, 1 = all on one tower.
+	measure 'Traffic Concentration (HHI)' =
+			VAR _total = [Total Records]
+			RETURN
+			    IF ( NOT ISBLANK ( _total ), SUMX ( VALUES ( 'Tower'[Tower ID] ), DIVIDE ( [Total Records], _total ) ^ 2 ) )
+		formatString: 0.000
+		displayFolder: 04 Towers & Geography
+		lineageTag: 71fdb3a8-2450-4573-be1c-366e5e3c06d9
+
+	/// Total Records one day earlier. Blank after the last data date.
+	measure 'Records Prior Day' = IF ( MIN ( 'Date'[Date] ) <= [Last Data Date], CALCULATE ( [Total Records], DATEADD ( 'Date'[Date], -1, DAY ) ) )
+		formatString: #,##0
+		displayFolder: 05 Time Intelligence
+		lineageTag: 44e743db-2285-4561-8129-394819e1e14d
+
+	/// Day-over-day (DoD) change in Total Records.
+	measure 'Records DoD %' =
+			VAR _current = [Total Records]
+			VAR _prior = [Records Prior Day]
+			RETURN
+			    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ), DIVIDE ( _current - _prior, _prior ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 05 Time Intelligence
+		lineageTag: 06db1b50-302d-40d3-b0ab-7b6df7996b25
+
+	/// Total Records on the same weekday last week (LW). Blank after the last data date.
+	measure 'Records Same Day LW' = IF ( MIN ( 'Date'[Date] ) <= [Last Data Date], CALCULATE ( [Total Records], DATEADD ( 'Date'[Date], -7, DAY ) ) )
+		formatString: #,##0
+		displayFolder: 05 Time Intelligence
+		lineageTag: 7d77d5c1-6f2e-40c6-88d9-d7b7f2509bc4
+
+	/// Week-over-week (WoW) change in Total Records against the same weekday last week.
+	measure 'Records WoW %' =
+			VAR _current = [Total Records]
+			VAR _prior = [Records Same Day LW]
+			RETURN
+			    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ), DIVIDE ( _current - _prior, _prior ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 05 Time Intelligence
+		lineageTag: 1d1de74b-8290-42e6-a58b-667756106c82
+
+	/// Total Records in the 7 days ending on the last date in context (capped at the last data date). Blank until 7 full days of history exist.
+	measure 'Records Rolling 7D' =
+			VAR _last = [Last Data Date]
+			VAR _end = MIN ( MAX ( 'Date'[Date] ), _last )
+			RETURN
+			    IF (
+			        MIN ( 'Date'[Date] ) <= _last && _end - 6 >= [First Data Date],
+			        CALCULATE ( [Total Records], DATESINPERIOD ( 'Date'[Date], _end, -7, DAY ) )
+			    )
+		formatString: #,##0
+		displayFolder: 05 Time Intelligence
+		lineageTag: 97535053-7f01-45bd-98d9-3364fac995e8
+
+	/// Week-to-date (WTD) records, weeks starting Monday.
+	measure 'Records WTD' =
+			VAR _last = [Last Data Date]
+			VAR _end = MIN ( MAX ( 'Date'[Date] ), _last )
+			VAR _weekStart = _end - WEEKDAY ( _end, 2 ) + 1
+			RETURN
+			    IF ( MIN ( 'Date'[Date] ) <= _last, CALCULATE ( [Total Records], DATESBETWEEN ( 'Date'[Date], _weekStart, _end ) ) )
+		formatString: #,##0
+		displayFolder: 05 Time Intelligence
+		lineageTag: 59114fba-1edd-4824-b654-664d0c40dc16
+
+	/// Month-to-date (MTD) records.
+	measure 'Records MTD' = IF ( MIN ( 'Date'[Date] ) <= [Last Data Date], CALCULATE ( [Total Records], DATESMTD ( 'Date'[Date] ) ) )
+		formatString: #,##0
+		displayFolder: 05 Time Intelligence
+		lineageTag: 29ccc1b5-5fef-490b-b7ce-05e71b0ff442
+
+	/// Total Records for the same dates one month earlier (last month, LM), cut at the matching day so a partial month compares like for like.
+	measure 'Records Same Period LM' =
+			VAR _last = [Last Data Date]
+			VAR _cutoff = EDATE ( _last, -1 )
+			RETURN
+			    IF (
+			        MIN ( 'Date'[Date] ) <= _last,
+			        CALCULATE ( [Total Records], DATEADD ( 'Date'[Date], -1, MONTH ), 'Date'[Date] <= _cutoff )
+			    )
+		formatString: #,##0
+		displayFolder: 05 Time Intelligence
+		lineageTag: 00912e72-20d5-43a2-bd94-f09d24224189
+
+	/// Month-over-month (MoM) change in Total Records, like-for-like days.
+	measure 'Records MoM %' =
+			VAR _current = [Total Records]
+			VAR _prior = [Records Same Period LM]
+			RETURN
+			    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ), DIVIDE ( _current - _prior, _prior ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 05 Time Intelligence
+		lineageTag: f95a73db-27a1-468f-b11a-5a4a30cd5a93
+
+	/// Running total of records from the start of the data to the last date in context.
+	measure 'Records Cumulative' =
+			VAR _last = [Last Data Date]
+			VAR _end = MIN ( MAX ( 'Date'[Date] ), _last )
+			RETURN
+			    IF ( MIN ( 'Date'[Date] ) <= _last, CALCULATE ( [Total Records], 'Date'[Date] <= _end ) )
+		formatString: #,##0
+		displayFolder: 05 Time Intelligence
+		lineageTag: fe310b32-68cf-4d1f-9bb0-7ef764250299
+
+	/// Drop rate one day earlier.
+	measure 'Drop Rate Prior Day' = IF ( MIN ( 'Date'[Date] ) <= [Last Data Date], CALCULATE ( [Drop Rate], DATEADD ( 'Date'[Date], -1, DAY ) ) )
+		formatString: 0.00%
+		displayFolder: 05 Time Intelligence
+		lineageTag: 8c641f63-2aa3-4d39-bb12-ce135f384358
+
+	/// Day-over-day change in drop rate, in basis points.
+	measure 'Drop Rate DoD (bps)' =
+			VAR _current = [Drop Rate]
+			VAR _prior = [Drop Rate Prior Day]
+			RETURN
+			    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ), ( _current - _prior ) * 10000 )
+		formatString: +#,##0;-#,##0;0
+		displayFolder: 05 Time Intelligence
+		lineageTag: 23ce7461-97e7-444c-b4fa-d8d56f76fec0
+
+	/// Drop rate on the same weekday last week.
+	measure 'Drop Rate Same Day LW' = IF ( MIN ( 'Date'[Date] ) <= [Last Data Date], CALCULATE ( [Drop Rate], DATEADD ( 'Date'[Date], -7, DAY ) ) )
+		formatString: 0.00%
+		displayFolder: 05 Time Intelligence
+		lineageTag: 15f6a460-cada-4274-89c7-b49d5ad18d3e
+
+	/// Week-over-week change in drop rate, in basis points.
+	measure 'Drop Rate WoW (bps)' =
+			VAR _current = [Drop Rate]
+			VAR _prior = [Drop Rate Same Day LW]
+			RETURN
+			    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ), ( _current - _prior ) * 10000 )
+		formatString: +#,##0;-#,##0;0
+		displayFolder: 05 Time Intelligence
+		lineageTag: 3e605f20-10bd-4c46-ac64-4ba49fab4784
+
+	/// Drop rate over the 7 days ending on the last date in context (records-weighted).
+	measure 'Drop Rate Rolling 7D' =
+			VAR _last = [Last Data Date]
+			VAR _end = MIN ( MAX ( 'Date'[Date] ), _last )
+			RETURN
+			    IF (
+			        MIN ( 'Date'[Date] ) <= _last && _end - 6 >= [First Data Date],
+			        CALCULATE ( [Drop Rate], DATESINPERIOD ( 'Date'[Date], _end, -7, DAY ) )
+			    )
+		formatString: 0.00%
+		displayFolder: 05 Time Intelligence
+		lineageTag: d4e3ac7f-6cb6-4589-8725-b4d6407d85ac
+
+	/// Average hour in the selected time band relative to the average hour of the day (1.00 = typical).
+	measure 'Hour of Day Index' = DIVIDE ( [Avg Records per Hour], CALCULATE ( [Avg Records per Hour], REMOVEFILTERS ( 'Time' ) ) )
+		formatString: 0.00
+		displayFolder: 05 Time Intelligence
+		lineageTag: 3681673e-1688-4f33-aec5-61eba4d14cb2
+
+	/// Average weekend day volume compared with the average weekday.
+	measure 'Weekend vs Weekday Volume %' =
+			VAR _weekend = CALCULATE ( [Avg Records per Day], KEEPFILTERS ( 'Date'[Day Type] = "Weekend" ) )
+			VAR _weekday = CALCULATE ( [Avg Records per Day], KEEPFILTERS ( 'Date'[Day Type] = "Weekday" ) )
+			RETURN
+			    DIVIDE ( _weekend - _weekday, _weekday )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 05 Time Intelligence
+		lineageTag: 09199d67-62d1-4d0c-b6a3-f249ae7efb92
+
+	/// Prophet point forecast of records (yhat), history and horizon.
+	measure 'Forecast Records' = SUM ( 'Forecast Hourly'[Forecast] )
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: de049a1d-7776-4ff6-92a2-0e52383d4de1
+
+	/// Sum of the 95% interval lower bounds. Exact for a single tower-hour; an approximation when summed.
+	measure 'Forecast Lower Bound' = SUM ( 'Forecast Hourly'[Forecast Lower] )
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: 498f3c76-c43e-4909-bccb-77f6113649bd
+
+	/// Sum of the 95% interval upper bounds. Exact for a single tower-hour; an approximation when summed.
+	measure 'Forecast Upper Bound' = SUM ( 'Forecast Hourly'[Forecast Upper] )
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: fc8e9d59-454d-4cfe-ada9-0812b213aae8
+
+	/// Actual records held in the forecast table (history hours only); equals Total Records for the same selection.
+	measure 'Forecast Actual Records' = SUM ( 'Forecast Hourly'[Actual] )
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: 7b2519d3-9575-4990-8149-1575f2d948a3
+
+	/// Actual minus forecast over history hours. Positive = demand above forecast.
+	measure 'Forecast Error' =
+			VAR _actual = CALCULATE ( SUM ( 'Forecast Hourly'[Actual] ), KEEPFILTERS ( 'Forecast Hourly'[Is Future] = "No" ) )
+			VAR _forecast = CALCULATE ( SUM ( 'Forecast Hourly'[Forecast] ), KEEPFILTERS ( 'Forecast Hourly'[Is Future] = "No" ) )
+			RETURN
+			    IF ( NOT ISBLANK ( _actual ), _actual - _forecast )
+		formatString: +#,##0;-#,##0;0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: b5ee9663-8a6c-41bf-820c-6acb8be0b3d5
+
+	/// Sum of absolute tower-hour forecast errors over history hours.
+	measure 'Forecast Abs Error' =
+			CALCULATE (
+			    SUMX ( 'Forecast Hourly', ABS ( 'Forecast Hourly'[Actual] - 'Forecast Hourly'[Forecast] ) ),
+			    KEEPFILTERS ( 'Forecast Hourly'[Is Future] = "No" )
+			)
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: f30a3ee0-9c04-42c8-be8d-13bdf3c2223b
+
+	/// In-sample weighted absolute percentage error (WAPE) of the R Prophet forecast over history hours. Out-of-sample accuracy by model is in Forecast Model Summary (folder 10).
+	measure WAPE = DIVIDE ( [Forecast Abs Error], CALCULATE ( SUM ( 'Forecast Hourly'[Actual] ), KEEPFILTERS ( 'Forecast Hourly'[Is Future] = "No" ) ) )
+		formatString: 0.0%
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: fbd0b8fd-b2da-4ab0-bd03-2f25a6ca8e93
+
+	/// Mean absolute percentage error (MAPE) over tower-hours with actuals above zero. Sensitive to quiet hours; prefer WAPE.
+	measure MAPE =
+			CALCULATE (
+			    AVERAGEX (
+			        FILTER ( 'Forecast Hourly', 'Forecast Hourly'[Actual] > 0 ),
+			        ABS ( 'Forecast Hourly'[Actual] - 'Forecast Hourly'[Forecast] ) / 'Forecast Hourly'[Actual]
+			    ),
+			    KEEPFILTERS ( 'Forecast Hourly'[Is Future] = "No" )
+			)
+		formatString: 0.0%
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: c3d6b1bc-1e94-46e8-b39f-f10718923dab
+
+	/// Forecast minus actual as a share of actual over history. Positive = over-forecasting.
+	measure 'Forecast Bias %' =
+			VAR _actual = CALCULATE ( SUM ( 'Forecast Hourly'[Actual] ), KEEPFILTERS ( 'Forecast Hourly'[Is Future] = "No" ) )
+			VAR _forecast = CALCULATE ( SUM ( 'Forecast Hourly'[Forecast] ), KEEPFILTERS ( 'Forecast Hourly'[Is Future] = "No" ) )
+			RETURN
+			    DIVIDE ( _forecast - _actual, _actual )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: 3ffb48cc-9d0c-4522-9c23-35d2d81bfcad
+
+	/// Share of history tower-hours inside the R Prophet 95% band (in-sample). Calibrated ETS coverage is reported in notebook 05.
+	measure 'Interval Coverage %' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( 'Forecast Hourly' ), KEEPFILTERS ( 'Forecast Hourly'[Anomaly Type] = "Within range" ) ),
+			    [History Tower-Hours]
+			)
+		formatString: 0.0%
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: ca1b07c5-aa24-49c3-8a64-42415bf3b71e
+
+	/// Average width of the 95% interval per tower-hour, in records.
+	measure 'Avg Interval Width' = AVERAGEX ( 'Forecast Hourly', 'Forecast Hourly'[Forecast Upper] - 'Forecast Hourly'[Forecast Lower] )
+		formatString: #,##0.0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: 368a1e97-e24b-4b27-b606-680aa7ec11da
+
+	/// Calibrated ETS forecast of records for the 7 days after the last data date, for the selected towers; ignores date and time slicers. ETS was the most accurate model out of sample (notebook 05; decision Q5).
+	measure 'Forecast Next 7D' =
+			CALCULATE (
+			    SUM ( 'ETS Forecast Hourly'[ETS Forecast] ),
+			    REMOVEFILTERS ( 'Date' ),
+			    REMOVEFILTERS ( 'Time' )
+			)
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: efc52c2f-b4a4-4f8b-8080-45fd07c9fe65
+
+	/// Highest calibrated ETS upper-bound hourly load in the next 7 days (towers in selection combined). Conservative planning value.
+	measure 'Forecast Busy Hour Load' =
+			CALCULATE (
+			    MAXX (
+			        SUMMARIZE ( 'ETS Forecast Hourly', 'ETS Forecast Hourly'[Date], 'ETS Forecast Hourly'[Time Key] ),
+			        CALCULATE ( SUM ( 'ETS Forecast Hourly'[ETS Upper] ) )
+			    ),
+			    REMOVEFILTERS ( 'Date' ),
+			    REMOVEFILTERS ( 'Time' )
+			)
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: 83440df4-b5af-47c2-ac7e-8384fa6a40f4
+
+	/// Assumed hourly capacity: each tower's clean 99th-percentile hour (incident hours excluded) times the capacity multiplier (default 1.25x), summed over selected towers. An assumption, not engineering data (decision Q4).
+	measure 'Capacity per Hour' =
+			VAR _baseline = SUM ( 'Tower Scorecard'[Clean P99 Hour] )
+			RETURN
+			    IF ( NOT ISBLANK ( _baseline ), _baseline * [Capacity Multiplier Value] )
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: 47116122-5190-4591-ac5f-a69830a551f1
+
+	/// Forecast busy-hour load as a share of assumed capacity. Above 100% signals likely saturation.
+	measure 'Capacity Utilisation %' = DIVIDE ( [Forecast Busy Hour Load], [Capacity per Hour] )
+		formatString: 0.0%
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: bb47ec95-874c-4202-a3d6-89318812b53d
+
+	/// Spare capacity left at the forecast busy hour. Negative = forecast exceeds assumed capacity.
+	measure 'Capacity Headroom %' =
+			VAR _capacity = [Capacity per Hour]
+			RETURN
+			    DIVIDE ( _capacity - [Forecast Busy Hour Load], _capacity )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: ee469d6e-c583-4feb-8ef9-f9d8753d5fca
+
+	/// Tower-hours flagged by the consensus detector (two or more of five detectors, or a CUSUM drift alarm) from notebook 06. Caught all four injected incidents at about 41% precision.
+	measure 'Anomaly Hours' =
+			VAR _n =
+			    CALCULATE ( COUNTROWS ( 'Anomaly Log' ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ) )
+			RETURN
+			    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection
+		lineageTag: f308b96a-b850-41b0-83ff-bc4eed45d23e
+
+	/// Consensus anomaly hours as a share of history tower-hours.
+	measure 'Anomaly Rate %' = DIVIDE ( [Anomaly Hours], [History Tower-Hours] )
+		formatString: 0.0%
+		displayFolder: 07 Anomaly Detection
+		lineageTag: e24be7dd-ef26-4db6-898e-5279cc38c414
+
+	/// Legacy: tower-hours above the R Prophet upper bound.
+	measure 'Forecast Band Above-Range (Legacy)' =
+			VAR _n = CALCULATE ( COUNTROWS ( 'Forecast Hourly' ), KEEPFILTERS ( 'Forecast Hourly'[Anomaly Type] = "Above range" ) )
+			RETURN
+			    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection\Legacy Forecast Band
+		lineageTag: 6aee77bf-e327-4403-b27e-1aa61ed43d79
+
+	/// Legacy: tower-hours below the R Prophet lower bound.
+	measure 'Forecast Band Below-Range (Legacy)' =
+			VAR _n = CALCULATE ( COUNTROWS ( 'Forecast Hourly' ), KEEPFILTERS ( 'Forecast Hourly'[Anomaly Type] = "Below range" ) )
+			RETURN
+			    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection\Legacy Forecast Band
+		lineageTag: de4d0fcf-f99d-428a-969c-1b4065b784db
+
+	/// Legacy: records beyond the nearest R Prophet bound, summed over breach hours.
+	measure 'Forecast Band Importance (Legacy)' = SUM ( 'Forecast Hourly'[Anomaly Importance] )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection\Legacy Forecast Band
+		lineageTag: f8f1ccd5-9d20-4318-8e70-3324e91263ac
+
+	/// Legacy: average records beyond the band per breach hour.
+	measure 'Avg Forecast Band Severity (Legacy)' = DIVIDE ( [Forecast Band Importance (Legacy)], [Forecast Band Breaches (Legacy)] )
+		formatString: #,##0.0
+		displayFolder: 07 Anomaly Detection\Legacy Forecast Band
+		lineageTag: 77b5e049-550f-4e76-9595-9c06e7ca98f5
+
+	/// Towers with at least one consensus anomaly hour in the selection.
+	measure 'Towers with Anomalies' =
+			VAR _n =
+			    CALCULATE ( DISTINCTCOUNT ( 'Anomaly Log'[Tower ID] ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ) )
+			RETURN
+			    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection
+		lineageTag: eb466852-580d-46c9-b058-f26f2aa0f605
+
+	/// Start of the most recent consensus anomaly hour in the selection.
+	measure 'Last Anomaly Time' =
+			VAR _anomalies =
+			    CALCULATETABLE (
+			        SUMMARIZE ( 'Anomaly Log', 'Anomaly Log'[Date], 'Anomaly Log'[Time Key] ),
+			        KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () )
+			    )
+			RETURN
+			    MAXX ( _anomalies, 'Anomaly Log'[Date] + 'Anomaly Log'[Time Key] / 1440 )
+		formatString: dd mmm yyyy hh:nn
+		displayFolder: 07 Anomaly Detection
+		lineageTag: 47b1015c-68bd-4977-8618-a78bb62f2978
+
+	/// Incidents in the ground-truth log for the selected towers (simulation only).
+	measure 'Logged Incidents' = COUNTROWS ( 'Incident Log' )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection
+		lineageTag: 430f204d-ef64-45e9-9fc7-8ba67e369471
+
+	/// Lower bound of the 95% Wilson score confidence interval (CI) for the drop rate.
+	measure 'Drop Rate CI Lower' =
+			VAR _n = [Total Records]
+			VAR _p = [Drop Rate]
+			VAR _z = 1.96
+			VAR _denominator = 1 + _z ^ 2 / _n
+			VAR _centre = ( _p + _z ^ 2 / ( 2 * _n ) ) / _denominator
+			VAR _half = _z * SQRT ( _p * ( 1 - _p ) / _n + _z ^ 2 / ( 4 * _n ^ 2 ) ) / _denominator
+			RETURN
+			    IF ( _n > 0, _centre - _half )
+		formatString: 0.00%
+		displayFolder: 08 Statistics
+		lineageTag: 94920c56-9df7-41a6-8191-892a6d14d4bf
+
+	/// Upper bound of the 95% Wilson score confidence interval (CI) for the drop rate.
+	measure 'Drop Rate CI Upper' =
+			VAR _n = [Total Records]
+			VAR _p = [Drop Rate]
+			VAR _z = 1.96
+			VAR _denominator = 1 + _z ^ 2 / _n
+			VAR _centre = ( _p + _z ^ 2 / ( 2 * _n ) ) / _denominator
+			VAR _half = _z * SQRT ( _p * ( 1 - _p ) / _n + _z ^ 2 / ( 4 * _n ^ 2 ) ) / _denominator
+			RETURN
+			    IF ( _n > 0, _centre + _half )
+		formatString: 0.00%
+		displayFolder: 08 Statistics
+		lineageTag: 9dfbbbc9-3284-4951-aeaf-9f086d99dce5
+
+	/// Average drop rate across everything in the slicer selection; centre line of the statistical process control p-chart.
+	measure 'p-Chart Centre Line' = CALCULATE ( [Drop Rate], ALLSELECTED () )
+		formatString: 0.00%
+		displayFolder: 08 Statistics
+		lineageTag: ea0819e6-4c8b-4197-a500-3a9f70c8e5c4
+
+	/// Upper control limit (UCL): centre line + 3 standard errors for the records in each point.
+	measure 'p-Chart UCL' =
+			VAR _pBar = [p-Chart Centre Line]
+			VAR _n = [Total Records]
+			RETURN
+			    IF ( _n > 0, _pBar + 3 * SQRT ( _pBar * ( 1 - _pBar ) / _n ) )
+		formatString: 0.00%
+		displayFolder: 08 Statistics
+		lineageTag: 844c95cd-afa8-4f3a-a7e4-d23ff29e47c9
+
+	/// Lower control limit (LCL): centre line - 3 standard errors, floored at 0.
+	measure 'p-Chart LCL' =
+			VAR _pBar = [p-Chart Centre Line]
+			VAR _n = [Total Records]
+			RETURN
+			    IF ( _n > 0, MAX ( 0, _pBar - 3 * SQRT ( _pBar * ( 1 - _pBar ) / _n ) ) )
+		formatString: 0.00%
+		displayFolder: 08 Statistics
+		lineageTag: 6a8a4ad5-00fd-4333-ac8b-c9f22ad91868
+
+	/// 1 when the drop rate is outside the p-chart control limits (special-cause variation).
+	measure 'Out of Control Flag' =
+			VAR _rate = [Drop Rate]
+			RETURN
+			    IF ( NOT ISBLANK ( _rate ), IF ( _rate > [p-Chart UCL] || _rate < [p-Chart LCL], 1, 0 ) )
+		formatString: 0
+		displayFolder: 08 Statistics
+		lineageTag: 9db6431e-002e-4edc-b567-36f84bf4188f
+
+	/// Standard errors between this drop rate and the centre line; |z| > 3 matches the control limits.
+	measure 'Drop Rate Z-Score' =
+			VAR _pBar = [p-Chart Centre Line]
+			VAR _n = [Total Records]
+			VAR _rate = [Drop Rate]
+			RETURN
+			    IF ( _n > 0, DIVIDE ( _rate - _pBar, SQRT ( _pBar * ( 1 - _pBar ) / _n ) ) )
+		formatString: 0.00
+		displayFolder: 08 Statistics
+		lineageTag: 2b47dfa1-2431-45d2-bc87-65611939f461
+
+	/// Sample standard deviation of records per tower-hour.
+	measure 'Hourly Records Std Dev' =
+			STDEVX.S (
+			    SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Tower ID], 'Network Hourly'[Date], 'Network Hourly'[Time Key] ),
+			    CALCULATE ( SUM ( 'Network Hourly'[Records] ) )
+			)
+		formatString: #,##0.0
+		displayFolder: 08 Statistics
+		lineageTag: 0236f02e-7622-4b30-a90a-7aad1b100f95
+
+	/// Mean records per tower-hour (unlike Avg Records per Hour, towers are not combined).
+	measure 'Hourly Records Mean' =
+			AVERAGEX (
+			    SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Tower ID], 'Network Hourly'[Date], 'Network Hourly'[Time Key] ),
+			    CALCULATE ( SUM ( 'Network Hourly'[Records] ) )
+			)
+		formatString: #,##0.0
+		displayFolder: 08 Statistics
+		lineageTag: 964b3e5e-1754-444f-9c8a-cea4619e9cc6
+
+	/// Coefficient of variation (CV) of records per tower-hour: standard deviation / mean.
+	measure 'Hourly Records CV' = DIVIDE ( [Hourly Records Std Dev], [Hourly Records Mean] )
+		formatString: 0.0%
+		displayFolder: 08 Statistics
+		lineageTag: d87eded3-9871-4ab5-a87e-482dd57adfc3
+
+	/// Median records per tower-hour.
+	measure 'Hourly Records Median' =
+			MEDIANX (
+			    SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Tower ID], 'Network Hourly'[Date], 'Network Hourly'[Time Key] ),
+			    CALCULATE ( SUM ( 'Network Hourly'[Records] ) )
+			)
+		formatString: #,##0
+		displayFolder: 08 Statistics
+		lineageTag: b8a1eeb1-bf7e-4e4f-af02-a9bfe020851e
+
+	/// Control-plane procedures recorded in Per Call Measurement Data (PCMD).
+	measure 'PCMD Procedures' = SUM ( 'Signalling Hourly'[Procedures] )
+		formatString: #,##0
+		displayFolder: 09 Signalling (PCMD)
+		lineageTag: e15365b5-79c1-4308-9ee4-6b0ea457037a
+
+	/// Average procedure duration in milliseconds, weighted by procedure count.
+	measure 'Avg Procedure Duration (ms)' = DIVIDE ( SUM ( 'Signalling Hourly'[Total Duration ms] ), [PCMD Procedures] )
+		formatString: #,##0.0
+		displayFolder: 09 Signalling (PCMD)
+		lineageTag: 0aa666c5-a693-47ad-86b6-71f4772c559d
+
+	/// Procedure-weighted average of the hourly 95th percentile durations. An approximation of the true P95 across the selection.
+	measure 'Avg Hourly P95 Duration (ms)' = DIVIDE ( SUMX ( 'Signalling Hourly', 'Signalling Hourly'[P95 Duration ms] * 'Signalling Hourly'[Procedures] ), [PCMD Procedures] )
+		formatString: #,##0.0
+		displayFolder: 09 Signalling (PCMD)
+		lineageTag: 4383ab00-4b80-4752-a0bf-9cd2ce8d3810
+
+	/// Highest hourly 95th percentile duration in the selection (worst tower-hour-procedure).
+	measure 'Peak Hourly P95 Duration (ms)' = MAX ( 'Signalling Hourly'[P95 Duration ms] )
+		formatString: #,##0.0
+		displayFolder: 09 Signalling (PCMD)
+		lineageTag: ed741cde-82df-4911-b808-cc4e2a1bb578
+
+	/// Procedures that took more than 500 ms.
+	measure 'Slow Procedures' = SUM ( 'Signalling Hourly'[Slow Procedures] )
+		formatString: #,##0
+		displayFolder: 09 Signalling (PCMD)
+		lineageTag: 7237cb8f-d168-4a53-ab16-e08f6bbba76c
+
+	/// Share of procedures taking more than 500 ms.
+	measure 'Slow Procedure Rate' = DIVIDE ( [Slow Procedures], [PCMD Procedures] )
+		formatString: 0.00%
+		displayFolder: 09 Signalling (PCMD)
+		lineageTag: f25930b5-7c40-4e95-829b-c3655890aeca
+
+	/// Header text stating the data window and tower count.
+	measure 'Data Coverage Text' =
+			"Data: " & FORMAT ( [First Data Date], "dd mmm yyyy" ) & " to " & FORMAT ( [Last Data Date], "dd mmm yyyy" )
+			    & " | " & FORMAT ( CALCULATE ( [Active Towers], REMOVEFILTERS () ), "0" ) & " towers | simulated data"
+		displayFolder: 00 Narrative
+		lineageTag: 1c2dbc8e-a955-4bba-ab45-9e95c669cbbc
+
+	/// One-sentence reliability headline for the selection. The week-over-week comparison appears only when a single day is selected.
+	measure 'Headline Reliability Text' =
+			VAR _rate = [Drop Rate]
+			VAR _wow = IF ( HASONEVALUE ( 'Date'[Date] ), [Drop Rate WoW (bps)] )
+			RETURN
+			    IF (
+			        ISBLANK ( _rate ),
+			        "No network data in this selection.",
+			        "Drop rate " & FORMAT ( _rate, "0.00%" )
+			            & IF ( ISBLANK ( _wow ), "", " (" & FORMAT ( _wow, "+#,##0;-#,##0;0" ) & " bps vs same day last week)" )
+			            & ". Highest: " & [Worst Tower] & " at " & FORMAT ( [Worst Tower Drop Rate], "0.00%" ) & "."
+			    )
+		displayFolder: 00 Narrative
+		lineageTag: 4cf278f6-4b61-4f70-ae25-9d0c391f51d3
+
+	/// One-sentence summary of consensus anomalies for the selection.
+	measure 'Anomaly Status Text' =
+			VAR _n = [Anomaly Hours]
+			RETURN
+			    IF (
+			        ISBLANK ( _n ),
+			        "No network history in this selection.",
+			        FORMAT ( _n, "#,##0" ) & " consensus anomaly tower-hours (" & FORMAT ( [Anomaly Rate %], "0.0%" ) & "): "
+			            & FORMAT ( [High-Severity Anomalies], "#,##0" ) & " high and " & FORMAT ( [Medium-Severity Anomalies], "#,##0" ) & " medium severity."
+			    )
+		displayFolder: 00 Narrative
+		lineageTag: f79717b5-1dda-428f-b83b-622ca0f2ccfb
+
+	/// Dynamic visual title for charts driven by the Metric Selector field parameter.
+	measure 'Selected Metric Title' =
+			VAR _selected =
+			    SUMMARIZE ( 'Metric Selector', 'Metric Selector'[Metric Selector], 'Metric Selector'[Metric Selector Fields] )
+			VAR _metric =
+			    IF ( COUNTROWS ( _selected ) = 1, MAXX ( _selected, 'Metric Selector'[Metric Selector] ), "Records" )
+			VAR _tower =
+			    IF ( ISFILTERED ( 'Tower'[Tower] ) && HASONEVALUE ( 'Tower'[Tower] ), VALUES ( 'Tower'[Tower] ), "all towers" )
+			RETURN
+			    _metric & " by " & _tower
+		displayFolder: 99 Helpers
+		lineageTag: e04831e0-7078-46a1-9e48-341b04a8150b
+
+	/// R Prophet forecast for the 7-day horizon (previous logic of Forecast Next 7D), kept for comparison. Out of sample, ETS was more accurate (notebook 05).
+	measure 'Prophet Next 7D (Reference)' =
+			CALCULATE (
+			    [Forecast Records],
+			    'Forecast Hourly'[Is Future] = "Yes",
+			    REMOVEFILTERS ( 'Date' ),
+			    REMOVEFILTERS ( 'Time' )
+			)
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity\Prophet Reference
+		lineageTag: 21c8ba44-a806-46b1-9281-e16d303b44d6
+
+	/// Highest R Prophet upper-bound hourly load in the horizon (previous logic of Forecast Busy Hour Load), kept for comparison.
+	measure 'Prophet Busy Hour Load (Reference)' =
+			CALCULATE (
+			    MAXX (
+			        SUMMARIZE ( 'Forecast Hourly', 'Forecast Hourly'[Date], 'Forecast Hourly'[Time Key] ),
+			        CALCULATE ( SUM ( 'Forecast Hourly'[Forecast Upper] ) )
+			    ),
+			    'Forecast Hourly'[Is Future] = "Yes",
+			    REMOVEFILTERS ( 'Date' ),
+			    REMOVEFILTERS ( 'Time' )
+			)
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity\Prophet Reference
+		lineageTag: fc47aa03-ec47-46d7-b164-3967c79855d4
+
+	/// Previous capacity logic: highest observed hour x multiplier. Overstates capacity where the highest hour is an incident (Los Angeles flash crowd).
+	measure 'Capacity per Hour (Max-Hour Baseline)' =
+			VAR _observedBusyHour = CALCULATE ( [Busy Hour Records], REMOVEFILTERS ( 'Date' ), REMOVEFILTERS ( 'Time' ) )
+			RETURN
+			    _observedBusyHour * [Capacity Multiplier Value]
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity\Prophet Reference
+		lineageTag: f2b5468c-6e08-4ef0-8c42-62edc7d89e05
+
+	/// Calibrated ETS point forecast of records; responds to date, time and tower filters (use on charts of the horizon).
+	measure 'ETS Forecast Records' = SUM ( 'ETS Forecast Hourly'[ETS Forecast] )
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: 82d2c46c-2b40-4aeb-a804-0bdd317a17f5
+
+	/// Sum of calibrated 95% lower bounds. Exact for one tower-hour; an approximation when summed.
+	measure 'ETS Lower Bound' = SUM ( 'ETS Forecast Hourly'[ETS Lower] )
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: 20cad716-08fd-47b3-8988-02a65f9b67a5
+
+	/// Sum of calibrated 95% upper bounds. Exact for one tower-hour; an approximation when summed.
+	measure 'ETS Upper Bound' = SUM ( 'ETS Forecast Hourly'[ETS Upper] )
+		formatString: #,##0
+		displayFolder: 06 Forecast & Capacity
+		lineageTag: c1f82059-31df-4111-aaf1-65d9d78e3755
+
+	/// Previous anomaly logic: history tower-hours outside the R Prophet 95% band. About 5% precision against the incident log (notebook 06); kept for comparison only.
+	measure 'Forecast Band Breaches (Legacy)' =
+			VAR _n =
+			    CALCULATE ( COUNTROWS ( 'Forecast Hourly' ), KEEPFILTERS ( 'Forecast Hourly'[Anomaly Type] IN { "Above range", "Below range" } ) )
+			RETURN
+			    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection\Legacy Forecast Band
+		lineageTag: 84d88055-bb56-4c50-aae3-69551e5ac08e
+
+	/// Legacy forecast-band breaches as a share of history tower-hours.
+	measure 'Forecast Band Breach Rate % (Legacy)' = DIVIDE ( [Forecast Band Breaches (Legacy)], [History Tower-Hours] )
+		formatString: 0.0%
+		displayFolder: 07 Anomaly Detection\Legacy Forecast Band
+		lineageTag: c6bc507f-b3ea-4948-a8d1-7d74546b99cd
+
+	/// Consensus anomaly hours where three or more detectors fired.
+	measure 'High-Severity Anomalies' =
+			VAR _n =
+			    CALCULATE ( COUNTROWS ( 'Anomaly Log' ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ), KEEPFILTERS ( 'Anomaly Log'[Severity] = "High" ) )
+			RETURN
+			    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection
+		lineageTag: 27c3c0b2-618b-442f-a8ad-1ebe91fde834
+
+	/// Consensus anomaly hours with fewer than three detectors (or CUSUM only).
+	measure 'Medium-Severity Anomalies' =
+			VAR _n =
+			    CALCULATE ( COUNTROWS ( 'Anomaly Log' ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ), KEEPFILTERS ( 'Anomaly Log'[Severity] = "Medium" ) )
+			RETURN
+			    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection
+		lineageTag: 2ecc4c06-eb13-4797-8e4a-cd7468f8f38f
+
+	/// Consensus anomalies where the volume detector fired (outages, flash crowds). Route to capacity and field operations.
+	measure 'Volume Anomalies' =
+			VAR _n =
+			    CALCULATE ( COUNTROWS ( 'Anomaly Log' ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ), KEEPFILTERS ( 'Anomaly Log'[Volume Flag] = TRUE () ) )
+			RETURN
+			    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection
+		lineageTag: 450fb1c7-f3dd-4567-85ca-c35b47ae7a7c
+
+	/// Consensus anomalies where the drop-rate z or CUSUM drift detector fired. Route to radio optimisation.
+	measure 'Reliability Anomalies' =
+			VAR _n =
+			    CALCULATE (
+			        COUNTROWS ( 'Anomaly Log' ),
+			        KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ),
+			        KEEPFILTERS ( FILTER ( ALL ( 'Anomaly Log'[Drop Rate Flag], 'Anomaly Log'[CUSUM Flag] ), 'Anomaly Log'[Drop Rate Flag] || 'Anomaly Log'[CUSUM Flag] ) )
+			    )
+			RETURN
+			    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection
+		lineageTag: 7dab02f3-81f8-4498-bca1-cc5798a3f8ed
+
+	/// Consensus anomalies where the signalling-latency detector fired. Route to the core-network team.
+	measure 'Signalling Anomalies' =
+			VAR _n =
+			    CALCULATE ( COUNTROWS ( 'Anomaly Log' ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ), KEEPFILTERS ( 'Anomaly Log'[Signalling Flag] = TRUE () ) )
+			RETURN
+			    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection
+		lineageTag: ce903ab8-8815-4a59-9490-a22c349623f3
+
+	/// Tower-hours flagged by at least one detector, including single-detector (low severity) flags that do not alert.
+	measure 'Detector Flags (Any)' =
+			VAR _n = COUNTROWS ( 'Anomaly Log' )
+			RETURN
+			    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection
+		lineageTag: 9c8664c5-ee2f-45e2-aca2-40a4df33b9b4
+
+	/// Consensus anomaly hours that fall inside a logged incident (simulation ground truth).
+	measure 'Incident-Matched Anomalies' =
+			VAR _n =
+			    CALCULATE ( COUNTROWS ( 'Anomaly Log' ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ), KEEPFILTERS ( NOT ISBLANK ( 'Anomaly Log'[Ground Truth Incident] ) ) )
+			RETURN
+			    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )
+		formatString: #,##0
+		displayFolder: 07 Anomaly Detection
+		lineageTag: cc3a0541-f327-45fc-b948-1ed9ad0e9c98
+
+	/// Share of consensus anomaly hours inside a logged incident (simulation ground truth).
+	measure 'Anomaly Precision %' = DIVIDE ( [Incident-Matched Anomalies], [Anomaly Hours] )
+		formatString: 0.0%
+		displayFolder: 07 Anomaly Detection
+		lineageTag: 0290e28f-6dac-4928-8a7c-140b2c731bf9
+
+	/// Composite risk score 0-100 from notebook 08 (reliability gap 30%, drop trend 20%, anomalies 20%, capacity 20%, signalling 10%). Exact for one tower; the average for several.
+	measure 'Tower Risk Score' = AVERAGE ( 'Tower Scorecard'[Risk Score] )
+		formatString: 0
+		displayFolder: 10 Python Analytics
+		lineageTag: 80c654a7-2cf0-4b0b-8076-994b5b84893c
+
+	/// High, Medium or Low for a single tower; blank when several tiers are in the selection.
+	measure 'Tower Risk Tier' = SELECTEDVALUE ( 'Tower Scorecard'[Risk Tier] )
+		displayFolder: 10 Python Analytics
+		lineageTag: fcb40bdf-9ebd-496e-8697-09a2ab292ed5
+
+	/// Towers in the High risk tier (score >= 60).
+	measure 'High-Risk Towers' = CALCULATE ( COUNTROWS ( 'Tower Scorecard' ), KEEPFILTERS ( 'Tower Scorecard'[Risk Tier] = "High" ) ) + 0
+		formatString: #,##0
+		displayFolder: 10 Python Analytics
+		lineageTag: 839079ff-6d6e-4a52-806e-612d1038e254
+
+	/// Towers in the Medium risk tier (35-59).
+	measure 'Medium-Risk Towers' = CALCULATE ( COUNTROWS ( 'Tower Scorecard' ), KEEPFILTERS ( 'Tower Scorecard'[Risk Tier] = "Medium" ) ) + 0
+		formatString: #,##0
+		displayFolder: 10 Python Analytics
+		lineageTag: a7e934a2-d5d5-4a8f-93ee-e24995b10c89
+
+	/// Actual drops vs drops expected at the network's load curve (incident hours excluded). Positive = structurally worse than load explains. Exact for one tower; the average for several.
+	measure 'Load-Adjusted Reliability Gap' = AVERAGE ( 'Tower Scorecard'[Reliability Gap] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 10 Python Analytics
+		lineageTag: c7ea2920-3867-424d-927b-73c9ad408d68
+
+	/// Drop-rate change 13-26 May vs 29 Apr-12 May, percentage points. Exact for one tower; the average for several.
+	measure 'Recent Drop Trend (pp)' = AVERAGE ( 'Tower Scorecard'[Drop Trend pp] )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 10 Python Analytics
+		lineageTag: f3c7707b-086a-4be9-8474-2895ab605830
+
+	/// Playbook actions for a single selected tower (notebook 08).
+	measure 'Recommended Actions' = IF ( HASONEVALUE ( 'Tower'[Tower] ), MAX ( 'Tower Scorecard'[Recommended Actions] ) )
+		displayFolder: 10 Python Analytics
+		lineageTag: 5357a19e-f9f7-4c51-b256-219bf5a030b5
+
+	/// At risk / Watch / OK for a single tower, from the calibrated ETS upper bound vs assumed capacity.
+	measure 'Capacity Status' = SELECTEDVALUE ( 'Tower Scorecard'[Capacity Status] )
+		displayFolder: 10 Python Analytics
+		lineageTag: a688be74-76eb-47d1-ac6a-2395f7acab20
+
+	/// Towers whose forecast busy hour (upper bound) is at least 90% of assumed capacity.
+	measure 'Towers on Capacity Watch' = CALCULATE ( COUNTROWS ( 'Tower Scorecard' ), KEEPFILTERS ( 'Tower Scorecard'[Capacity Status Sort] <= 2 ) ) + 0
+		formatString: #,##0
+		displayFolder: 10 Python Analytics
+		lineageTag: 1c6e916a-cfb1-4c07-829c-55442ebe3b72
+
+	/// Best 3-hour maintenance window in the next 7 days for a single tower (lowest forecast upper bound).
+	measure 'Next Maintenance Window' =
+			VAR _start = CALCULATE ( MIN ( 'Maintenance Windows'[Window Start] ), KEEPFILTERS ( 'Maintenance Windows'[Window Rank] = 1 ) )
+			VAR _end = CALCULATE ( MIN ( 'Maintenance Windows'[Window End] ), KEEPFILTERS ( 'Maintenance Windows'[Window Rank] = 1 ) )
+			RETURN
+			    IF ( HASONEVALUE ( 'Tower'[Tower] ) && NOT ISBLANK ( _start ), FORMAT ( _start, "ddd dd mmm hh:nn" ) & " - " & FORMAT ( _end, "hh:nn" ) )
+		displayFolder: 10 Python Analytics
+		lineageTag: 9df967eb-09ee-4965-b757-5a61194324cc
+
+	/// Lowest out-of-sample WAPE across benchmarked models (incident hours excluded).
+	measure 'Best Model WAPE' = CALCULATE ( MIN ( 'Forecast Model Summary'[WAPE] ), REMOVEFILTERS ( 'Forecast Model Summary' ) )
+		formatString: 0.0%
+		displayFolder: 10 Python Analytics
+		lineageTag: d9c9f4f0-46f3-4dfc-8eef-4fe34b592572
+
+	/// Model with the lowest out-of-sample WAPE (used for Forecast Next 7D).
+	measure 'Best Forecast Model' = CALCULATE ( MAX ( 'Forecast Model Summary'[Model] ), REMOVEFILTERS ( 'Forecast Model Summary' ), 'Forecast Model Summary'[Model Rank] = 1 )
+		displayFolder: 10 Python Analytics
+		lineageTag: 649491a3-437b-487a-858c-5161b40f71da
+
+	/// Out-of-sample WAPE of the model in context (use with Forecast Model Summary[Model]).
+	measure 'Model WAPE' = IF ( HASONEVALUE ( 'Forecast Model Summary'[Model] ), MAX ( 'Forecast Model Summary'[WAPE] ) )
+		formatString: 0.0%
+		displayFolder: 10 Python Analytics
+		lineageTag: 7916764a-a1f5-4a2b-a781-98154926c5ee
+
+	/// Raw 95% interval coverage in the evening peak for the model in context (before calibration).
+	measure 'Model Peak Coverage' = IF ( HASONEVALUE ( 'Forecast Model Summary'[Model] ), MAX ( 'Forecast Model Summary'[Peak Coverage] ) )
+		formatString: 0.0%
+		displayFolder: 10 Python Analytics
+		lineageTag: cadb3b7e-83fc-43d8-aa1f-e57c102509cb
+
+	/// Hypotheses with a Supported verdict.
+	measure 'Hypotheses Supported' = CALCULATE ( COUNTROWS ( 'Hypothesis Verdicts' ), KEEPFILTERS ( 'Hypothesis Verdicts'[Verdict] = "Supported" ) ) + 0
+		formatString: #,##0
+		displayFolder: 10 Python Analytics
+		lineageTag: 6a215d0f-46d9-414a-b1e3-4c66c2bc1ba3
+
+	/// Hypotheses with a Partly Supported verdict.
+	measure 'Hypotheses Partly Supported' = CALCULATE ( COUNTROWS ( 'Hypothesis Verdicts' ), KEEPFILTERS ( 'Hypothesis Verdicts'[Verdict] = "Partly Supported" ) ) + 0
+		formatString: #,##0
+		displayFolder: 10 Python Analytics
+		lineageTag: 1b1b458e-fbaf-485c-9be4-0ff2ce822662
+
+	/// Hypotheses with a Rejected verdict.
+	measure 'Hypotheses Rejected' = CALCULATE ( COUNTROWS ( 'Hypothesis Verdicts' ), KEEPFILTERS ( 'Hypothesis Verdicts'[Verdict] = "Rejected" ) ) + 0
+		formatString: #,##0
+		displayFolder: 10 Python Analytics
+		lineageTag: 46b7f329-5977-40b6-834f-87509908ebda
+
+	/// Precision of the consensus detector against the incident log (notebook 06).
+	measure 'Consensus Detector Precision' = CALCULATE ( MAX ( 'Detector Scorecard'[Precision] ), REMOVEFILTERS ( 'Detector Scorecard' ), 'Detector Scorecard'[Detector] = "Consensus" )
+		formatString: 0.0%
+		displayFolder: 10 Python Analytics
+		lineageTag: 7ad9e396-5faa-4771-bfcd-ecf2ddefcdce
+
+	/// Precision of the legacy forecast-band rule against the incident log (notebook 06).
+	measure 'Legacy Detector Precision' = CALCULATE ( MAX ( 'Detector Scorecard'[Precision] ), REMOVEFILTERS ( 'Detector Scorecard' ), 'Detector Scorecard'[Detector] = "Forecast interval (current)" )
+		formatString: 0.0%
+		displayFolder: 10 Python Analytics
+		lineageTag: cce43920-07b1-4326-b7d6-232d47a91d57
+
+	/// Precision of the detector in context (use with Detector Scorecard[Detector]).
+	measure 'Detector Precision' = IF ( HASONEVALUE ( 'Detector Scorecard'[Detector] ), MAX ( 'Detector Scorecard'[Precision] ) )
+		formatString: 0.0%
+		displayFolder: 10 Python Analytics
+		lineageTag: 762c8750-7bda-4e0e-8af8-057bca138f17
+
+	/// False flags per week for the detector in context.
+	measure 'Detector False Flags per Week' = IF ( HASONEVALUE ( 'Detector Scorecard'[Detector] ), MAX ( 'Detector Scorecard'[False Flags per Week] ) )
+		formatString: #,##0.0
+		displayFolder: 10 Python Analytics
+		lineageTag: 896ea216-5bc1-41c3-91cd-6cb8557d5e57
+
+	/// Hidden placeholder column that gives the measures table a row; not used in any visual.
+	column Placeholder
+		isHidden
+		lineageTag: 961f8220-b495-44f0-8fec-2a029ac4e2d3
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Placeholder", BLANK())
+

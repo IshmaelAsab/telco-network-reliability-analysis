@@ -1,0 +1,1993 @@
+{
+ "generated": "2026-11-07 13:39 UTC",
+ "pages": [
+  {
+   "name": "Executive Overview",
+   "role": "landing",
+   "archetype": "Executive",
+   "layout": "Red title band with Month and Tower slicers; KPI strip; drop-rate trend left; narrative tile and tower ranking right; scorecard table across the bottom.",
+   "headline": "Drop rate 3.7%: load and two weak towers drive most failures",
+   "kpis": [
+    "Total Records",
+    "Drop Rate",
+    "Answer Rate",
+    "Anomaly Hours",
+    "Forecast Next 7D",
+    "High-Risk Towers"
+   ],
+   "visuals": [
+    {
+     "kind": "lineChart",
+     "question": "How is the daily drop rate moving against its 7-day trend?"
+    },
+    {
+     "kind": "multiRowCard",
+     "question": "What changed and what is out of pattern, in words?"
+    },
+    {
+     "kind": "barChart",
+     "question": "Which towers drop the most calls?"
+    },
+    {
+     "kind": "tableEx",
+     "question": "Which towers need action, and what action?"
+    }
+   ],
+   "slicers": [
+    "Date[Month]",
+    "Tower[Tower]"
+   ],
+   "built_visuals": 15
+  },
+  {
+   "name": "Reliability & Call Quality",
+   "role": "detail",
+   "archetype": "Analytical",
+   "layout": "Three slicers inline; KPI strip; p-chart hero left, drop rate by hour right; call vs text by tower and the confidence-interval table below.",
+   "headline": "Peak hours drop 2x off-peak (5.4% vs 2.6%); Oakland and LA worst",
+   "kpis": [
+    "Drop Rate",
+    "Call Drop Rate",
+    "Miss Rate",
+    "Avg Dropped Call Duration (s)",
+    "Towers Above Threshold",
+    "Tower-Hours Above Threshold"
+   ],
+   "visuals": [
+    {
+     "kind": "lineChart",
+     "question": "Is any day's drop rate outside normal variation?"
+    },
+    {
+     "kind": "columnChart",
+     "question": "Does the drop rate rise in busy hours?"
+    },
+    {
+     "kind": "clusteredBarChart",
+     "question": "Do calls fail more than texts at each tower?"
+    },
+    {
+     "kind": "tableEx",
+     "question": "Which tower differences are statistically real?"
+    }
+   ],
+   "slicers": [
+    "Date[Month]",
+    "Tower[Tower]",
+    "Drop Rate Threshold[Drop Rate Threshold]"
+   ],
+   "built_visuals": 16
+  },
+  {
+   "name": "Traffic & Time Intelligence",
+   "role": "detail",
+   "archetype": "Analytical",
+   "layout": "Date range and Tower slicers; KPI strip of time-intelligence measures; heatmap hero left; daily vs last week and hour index right; weekend effect and weekly table below.",
+   "headline": "Evening peak at 18:00 carries 2.2x an average hour; demand grows week on week",
+   "kpis": [
+    "Total Records",
+    "Records WoW %",
+    "Records MoM %",
+    "Records Rolling 7D",
+    "Busy Hour",
+    "Peak Period Share"
+   ],
+   "visuals": [
+    {
+     "kind": "pivotTable",
+     "question": "Which weekday-hour combinations are busiest?"
+    },
+    {
+     "kind": "lineChart",
+     "question": "How does each day compare with the same day last week?"
+    },
+    {
+     "kind": "columnChart",
+     "question": "How much busier is each hour than an average hour?"
+    },
+    {
+     "kind": "barChart",
+     "question": "Which towers get busier or quieter at weekends?"
+    },
+    {
+     "kind": "tableEx",
+     "question": "Week-by-week volume and reliability."
+    }
+   ],
+   "slicers": [
+    "Date[Date]",
+    "Tower[Tower]"
+   ],
+   "built_visuals": 16
+  },
+  {
+   "name": "Towers & Geography",
+   "role": "detail",
+   "archetype": "Comparative",
+   "layout": "Month and Risk Tier slicers; KPI strip; map left; traffic share and volume-vs-drop scatter right; ranked table across the bottom.",
+   "headline": "At the same load, Oakland and Los Angeles have ~1.9x San Diego's odds of a drop",
+   "kpis": [
+    "Active Towers",
+    "Worst Tower",
+    "Network Drop Rate",
+    "Load-Adjusted Reliability Gap",
+    "High-Risk Towers",
+    "Tower Risk Score"
+   ],
+   "visuals": [
+    {
+     "kind": "azureMap",
+     "question": "Where are the towers, how busy are they and how reliable?"
+    },
+    {
+     "kind": "barChart",
+     "question": "Which towers carry the most traffic?"
+    },
+    {
+     "kind": "scatterChart",
+     "question": "Are busier towers less reliable?"
+    },
+    {
+     "kind": "tableEx",
+     "question": "How do towers rank on volume, reliability and risk?"
+    }
+   ],
+   "slicers": [
+    "Date[Month]",
+    "Tower Scorecard[Risk Tier]"
+   ],
+   "built_visuals": 15
+  },
+  {
+   "name": "Forecast & Capacity",
+   "role": "detail",
+   "archetype": "Analytical",
+   "layout": "Tower and Capacity Multiplier slicers; KPI strip; actual + ETS forecast hero; utilisation by tower; model benchmark and maintenance tables below.",
+   "headline": "Next week's busy hour reaches ~90% of assumed capacity at every tower",
+   "kpis": [
+    "Forecast Next 7D",
+    "Forecast Busy Hour Load",
+    "Capacity per Hour",
+    "Capacity Utilisation %",
+    "Towers on Capacity Watch",
+    "Best Model WAPE"
+   ],
+   "visuals": [
+    {
+     "kind": "lineChart",
+     "question": "What happened and what is expected over the next 7 days, with uncertainty?"
+    },
+    {
+     "kind": "barChart",
+     "question": "Which towers are closest to capacity?"
+    },
+    {
+     "kind": "tableEx",
+     "question": "Why ETS? Out-of-sample accuracy by model."
+    },
+    {
+     "kind": "tableEx",
+     "question": "When is the lowest-impact maintenance window per tower?"
+    }
+   ],
+   "slicers": [
+    "Tower[Tower]",
+    "Capacity Multiplier[Capacity Multiplier]"
+   ],
+   "built_visuals": 15
+  },
+  {
+   "name": "Anomaly Detection & Alerts",
+   "role": "detail",
+   "archetype": "Operational",
+   "layout": "Month, Tower and Severity slicers; KPI strip; anomaly timeline by severity; detector precision comparison; consensus anomaly log.",
+   "headline": "Consensus alerts caught all 4 incidents at 41% precision (legacy: 5%)",
+   "kpis": [
+    "Anomaly Hours",
+    "High-Severity Anomalies",
+    "Volume Anomalies",
+    "Reliability Anomalies",
+    "Signalling Anomalies",
+    "Anomaly Precision %"
+   ],
+   "visuals": [
+    {
+     "kind": "columnChart",
+     "question": "When did alerts occur, and how severe were they?"
+    },
+    {
+     "kind": "barChart",
+     "question": "Which detectors are trustworthy? (fixed evaluation, not filtered by slicers)"
+    },
+    {
+     "kind": "tableEx",
+     "question": "Which tower-hours need investigation, and which detectors fired?"
+    }
+   ],
+   "slicers": [
+    "Date[Month]",
+    "Tower[Tower]",
+    "Anomaly Log[Severity]"
+   ],
+   "built_visuals": 15
+  },
+  {
+   "name": "Signalling (PCMD)",
+   "role": "detail",
+   "archetype": "Analytical",
+   "layout": "Month and Tower slicers; KPI strip; full-width duration trend by tower; duration by procedure, slow rate by hour and tower table below.",
+   "headline": "Each +100 ms of signalling time raises drop odds 1.5x; San Jose spiked to 588 ms",
+   "kpis": [
+    "PCMD Procedures",
+    "Avg Procedure Duration (ms)",
+    "Avg Hourly P95 Duration (ms)",
+    "Slow Procedure Rate",
+    "Signalling Anomalies",
+    "Drop Rate"
+   ],
+   "visuals": [
+    {
+     "kind": "lineChart",
+     "question": "When and where did signalling slow down?"
+    },
+    {
+     "kind": "barChart",
+     "question": "Which procedures are slowest?"
+    },
+    {
+     "kind": "columnChart",
+     "question": "Do slow procedures rise in busy hours?"
+    },
+    {
+     "kind": "tableEx",
+     "question": "Signalling and reliability side by side per tower."
+    }
+   ],
+   "slicers": [
+    "Date[Month]",
+    "Tower[Tower]"
+   ],
+   "built_visuals": 15
+  },
+  {
+   "name": "Statistical Insights",
+   "role": "detail",
+   "archetype": "Narrative",
+   "layout": "Full-width title band (no slicers: fixed results); verdict KPI strip; hypothesis verdict table; model benchmark chart and detector scorecard table.",
+   "headline": "5 of 8 hypotheses supported; ETS beats Prophet and the consensus detector beats the legacy rule",
+   "kpis": [
+    "Hypotheses Supported",
+    "Hypotheses Partly Supported",
+    "Hypotheses Rejected",
+    "Best Forecast Model",
+    "Consensus Detector Precision",
+    "Legacy Detector Precision"
+   ],
+   "visuals": [
+    {
+     "kind": "tableEx",
+     "question": "What did each hypothesis test find?"
+    },
+    {
+     "kind": "barChart",
+     "question": "Which forecasting model is most accurate out of sample?"
+    },
+    {
+     "kind": "tableEx",
+     "question": "How did each detector score against the incident log?"
+    }
+   ],
+   "slicers": [],
+   "built_visuals": 12
+  },
+  {
+   "name": "Tower Detail",
+   "role": "drillthrough",
+   "archetype": "Analytical",
+   "layout": "Title band with Back button; tower KPI strip; recommended actions tile; drop-rate trend vs network; demand vs forecast; tower anomaly log. Drill-through field Tower[Tower].",
+   "headline": "Tower deep dive: reliability, demand, alerts and the actions to take",
+   "kpis": [
+    "Tower Risk Score",
+    "Drop Rate",
+    "Load-Adjusted Reliability Gap",
+    "Anomaly Hours",
+    "Capacity Status",
+    "Next Maintenance Window"
+   ],
+   "visuals": [
+    {
+     "kind": "multiRowCard",
+     "question": "What should we do at this tower?"
+    },
+    {
+     "kind": "lineChart",
+     "question": "Is this tower's drop rate drifting away from the network?"
+    },
+    {
+     "kind": "lineChart",
+     "question": "How does demand compare with next week's forecast?"
+    },
+    {
+     "kind": "tableEx",
+     "question": "Which hours at this tower raised alerts?"
+    }
+   ],
+   "slicers": [],
+   "built_visuals": 14
+  },
+  {
+   "name": "Glossary",
+   "role": "detail",
+   "archetype": "Narrative",
+   "layout": "Title band with a Folder slicer; one full-width definitions table.",
+   "headline": "Every KPI on this report, defined from the model itself",
+   "kpis": [],
+   "visuals": [
+    {
+     "kind": "tableEx",
+     "question": "What does each measure mean and how is it formatted?"
+    }
+   ],
+   "slicers": [
+    "Glossary[Folder]"
+   ],
+   "built_visuals": 5
+  }
+ ],
+ "notebooks": [
+  {
+   "id": "01_data_preparation",
+   "title": "01 \u2014 Data Preparation",
+   "conclusion": [
+    "The analytical layer reproduces the Power BI model exactly: row counts, outcome and service identities, and baseline totals all reconcile, including tower-level drop rates to 1e-12.",
+    "Silver quality rules remove 0.30% of CDR rows and 0.20% of PCMD rows (missing or unknown towers, missing status, zero durations).",
+    "Traffic grows steadily with a clear weekly rhythm, so trend and weekly seasonality must be modelled (notebooks 04\u201305)."
+   ],
+   "recommendations": [
+    "Treat these parquet files as the single source for notebooks 02\u201308; re-run this notebook whenever the gold files change.",
+    "Keep the minute table's sparsity in mind: per-minute averages must divide by calendar minutes, not rows."
+   ],
+   "images": [
+    "01_daily_network_records.png"
+   ]
+  },
+  {
+   "id": "02_reliability_profile",
+   "title": "02 \u2014 Reliability Profile",
+   "conclusion": [
+    "**H3 Supported.** Towers differ by more than two percentage points in drop rate, well beyond sampling noise (non-overlapping Wilson intervals). Oakland and Los Angeles are structurally worse than the network; San Diego is best.",
+    "**H4 Partly Supported.** Weekend effects are large but tower-specific and opposite in sign: business towers empty at weekends while leisure towers fill up. At network level the effects cancel, so a network-only view would hide them.",
+    "Plain p-charts raise up to 18 signal days per tower (Los Angeles, San Francisco, San Jose) because daily load swings add extra-binomial variation; Laney p\u2032 limits (\u03c3z 0.89\u20132.74; San Jose most overdispersed, Oakland close to binomial) remove most of them. The p\u2032-charts then flag every injected incident: San Jose (24\u201325 Apr), Oakland's outage day (9 May), Sacramento's five-day drift (14\u201318 May) and the Los Angeles flash crowd (20 May), with 2\u20134 other signal days per tower."
+   ],
+   "recommendations": [
+    "Report reliability per tower against its own control limits, not only against the network average.",
+    "Plan weekend staffing and capacity per tower type (business vs leisure), not from network totals.",
+    "Investigate Oakland's structurally higher drop rate (coverage, equipment) as a priority; it is not explained by load alone (notebook 03 tests this)."
+   ],
+   "images": [
+    "02_daily_p_charts_by_tower.png",
+    "02_drop_rate_by_tower_ci.png",
+    "02_weekend_volume_effect_by_tower.png"
+   ]
+  },
+  {
+   "id": "03_reliability_drivers",
+   "title": "03 \u2014 Reliability Drivers",
+   "conclusion": [
+    "**H2 Supported.** Drop rate rises steadily with load at every tower, and the effect survives controls for tower, daypart, day type and call mix, with or without incident hours. It is a congestion effect, not a time-of-day artefact.",
+    "Tower differences remain after adjusting for load: Oakland and Los Angeles carry almost twice San Diego's odds of a drop at the same load, so their higher drop rates are structural (coverage or equipment), not caused by being busier.",
+    "Voice calls drop more often than texts, and dropped calls end after roughly a third of a normal call's length, so customers notice them."
+   ],
+   "recommendations": [
+    "Use load-adjusted reliability (the GLM's tower effects) when comparing towers, so busy towers are not unfairly penalised.",
+    "Prioritise capacity relief where forecast busy-hour load is highest (notebook 08) \u2014 it lowers drops directly.",
+    "Send Oakland and Los Angeles to field engineering: their excess drop rates are not explained by load."
+   ],
+   "images": [
+    "03_drop_rate_by_load_decile.png",
+    "03_glm_odds_ratios.png"
+   ]
+  },
+  {
+   "id": "04_time_series_structure",
+   "title": "04 \u2014 Time Series Structure",
+   "conclusion": [
+    "**H1 Supported** by the decision rule: daily seasonality is the strongest component at every tower. The shape is a late-morning shoulder and a stronger evening peak (busiest at 18:00), not a single office-hours plateau; the verdict text records the actual windows.",
+    "Weekly seasonality is strong at the business and leisure towers (San Francisco, San Jose, San Diego) and weak at Oakland and Sacramento; Los Angeles' weekly signal is diluted by the flash crowd. Daily series are non-stationary (upward trend), so forecast models need trend plus daily and weekly seasonality.",
+    "The MSTL remainder isolates the injected incidents (for example the Los Angeles flash crowd), which makes it a model-free anomaly detector (notebook 06)."
+   ],
+   "recommendations": [
+    "Forecast at hourly grain with daily and weekly seasonal terms and a trend (notebook 05).",
+    "Use the evening peak window, not average load, for capacity and maintenance planning.",
+    "Use MSTL remainders as one of the anomaly detectors in notebook 06."
+   ],
+   "images": [
+    "04_acf_pacf_los_angeles.png",
+    "04_hour_of_day_index.png",
+    "04_mstl_los_angeles.png",
+    "04_weekday_hour_heatmap.png"
+   ]
+  },
+  {
+   "id": "05_forecasting_benchmark",
+   "title": "05 \u2014 Forecasting Benchmark and Calibration",
+   "conclusion": [
+    "**ETS is the best forecaster here:** 6.9% WAPE out of sample (incident hours excluded), significantly better than every other model by Diebold\u2013Mariano. The weekly seasonal na\u00efve (8.1%) beats both Prophet variants (9.2% multiplicative, 9.5% additive); harmonic regression with AR(2) errors ties with Prophet (9.2%).",
+    "**H5 Supported** on the pre-set rule (Prophet WAPE 9.2% < 10%, raw coverage about 94%), but with a material caveat: Prophet's evening-peak coverage is only about 81\u201382% (Prophet's sampling makes these vary by a few tenths of a point between runs; the key-results cell holds the exact values).",
+    "**H6 Rejected:** Prophet does not beat the simple benchmarks; even the weekly seasonal na\u00efve is more accurate.",
+    "Raw intervals under-cover in the evening peak for every model. Per-daypart conformal scaling (evening intervals \u00d7 1.8 for ETS) lifts ETS's held-out peak coverage from 78% to 96% and overall coverage from 89% to 94%.",
+    "One-off incidents must be removed from history before the final refit; otherwise ETS learns the 20 May flash crowd as a weekly pattern and forecasts a repeat."
+   ],
+   "recommendations": [
+    "Replace the R Prophet forecast in Power BI with the calibrated ETS forecast (`outputs/python_forecast_hourly.csv`) in Phase 4 (decision Q5: choose the production model after benchmarking).",
+    "Always show forecasts as ranges and use the calibrated upper bound for busy-hour capacity checks.",
+    "Clean logged incidents from history before every refit, and re-run this benchmark monthly; rankings can change as more seasonality accumulates."
+   ],
+   "images": [
+    "05_benchmark_wape_coverage.png",
+    "05_final_forecast_by_tower.png"
+   ]
+  },
+  {
+   "id": "06_anomaly_detection",
+   "title": "06 \u2014 Anomaly Detection",
+   "conclusion": [
+    "**The current report logic is mostly noise.** The forecast-interval rule raises 332 flags, only 5.1% inside an incident (about 39 false flags a week). It misses the San Jose signalling slowdown entirely, and its Sacramento \"hit\" comes 10 hours in at 5% precision \u2014 a chance hit, not detection.",
+    "**H7 Partly Supported.** Outside incidents, the current flags are over-represented in the six ramp hours (45.7% vs 25% expected, p < 0.001) but fall short of the 50% threshold: they reflect model fit around load transitions and the evening peak, not faults.",
+    "**Each incident type has a natural detector.** Signalling z catches the San Jose slowdown in the first hour at 75% precision; the volume remainder and Isolation Forest catch the outage and the flash crowd in the first hour; CUSUM and drop-rate z catch Sacramento's gradual degradation after 38\u201342 hours, which no volume detector can do reliably.",
+    "**The consensus rule catches all four incidents** with 41% precision and about 14 false flags a week \u2014 eight times the current precision with roughly a third of the false alarms \u2014 and flags 35% of incident hours versus 8% today."
+   ],
+   "recommendations": [
+    "Replace the single forecast-interval flag in Power BI with the consensus detector set (Phase 4), carrying severity and the contributing detectors on every flag.",
+    "Route alerts by detector: volume \u2192 capacity and field operations; signalling \u2192 core-network team; drop-rate z / CUSUM \u2192 radio optimisation.",
+    "Re-baseline thresholds monthly on a clean window and review the CUSUM limit as more real incidents are logged."
+   ],
+   "images": [
+    "06_current_flags_by_hour.png",
+    "06_detector_incident_matrix.png",
+    "06_incident_timelines.png"
+   ]
+  },
+  {
+   "id": "07_signalling_pcmd",
+   "title": "07 \u2014 Signalling (PCMD)",
+   "conclusion": [
+    "Signalling latency moves with call failures at tower-hour level even after load, tower and daypart are controlled, so it is a useful early-warning signal.",
+    "The San Jose slowdown is obvious in PCMD while traffic volume is normal \u2014 only a latency detector can catch this kind of incident (notebook 06)."
+   ],
+   "recommendations": [
+    "Add average and P95 procedure duration to the reliability page and alert on signalling z-scores.",
+    "Ask for a shared call identifier between CDR and PCMD feeds so the link can be tested at call level."
+   ],
+   "images": [
+    "07_failure_rate_by_signalling_decile.png",
+    "07_san_jose_signalling_slowdown.png"
+   ]
+  },
+  {
+   "id": "08_capacity_and_prescriptive",
+   "title": "08 \u2014 Capacity, Risk Scoring and Prescriptive Actions",
+   "conclusion": [
+    "**Capacity baseline.** Los Angeles' single highest hour is 190% above its clean 99th-percentile hour because it is the flash crowd; elsewhere the gap is 8\u201319%. Basing capacity on the maximum hour would make Los Angeles look nearly empty (32% utilisation) \u2014 the clean p99 baseline is the defensible choice.",
+    "**Capacity outlook.** On the calibrated upper bound, every tower's forecast busy hour sits at 89\u201393% of assumed capacity. Because capacity is an assumption (1.25 \u00d7 baseline), this mainly says that the assumed 25% headroom is being used up by traffic growth; real capacity data is needed before investment decisions.",
+    "**Risk ranking.** Los Angeles is High risk (score 72) and stays in the top two under every alternative weighting: structural reliability gap (+23% drops vs load-adjusted expectation), a rising drop rate and anomaly load. Sacramento is Medium (56), driven by its degradation trend and anomalies. Oakland scores Low overall but has the largest structural reliability gap (+27%), which the playbook still routes to field engineering.",
+    "**Maintenance.** Each tower's best 3-hour window falls overnight (mostly Sunday 28 May), at 16\u201319% of its forecast busy-hour traffic."
+   ],
+   "recommendations": [
+    "Adopt the clean p99 baseline for `Capacity per Hour` in Power BI and replace the assumed multiplier with engineering capacity figures when available (Phase 4 change, needs approval).",
+    "Act on the playbook: Los Angeles \u2014 field review, capacity relief and NOC anomaly review; Sacramento \u2014 investigate the drop-rate rise flagged by CUSUM; Oakland \u2014 field engineering review.",
+    "Load `tower_scorecard.csv`, `anomaly_log.csv`, `python_forecast_hourly.csv`, `maintenance_windows.csv`, `capacity_outlook.csv` and `hypothesis_verdicts.csv` into the model as the Python Analytics tables (Phase 4).",
+    "Review risk tiers weekly and re-run notebooks 05\u201308 after each data refresh."
+   ],
+   "images": [
+    "08_capacity_utilisation_outlook.png",
+    "08_tower_risk_score.png"
+   ]
+  }
+ ],
+ "outputs": [
+  {
+   "file": "anomaly_log.csv",
+   "rows": 667,
+   "notebook": "06_anomaly_detection",
+   "purpose": "Every tower-hour flagged by at least one detector, with detector scores, consensus flag, severity and the incident it matches (ground truth).",
+   "model_table": "Anomaly Log",
+   "columns": [
+    {
+     "name": "Tower",
+     "dtype": "str",
+     "description": "Tower display name (one tower per city in the current data)."
+    },
+    {
+     "name": "Tower ID",
+     "dtype": "str",
+     "description": "Foreign key to Tower."
+    },
+    {
+     "name": "Timestamp",
+     "dtype": "str",
+     "description": "Start of the hour (UTC)."
+    },
+    {
+     "name": "Records",
+     "dtype": "int64",
+     "description": "CDR events."
+    },
+    {
+     "name": "Dropped",
+     "dtype": "int64",
+     "description": "Dropped events."
+    },
+    {
+     "name": "avg_procedure_ms",
+     "dtype": "float64",
+     "description": "Average PCMD procedure duration in the hour, in milliseconds."
+    },
+    {
+     "name": "vol_z",
+     "dtype": "float64",
+     "description": "Robust z-score of the MSTL volume remainder against the tower's clean baseline."
+    },
+    {
+     "name": "drop_z",
+     "dtype": "float64",
+     "description": "Standardised excess drops versus the drops expected at that load (binomial z, scaled by the baseline spread)."
+    },
+    {
+     "name": "ms_z",
+     "dtype": "float64",
+     "description": "Robust z-score of average procedure duration against the tower-hour baseline."
+    },
+    {
+     "name": "cusum",
+     "dtype": "float64",
+     "description": "One-sided upper CUSUM of drop-rate z (k = 0.5, alarm at 8)."
+    },
+    {
+     "name": "iso_score",
+     "dtype": "float64",
+     "description": "Isolation Forest anomaly score on volume, drop, signalling and load features (higher = more unusual)."
+    },
+    {
+     "name": "D1",
+     "dtype": "bool",
+     "description": "Detector 1, forecast interval (the current report logic): actual outside the Prophet 95% band."
+    },
+    {
+     "name": "D2",
+     "dtype": "bool",
+     "description": "Detector 2, volume remainder: |vol_z| above the tower's baseline 99.5th percentile."
+    },
+    {
+     "name": "D3",
+     "dtype": "bool",
+     "description": "Detector 3, drop-rate z: drop_z above 3."
+    },
+    {
+     "name": "D4",
+     "dtype": "bool",
+     "description": "Detector 4, signalling z: ms_z above 4."
+    },
+    {
+     "name": "D5",
+     "dtype": "bool",
+     "description": "Detector 5, Isolation Forest: iso_score above the baseline 99th percentile."
+    },
+    {
+     "name": "D6",
+     "dtype": "bool",
+     "description": "Detector 6, CUSUM drift: one-sided CUSUM of drop_z crosses its decision limit."
+    },
+    {
+     "name": "Consensus",
+     "dtype": "bool",
+     "description": "Two or more of D1-D5, or a CUSUM alarm: the alerting rule."
+    },
+    {
+     "name": "n_detectors",
+     "dtype": "int64",
+     "description": "Number of detectors D1-D5 that fired in the hour."
+    },
+    {
+     "name": "severity",
+     "dtype": "str",
+     "description": "High (consensus and 3+ detectors), Medium (consensus) or Low (single detector). Sorted High to Low."
+    },
+    {
+     "name": "detectors",
+     "dtype": "str",
+     "description": "Detectors that fired for this tower-hour."
+    },
+    {
+     "name": "incident_id_ground_truth",
+     "dtype": "str",
+     "description": "Incident (INC-01 to INC-04) whose window contains the hour; blank outside incidents. Used only for scoring."
+    }
+   ]
+  },
+  {
+   "file": "capacity_outlook.csv",
+   "rows": 6,
+   "notebook": "08_capacity_and_prescriptive",
+   "purpose": "Capacity baselines (maximum hour vs clean p99) and next-week busy-hour utilisation per tower.",
+   "model_table": "not loaded (analysis output)",
+   "columns": [
+    {
+     "name": "Tower",
+     "dtype": "str",
+     "description": "Tower display name (one tower per city in the current data)."
+    },
+    {
+     "name": "max_hour",
+     "dtype": "int64",
+     "description": "Highest observed hourly records (includes incident hours)."
+    },
+    {
+     "name": "p99_clean",
+     "dtype": "float64",
+     "description": "99th-percentile hourly records excluding incident hours (clean capacity baseline)."
+    },
+    {
+     "name": "max_vs_p99",
+     "dtype": "float64",
+     "description": "How far the maximum hour sits above the clean p99 baseline (ratio minus 1)."
+    },
+    {
+     "name": "capacity_max_based",
+     "dtype": "float64",
+     "description": "Assumed capacity if based on the maximum hour: 1.25 x max_hour (rejected baseline)."
+    },
+    {
+     "name": "capacity_p99_based",
+     "dtype": "float64",
+     "description": "Assumed hourly capacity: 1.25 x the clean p99 baseline."
+    },
+    {
+     "name": "forecast_busy_hour",
+     "dtype": "float64",
+     "description": "Highest calibrated upper-bound hourly forecast in the next 7 days."
+    },
+    {
+     "name": "forecast_point_busy",
+     "dtype": "float64",
+     "description": "Highest point forecast hour in the next 7 days."
+    },
+    {
+     "name": "forecast_7d",
+     "dtype": "float64",
+     "description": "Total forecast records for the next 7 days (point forecast)."
+    },
+    {
+     "name": "util_max_based",
+     "dtype": "float64",
+     "description": "Forecast busy hour divided by capacity_max_based (shown for comparison only)."
+    },
+    {
+     "name": "util_p99_based",
+     "dtype": "float64",
+     "description": "Forecast busy hour (upper bound) divided by capacity_p99_based."
+    },
+    {
+     "name": "headroom_p99_based",
+     "dtype": "float64",
+     "description": "1 - util_p99_based: capacity left at the forecast busy hour."
+    },
+    {
+     "name": "busy_hour_load",
+     "dtype": "float64",
+     "description": "Forecast busy hour relative to the clean p99 baseline (load ratio used in the drop-rate curve)."
+    },
+    {
+     "name": "expected_busy_hour_drop_rate",
+     "dtype": "float64",
+     "description": "Drop rate expected at the busy-hour load, from the notebook 03 load curve."
+    },
+    {
+     "name": "util_point_p99_based",
+     "dtype": "float64",
+     "description": "Point-forecast busy hour divided by capacity_p99_based."
+    },
+    {
+     "name": "status",
+     "dtype": "str",
+     "description": "Capacity status on the upper bound: At risk (>= 100%), Watch (>= 90%), OK."
+    }
+   ]
+  },
+  {
+   "file": "detector_scorecard.csv",
+   "rows": 7,
+   "notebook": "06_anomaly_detection",
+   "purpose": "Each anomaly detector scored against the incident log: precision, incident coverage, time to detect each incident, false flags per week.",
+   "model_table": "Detector Scorecard",
+   "columns": [
+    {
+     "name": "detector",
+     "dtype": "str",
+     "description": "Detector name. Sorted in notebook order."
+    },
+    {
+     "name": "flags",
+     "dtype": "int64",
+     "description": "Flagged tower-hours."
+    },
+    {
+     "name": "precision",
+     "dtype": "float64",
+     "description": "Share of flags inside an incident window."
+    },
+    {
+     "name": "incident_hours_flagged",
+     "dtype": "float64",
+     "description": "Share of incident tower-hours flagged."
+    },
+    {
+     "name": "incidents_detected",
+     "dtype": "int64",
+     "description": "Incidents (of 4) with at least one flag."
+    },
+    {
+     "name": "false_flags_per_week",
+     "dtype": "float64",
+     "description": "Flags outside incidents per week (network)."
+    },
+    {
+     "name": "INC-01 (Signalling slowdown)",
+     "dtype": "str",
+     "description": "Time to first flag, or missed."
+    },
+    {
+     "name": "INC-02 (Site outage)",
+     "dtype": "str",
+     "description": "Time to first flag, or missed."
+    },
+    {
+     "name": "INC-03 (Gradual degradation)",
+     "dtype": "str",
+     "description": "Time to first flag, or missed."
+    },
+    {
+     "name": "INC-04 (Flash crowd)",
+     "dtype": "str",
+     "description": "Time to first flag, or missed."
+    }
+   ]
+  },
+  {
+   "file": "forecast_benchmark.csv",
+   "rows": 216,
+   "notebook": "05_forecasting_benchmark",
+   "purpose": "Rolling-origin back-test: accuracy and interval coverage per model, tower and fold.",
+   "model_table": "not loaded (analysis output)",
+   "columns": [
+    {
+     "name": "model",
+     "dtype": "str",
+     "description": "Forecasting model used."
+    },
+    {
+     "name": "tower",
+     "dtype": "str",
+     "description": "Tower display name (one tower per city in the current data)."
+    },
+    {
+     "name": "fold",
+     "dtype": "int64",
+     "description": "Rolling-origin fold (1-3); each fold forecasts the following 168 hours."
+    },
+    {
+     "name": "WAPE",
+     "dtype": "float64",
+     "description": "Weighted absolute percentage error, incident hours excluded."
+    },
+    {
+     "name": "MASE",
+     "dtype": "float64",
+     "description": "Mean absolute scaled error (vs in-sample weekly naive)."
+    },
+    {
+     "name": "bias",
+     "dtype": "float64",
+     "description": "Forecast minus actual as a share of actual."
+    },
+    {
+     "name": "coverage",
+     "dtype": "float64",
+     "description": "Raw 95% interval coverage."
+    },
+    {
+     "name": "coverage_peak",
+     "dtype": "float64",
+     "description": "Share of evening-peak actuals (17:00-21:59) inside the 95% interval."
+    },
+    {
+     "name": "avg_width",
+     "dtype": "float64",
+     "description": "Average width of the 95% interval, in records per hour."
+    },
+    {
+     "name": "incident_hours_excluded",
+     "dtype": "bool",
+     "description": "True when incident hours were removed before scoring."
+    }
+   ]
+  },
+  {
+   "file": "forecast_model_summary.csv",
+   "rows": 6,
+   "notebook": "05_forecasting_benchmark",
+   "purpose": "Benchmark averaged per model and ranked by WAPE; marks the chosen production model.",
+   "model_table": "Forecast Model Summary",
+   "columns": [
+    {
+     "name": "model",
+     "dtype": "str",
+     "description": "Forecasting model used."
+    },
+    {
+     "name": "rank",
+     "dtype": "int64",
+     "description": "Rank by WAPE (1 = most accurate, incident hours excluded)."
+    },
+    {
+     "name": "WAPE",
+     "dtype": "float64",
+     "description": "Weighted absolute percentage error, incident hours excluded."
+    },
+    {
+     "name": "MASE",
+     "dtype": "float64",
+     "description": "Mean absolute scaled error (vs in-sample weekly naive)."
+    },
+    {
+     "name": "bias",
+     "dtype": "float64",
+     "description": "Forecast minus actual as a share of actual."
+    },
+    {
+     "name": "coverage",
+     "dtype": "float64",
+     "description": "Raw 95% interval coverage."
+    },
+    {
+     "name": "coverage_peak",
+     "dtype": "float64",
+     "description": "Share of evening-peak actuals (17:00-21:59) inside the 95% interval."
+    },
+    {
+     "name": "avg_width",
+     "dtype": "float64",
+     "description": "Average width of the 95% interval, in records per hour."
+    },
+    {
+     "name": "WAPE (incl. incidents)",
+     "dtype": "float64",
+     "description": "WAPE including incident hours."
+    },
+    {
+     "name": "coverage (incl. incidents)",
+     "dtype": "float64",
+     "description": "Coverage including incident hours."
+    },
+    {
+     "name": "chosen",
+     "dtype": "bool",
+     "description": "True for the model used in the report."
+    }
+   ]
+  },
+  {
+   "file": "hypothesis_verdicts.csv",
+   "rows": 8,
+   "notebook": "02-07 (collected)",
+   "purpose": "One row per hypothesis H1-H8 with verdict, evidence and caveat, written by record_verdict().",
+   "model_table": "Hypothesis Verdicts",
+   "columns": [
+    {
+     "name": "id",
+     "dtype": "str",
+     "description": "Hypothesis identifier (H1-H8)."
+    },
+    {
+     "name": "hypothesis",
+     "dtype": "str",
+     "description": "Hypothesis text."
+    },
+    {
+     "name": "verdict",
+     "dtype": "str",
+     "description": "Supported, Partly Supported or Rejected. Sorted in that order."
+    },
+    {
+     "name": "evidence",
+     "dtype": "str",
+     "description": "Key statistics behind the verdict."
+    },
+    {
+     "name": "caveat",
+     "dtype": "str",
+     "description": "Data caveats."
+    },
+    {
+     "name": "notebook",
+     "dtype": "int64",
+     "description": "Notebook that tested the hypothesis."
+    }
+   ]
+  },
+  {
+   "file": "maintenance_windows.csv",
+   "rows": 12,
+   "notebook": "08_capacity_and_prescriptive",
+   "purpose": "Two lowest-impact 3-hour maintenance windows per tower in the forecast week.",
+   "model_table": "Maintenance Windows",
+   "columns": [
+    {
+     "name": "Tower",
+     "dtype": "str",
+     "description": "Tower display name (one tower per city in the current data)."
+    },
+    {
+     "name": "Rank",
+     "dtype": "int64",
+     "description": "1 = lowest-impact window, 2 = next best (windows do not overlap)."
+    },
+    {
+     "name": "Window Start",
+     "dtype": "str",
+     "description": "Window start."
+    },
+    {
+     "name": "Window End",
+     "dtype": "str",
+     "description": "Window end."
+    },
+    {
+     "name": "Expected Records (upper bound)",
+     "dtype": "float64",
+     "description": "Calibrated upper-bound forecast records summed over the 3-hour window."
+    },
+    {
+     "name": "Share of Tower Busy Hour",
+     "dtype": "float64",
+     "description": "Average hourly load in the window as a share of the tower's forecast busy hour."
+    },
+    {
+     "name": "Tower ID",
+     "dtype": "str",
+     "description": "Foreign key to Tower."
+    }
+   ]
+  },
+  {
+   "file": "python_forecast_hourly.csv",
+   "rows": 1008,
+   "notebook": "05_forecasting_benchmark",
+   "purpose": "Next-week hourly ETS forecast per tower with raw and daypart-calibrated 95% intervals.",
+   "model_table": "ETS Forecast Hourly",
+   "columns": [
+    {
+     "name": "Tower",
+     "dtype": "str",
+     "description": "Tower display name (one tower per city in the current data)."
+    },
+    {
+     "name": "Timestamp",
+     "dtype": "str",
+     "description": "Start of the hour (UTC)."
+    },
+    {
+     "name": "Forecast",
+     "dtype": "float64",
+     "description": "Prophet point forecast (yhat)."
+    },
+    {
+     "name": "Raw Lower",
+     "dtype": "float64",
+     "description": "Lower bound of the uncalibrated ETS 95% interval."
+    },
+    {
+     "name": "Raw Upper",
+     "dtype": "float64",
+     "description": "Upper bound of the uncalibrated ETS 95% interval."
+    },
+    {
+     "name": "Daypart",
+     "dtype": "str",
+     "description": "Morning 06-11, Afternoon 12-16, Evening 17-21, Night 22-05."
+    },
+    {
+     "name": "Lower",
+     "dtype": "float64",
+     "description": "Lower bound after per-daypart conformal calibration (used in Power BI)."
+    },
+    {
+     "name": "Upper",
+     "dtype": "float64",
+     "description": "Upper bound after per-daypart conformal calibration (used in Power BI and for capacity)."
+    },
+    {
+     "name": "Model",
+     "dtype": "str",
+     "description": "Forecasting model used."
+    },
+    {
+     "name": "Tower ID",
+     "dtype": "str",
+     "description": "Foreign key to Tower."
+    }
+   ]
+  },
+  {
+   "file": "tower_scorecard.csv",
+   "rows": 6,
+   "notebook": "08_capacity_and_prescriptive",
+   "purpose": "Tower risk score, tier, components, capacity status, recommended actions and next maintenance window.",
+   "model_table": "Tower Scorecard",
+   "columns": [
+    {
+     "name": "Tower",
+     "dtype": "str",
+     "description": "Tower display name (one tower per city in the current data)."
+    },
+    {
+     "name": "Tower ID",
+     "dtype": "str",
+     "description": "Foreign key to Tower."
+    },
+    {
+     "name": "reliability_gap",
+     "dtype": "float64",
+     "description": "Actual drops vs drops expected at the network load curve, minus 1 (incident hours excluded)."
+    },
+    {
+     "name": "drop_trend_pp",
+     "dtype": "float64",
+     "description": "Drop rate change, 13-26 May vs 29 Apr-12 May, in percentage points."
+    },
+    {
+     "name": "anomalies_per_week",
+     "dtype": "float64",
+     "description": "Consensus anomaly hours per week, 13-26 May."
+    },
+    {
+     "name": "capacity_utilisation",
+     "dtype": "float64",
+     "description": "Risk component: forecast busy-hour utilisation of assumed capacity (= util_p99_based)."
+    },
+    {
+     "name": "signalling_ms",
+     "dtype": "float64",
+     "description": "Risk component: average PCMD procedure duration, in milliseconds."
+    },
+    {
+     "name": "risk_score",
+     "dtype": "float64",
+     "description": "Composite risk score 0-100 (notebook 08)."
+    },
+    {
+     "name": "risk_tier",
+     "dtype": "str",
+     "description": "High (>= 60), Medium (35-59) or Low (< 35). Sorted High to Low."
+    },
+    {
+     "name": "rank",
+     "dtype": "int64",
+     "description": "Risk rank (1 = highest risk score)."
+    },
+    {
+     "name": "forecast_7d",
+     "dtype": "float64",
+     "description": "Total forecast records for the next 7 days (point forecast)."
+    },
+    {
+     "name": "forecast_busy_hour",
+     "dtype": "float64",
+     "description": "Highest calibrated upper-bound hourly forecast in the next 7 days."
+    },
+    {
+     "name": "p99_clean",
+     "dtype": "float64",
+     "description": "99th-percentile hourly records excluding incident hours (clean capacity baseline)."
+    },
+    {
+     "name": "capacity_p99_based",
+     "dtype": "float64",
+     "description": "Assumed hourly capacity: 1.25 x the clean p99 baseline."
+    },
+    {
+     "name": "util_p99_based",
+     "dtype": "float64",
+     "description": "Forecast busy hour (upper bound) divided by capacity_p99_based."
+    },
+    {
+     "name": "expected_busy_hour_drop_rate",
+     "dtype": "float64",
+     "description": "Drop rate expected at the forecast busy-hour load from the tower's load curve."
+    },
+    {
+     "name": "status",
+     "dtype": "str",
+     "description": "Call outcome: Answered, Dropped or Missed."
+    },
+    {
+     "name": "recommended_actions",
+     "dtype": "str",
+     "description": "Playbook actions triggered for the tower (notebook 08)."
+    },
+    {
+     "name": "next_maintenance_start",
+     "dtype": "str",
+     "description": "Start of the best 3-hour maintenance window in the next 7 days."
+    },
+    {
+     "name": "next_maintenance_end",
+     "dtype": "str",
+     "description": "End of the best maintenance window."
+    }
+   ]
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "H1",
+   "hypothesis": "Traffic follows a strong intraday cycle, with a sustained business-hours peak.",
+   "verdict": "Supported",
+   "evidence": "Daily seasonal strength 0.88-0.99 at every tower (\u2265 0.6 = strong); Kruskal-Wallis across hours p < 0.001. Load is at least 1.2x the average hour in 10:00-13:59 and 16:00-20:59, peaking at 18:00 (2.19x) against 0.33x at 00:00.",
+   "caveat": "The cycle is a late-morning shoulder plus a stronger evening peak, not one business-hours plateau; weekly seasonality is tower-specific.",
+   "notebook": 4
+  },
+  {
+   "id": "H2",
+   "hypothesis": "Drop rate rises with traffic load (congestion effect).",
+   "verdict": "Supported",
+   "evidence": "Network drop rate climbs from 1.34% in the quietest load decile to 6.09% in the busiest; peak hours drop 2.72 pp more than off-peak (p < 0.001). Controlling for tower, daypart, day type and call mix, each +10 pp of relative load multiplies the odds of a drop by 1.203 (95% CI 1.196\u20131.210).",
+   "caveat": "Relative load uses each tower's 99th-percentile hour as a capacity proxy; true capacity data would sharpen the estimate. Simulated data.",
+   "notebook": 3
+  },
+  {
+   "id": "H3",
+   "hypothesis": "Drop rate differs materially between towers.",
+   "verdict": "Supported",
+   "evidence": "Chi-square p < 0.001; drop rate ranges 2.35% (San Diego) to 4.74% (Oakland), a 2.4 pp spread; Cram\u00e9r's V 0.045; 15/15 pairs differ after BH correction.",
+   "caveat": "Cram\u00e9r's V is small because drops are rare events; materiality is judged on the percentage-point spread. Los Angeles includes the flash crowd and Sacramento the degradation incident.",
+   "notebook": 2
+  },
+  {
+   "id": "H4",
+   "hypothesis": "Weekends behave differently from weekdays in volume and reliability.",
+   "verdict": "Partly Supported",
+   "evidence": "Volume: 4/6 towers differ materially in opposite directions (business towers -37% / -37%; leisure towers +30% / +26%), so the network total moves only -4.8%. Drop rate: 6/6 towers differ by \u2265 0.5 pp (network +0.10 pp, p 0.003).",
+   "caveat": "Only 16 weekend days. Weekend reliability differences track load (busier leisure-tower weekends drop more), so they are partly a load effect (see notebook 03).",
+   "notebook": 2
+  },
+  {
+   "id": "H5",
+   "hypothesis": "An hourly Prophet model forecasts tower load within 10% WAPE with about 95% interval coverage.",
+   "verdict": "Supported",
+   "evidence": "Out-of-sample (3 folds x 6 towers x 168 h, incident hours excluded): Prophet (multiplicative) WAPE 9.16%, raw 95% interval coverage 93.7% overall and 81.8% in the evening peak.",
+   "caveat": "Three folds only; each test week holds an injected incident. Intervals need per-daypart calibration before use for alerting.",
+   "notebook": 5
+  },
+  {
+   "id": "H6",
+   "hypothesis": "Prophet beats simple benchmarks (seasonal naive, ETS, SARIMA).",
+   "verdict": "Rejected",
+   "evidence": "Lowest WAPE: ETS (6.86%); best Prophet 9.16%; weekly naive 8.13%, ETS 6.86%, harmonic regression 9.17%. Diebold-Mariano: ETS significantly better than Seasonal naive (week), Prophet (multiplicative), Harmonic regression + AR(2), Prophet (additive), Seasonal naive (day).",
+   "caveat": "SARIMA is represented by harmonic regression with AR(2) errors (standard for two seasonal cycles). Simulated data with smooth seasonality favours Fourier-based models.",
+   "notebook": 5
+  },
+  {
+   "id": "H7",
+   "hypothesis": "Flagged anomalies are concentrated at the morning and evening load transitions (model fit, not faults).",
+   "verdict": "Partly Supported",
+   "evidence": "Of 332 current flags, 5.1% fall inside incident windows. Flags outside incidents fall in the six ramp hours [9, 17, 18, 20, 21, 22] 45.7% of the time vs 25% expected (binomial p < 0.001).",
+   "caveat": "Most current flags are false alarms whatever their timing; see the detector scorecard for precision.",
+   "notebook": 6
+  },
+  {
+   "id": "H8",
+   "hypothesis": "Signalling procedure duration (PCMD) is associated with dropped or missed calls.",
+   "verdict": "Supported",
+   "evidence": "Controlling for load, tower and daypart, each +100 ms of average procedure duration multiplies the odds of a drop by 1.496 (95% CI 1.398-1.600, incident hours excluded) and 1.227 with them; misses 1.086 (p 0.010).",
+   "caveat": "Tower-hour (ecological) association; PCMD and CDR events share no key in the feed, so causation at call level is not shown. Simulated data.",
+   "notebook": 7
+  }
+ ],
+ "detectors": [
+  {
+   "detector": "Forecast interval (current)",
+   "flags": 332,
+   "precision": 0.05120481927710843,
+   "incident_hours_flagged": 0.07555555555555556,
+   "incidents_detected": 3,
+   "false_flags_per_week": 39.375,
+   "INC-01 (Signalling slowdown)": "missed",
+   "INC-02 (Site outage)": "0 h",
+   "INC-03 (Gradual degradation)": "10 h",
+   "INC-04 (Flash crowd)": "0 h"
+  },
+  {
+   "detector": "Volume remainder",
+   "flags": 64,
+   "precision": 0.171875,
+   "incident_hours_flagged": 0.04888888888888889,
+   "incidents_detected": 4,
+   "false_flags_per_week": 6.625,
+   "INC-01 (Signalling slowdown)": "21 h",
+   "INC-02 (Site outage)": "0 h",
+   "INC-03 (Gradual degradation)": "65 h",
+   "INC-04 (Flash crowd)": "0 h"
+  },
+  {
+   "detector": "Drop-rate z",
+   "flags": 181,
+   "precision": 0.47513812154696133,
+   "incident_hours_flagged": 0.38222222222222224,
+   "incidents_detected": 3,
+   "false_flags_per_week": 11.875,
+   "INC-01 (Signalling slowdown)": "6 h",
+   "INC-02 (Site outage)": "missed",
+   "INC-03 (Gradual degradation)": "38 h",
+   "INC-04 (Flash crowd)": "0 h"
+  },
+  {
+   "detector": "Signalling z",
+   "flags": 71,
+   "precision": 0.7464788732394366,
+   "incident_hours_flagged": 0.23555555555555555,
+   "incidents_detected": 2,
+   "false_flags_per_week": 2.25,
+   "INC-01 (Signalling slowdown)": "0 h",
+   "INC-02 (Site outage)": "missed",
+   "INC-03 (Gradual degradation)": "missed",
+   "INC-04 (Flash crowd)": "0 h"
+  },
+  {
+   "detector": "Isolation Forest",
+   "flags": 216,
+   "precision": 0.27314814814814814,
+   "incident_hours_flagged": 0.26222222222222225,
+   "incidents_detected": 4,
+   "false_flags_per_week": 19.625,
+   "INC-01 (Signalling slowdown)": "6 h",
+   "INC-02 (Site outage)": "0 h",
+   "INC-03 (Gradual degradation)": "42 h",
+   "INC-04 (Flash crowd)": "0 h"
+  },
+  {
+   "detector": "CUSUM drift",
+   "flags": 66,
+   "precision": 0.7121212121212122,
+   "incident_hours_flagged": 0.2088888888888889,
+   "incidents_detected": 4,
+   "false_flags_per_week": 2.375,
+   "INC-01 (Signalling slowdown)": "10 h",
+   "INC-02 (Site outage)": "3 h",
+   "INC-03 (Gradual degradation)": "42 h",
+   "INC-04 (Flash crowd)": "0 h"
+  },
+  {
+   "detector": "Consensus",
+   "flags": 189,
+   "precision": 0.4126984126984127,
+   "incident_hours_flagged": 0.3466666666666667,
+   "incidents_detected": 4,
+   "false_flags_per_week": 13.875,
+   "INC-01 (Signalling slowdown)": "6 h",
+   "INC-02 (Site outage)": "0 h",
+   "INC-03 (Gradual degradation)": "42 h",
+   "INC-04 (Flash crowd)": "0 h"
+  }
+ ],
+ "models": [
+  {
+   "model": "ETS",
+   "rank": 1,
+   "WAPE": 0.06860790170360932,
+   "MASE": 0.8833093625094415,
+   "bias": -0.007211406904314655,
+   "coverage": 0.890762205830699,
+   "coverage_peak": 0.765704584040747,
+   "avg_width": 49.23465556821841,
+   "WAPE (incl. incidents)": 0.07781548889640416,
+   "coverage (incl. incidents)": 0.8898809523809523,
+   "chosen": true
+  },
+  {
+   "model": "Seasonal naive (week)",
+   "rank": 2,
+   "WAPE": 0.08126124605309096,
+   "MASE": 1.0551740919309,
+   "bias": -0.0200903904514535,
+   "coverage": 0.9420442571127503,
+   "coverage_peak": 0.8590831918505942,
+   "avg_width": 74.1382683526519,
+   "WAPE (incl. incidents)": 0.09092093146121419,
+   "coverage (incl. incidents)": 0.9391534391534392,
+   "chosen": false
+  },
+  {
+   "model": "Prophet (multiplicative)",
+   "rank": 3,
+   "WAPE": 0.09164133177103663,
+   "MASE": 1.174649828764722,
+   "bias": -0.0004609976204835007,
+   "coverage": 0.9371268001404988,
+   "coverage_peak": 0.8183361629881154,
+   "avg_width": 79.5240998622557,
+   "WAPE (incl. incidents)": 0.09983757656778192,
+   "coverage (incl. incidents)": 0.9358465608465608,
+   "chosen": false
+  },
+  {
+   "model": "Harmonic regression + AR(2)",
+   "rank": 4,
+   "WAPE": 0.09166759170649466,
+   "MASE": 1.1743023774920878,
+   "bias": -4.1459949260044644e-05,
+   "coverage": 0.934668071654373,
+   "coverage_peak": 0.8081494057724957,
+   "avg_width": 78.3077817203022,
+   "WAPE (incl. incidents)": 0.1001026445144496,
+   "coverage (incl. incidents)": 0.9332010582010583,
+   "chosen": false
+  },
+  {
+   "model": "Prophet (additive)",
+   "rank": 5,
+   "WAPE": 0.09544552811537585,
+   "MASE": 1.2236131884882493,
+   "bias": 0.0009471761471961246,
+   "coverage": 0.9350193185809624,
+   "coverage_peak": 0.8081494057724957,
+   "avg_width": 80.81058445460727,
+   "WAPE (incl. incidents)": 0.10369493470991081,
+   "coverage (incl. incidents)": 0.933531746031746,
+   "chosen": false
+  },
+  {
+   "model": "Seasonal naive (day)",
+   "rank": 6,
+   "WAPE": 0.1351156928719686,
+   "MASE": 1.7187201687996931,
+   "bias": 0.03028809078945854,
+   "coverage": 0.9388830347734457,
+   "coverage_peak": 0.8387096774193549,
+   "avg_width": 151.96822971548994,
+   "WAPE (incl. incidents)": 0.14284508788858274,
+   "coverage (incl. incidents)": 0.9371693121693122,
+   "chosen": false
+  }
+ ],
+ "towers": [
+  {
+   "Tower": "Los Angeles",
+   "Tower ID": "{C128458D-A8A7-4C3B-A22A-6685F4DABA17}",
+   "reliability_gap": 0.2317,
+   "drop_trend_pp": 1.0235,
+   "anomalies_per_week": 8.0,
+   "capacity_utilisation": 0.928,
+   "signalling_ms": 215.1901,
+   "risk_score": 71.7162,
+   "risk_tier": "High",
+   "rank": 1,
+   "forecast_7d": 47674.7344,
+   "forecast_busy_hour": 761.5343,
+   "p99_clean": 656.48,
+   "capacity_p99_based": 820.6,
+   "util_p99_based": 0.928,
+   "expected_busy_hour_drop_rate": 0.1057,
+   "status": "Watch (upper bound >= 90%)",
+   "recommended_actions": "Field engineering review: drop rate above load-adjusted expectation; Investigate recent drop-rate rise (check CUSUM alarms); Capacity relief before forecast busy hour; Review consensus anomaly log with NOC",
+   "next_maintenance_start": "2023-05-30 00:00:00",
+   "next_maintenance_end": "2023-05-30 03:00:00"
+  },
+  {
+   "Tower": "Sacramento",
+   "Tower ID": "{2630449E-8710-4134-B1C6-327EAE1978AB}",
+   "reliability_gap": -0.1101,
+   "drop_trend_pp": 2.473,
+   "anomalies_per_week": 21.5,
+   "capacity_utilisation": 0.9005,
+   "signalling_ms": 196.2165,
+   "risk_score": 55.6498,
+   "risk_tier": "Medium",
+   "rank": 2,
+   "forecast_7d": 16328.6104,
+   "forecast_busy_hour": 254.4013,
+   "p99_clean": 226.0,
+   "capacity_p99_based": 282.5,
+   "util_p99_based": 0.9005,
+   "expected_busy_hour_drop_rate": 0.0568,
+   "status": "Watch (upper bound >= 90%)",
+   "recommended_actions": "Investigate recent drop-rate rise (check CUSUM alarms); Capacity relief before forecast busy hour; Review consensus anomaly log with NOC",
+   "next_maintenance_start": "2023-05-28 00:00:00",
+   "next_maintenance_end": "2023-05-28 03:00:00"
+  },
+  {
+   "Tower": "Oakland",
+   "Tower ID": "{8C6DB461-40EB-4811-9151-C4118189BB0E}",
+   "reliability_gap": 0.2739,
+   "drop_trend_pp": 0.216,
+   "anomalies_per_week": 1.5,
+   "capacity_utilisation": 0.8971,
+   "signalling_ms": 193.5403,
+   "risk_score": 32.2327,
+   "risk_tier": "Low",
+   "rank": 3,
+   "forecast_7d": 22869.8739,
+   "forecast_busy_hour": 350.5457,
+   "p99_clean": 312.61,
+   "capacity_p99_based": 390.7625,
+   "util_p99_based": 0.8971,
+   "expected_busy_hour_drop_rate": 0.0875,
+   "status": "OK",
+   "recommended_actions": "Field engineering review: drop rate above load-adjusted expectation",
+   "next_maintenance_start": "2023-05-28 02:00:00",
+   "next_maintenance_end": "2023-05-28 05:00:00"
+  },
+  {
+   "Tower": "San Diego",
+   "Tower ID": "{8C3D0E39-4470-4E0B-97FB-EA351DC4FD71}",
+   "reliability_gap": -0.3163,
+   "drop_trend_pp": 0.1882,
+   "anomalies_per_week": 7.5,
+   "capacity_utilisation": 0.9276,
+   "signalling_ms": 196.0753,
+   "risk_score": 26.9853,
+   "risk_tier": "Low",
+   "rank": 4,
+   "forecast_7d": 32737.3941,
+   "forecast_busy_hour": 543.9505,
+   "p99_clean": 469.14,
+   "capacity_p99_based": 586.425,
+   "util_p99_based": 0.9276,
+   "expected_busy_hour_drop_rate": 0.0491,
+   "status": "Watch (upper bound >= 90%)",
+   "recommended_actions": "Capacity relief before forecast busy hour; Review consensus anomaly log with NOC",
+   "next_maintenance_start": "2023-05-29 00:00:00",
+   "next_maintenance_end": "2023-05-29 03:00:00"
+  },
+  {
+   "Tower": "San Jose",
+   "Tower ID": "{B8F4712B-F69B-40B2-BB38-0D6974424723}",
+   "reliability_gap": -0.0448,
+   "drop_trend_pp": 0.2404,
+   "anomalies_per_week": 4.5,
+   "capacity_utilisation": 0.8938,
+   "signalling_ms": 194.33,
+   "risk_score": 17.6977,
+   "risk_tier": "Low",
+   "rank": 5,
+   "forecast_7d": 28192.5978,
+   "forecast_busy_hour": 444.6704,
+   "p99_clean": 398.0,
+   "capacity_p99_based": 497.5,
+   "util_p99_based": 0.8938,
+   "expected_busy_hour_drop_rate": 0.0672,
+   "status": "OK",
+   "recommended_actions": "Review consensus anomaly log with NOC",
+   "next_maintenance_start": "2023-05-28 01:00:00",
+   "next_maintenance_end": "2023-05-28 04:00:00"
+  },
+  {
+   "Tower": "San Francisco",
+   "Tower ID": "{FA3B325C-25E1-42A5-8409-150E46FF3DF1}",
+   "reliability_gap": -0.1272,
+   "drop_trend_pp": 0.1793,
+   "anomalies_per_week": 2.5,
+   "capacity_utilisation": 0.8951,
+   "signalling_ms": 195.5543,
+   "risk_score": 12.2721,
+   "risk_tier": "Low",
+   "rank": 6,
+   "forecast_7d": 37296.475,
+   "forecast_busy_hour": 584.9778,
+   "p99_clean": 522.85,
+   "capacity_p99_based": 653.5625,
+   "util_p99_based": 0.8951,
+   "expected_busy_hour_drop_rate": 0.0741,
+   "status": "OK",
+   "recommended_actions": "Routine monitoring",
+   "next_maintenance_start": "2023-05-28 01:00:00",
+   "next_maintenance_end": "2023-05-28 04:00:00"
+  }
+ ],
+ "capacity": [
+  {
+   "Tower": "Los Angeles",
+   "max_hour": 1901,
+   "p99_clean": 656.48,
+   "max_vs_p99": 1.8957,
+   "capacity_max_based": 2376.25,
+   "capacity_p99_based": 820.6,
+   "forecast_busy_hour": 761.5343,
+   "forecast_point_busy": 697.9605,
+   "forecast_7d": 47674.7344,
+   "util_max_based": 0.3205,
+   "util_p99_based": 0.928,
+   "headroom_p99_based": 0.072,
+   "busy_hour_load": 1.16,
+   "expected_busy_hour_drop_rate": 0.1057,
+   "util_point_p99_based": 0.8505,
+   "status": "Watch (upper bound >= 90%)"
+  },
+  {
+   "Tower": "San Francisco",
+   "max_hour": 567,
+   "p99_clean": 522.85,
+   "max_vs_p99": 0.0844,
+   "capacity_max_based": 708.75,
+   "capacity_p99_based": 653.5625,
+   "forecast_busy_hour": 584.9778,
+   "forecast_point_busy": 526.6002,
+   "forecast_7d": 37296.475,
+   "util_max_based": 0.8254,
+   "util_p99_based": 0.8951,
+   "headroom_p99_based": 0.1049,
+   "busy_hour_load": 1.1188,
+   "expected_busy_hour_drop_rate": 0.0741,
+   "util_point_p99_based": 0.8057,
+   "status": "OK"
+  },
+  {
+   "Tower": "San Diego",
+   "max_hour": 558,
+   "p99_clean": 469.14,
+   "max_vs_p99": 0.1894,
+   "capacity_max_based": 697.5,
+   "capacity_p99_based": 586.425,
+   "forecast_busy_hour": 543.9505,
+   "forecast_point_busy": 494.3187,
+   "forecast_7d": 32737.3941,
+   "util_max_based": 0.7799,
+   "util_p99_based": 0.9276,
+   "headroom_p99_based": 0.0724,
+   "busy_hour_load": 1.1595,
+   "expected_busy_hour_drop_rate": 0.0491,
+   "util_point_p99_based": 0.8429,
+   "status": "Watch (upper bound >= 90%)"
+  },
+  {
+   "Tower": "San Jose",
+   "max_hour": 450,
+   "p99_clean": 398.0,
+   "max_vs_p99": 0.1307,
+   "capacity_max_based": 562.5,
+   "capacity_p99_based": 497.5,
+   "forecast_busy_hour": 444.6704,
+   "forecast_point_busy": 398.9595,
+   "forecast_7d": 28192.5978,
+   "util_max_based": 0.7905,
+   "util_p99_based": 0.8938,
+   "headroom_p99_based": 0.1062,
+   "busy_hour_load": 1.1173,
+   "expected_busy_hour_drop_rate": 0.0672,
+   "util_point_p99_based": 0.8019,
+   "status": "OK"
+  },
+  {
+   "Tower": "Oakland",
+   "max_hour": 345,
+   "p99_clean": 312.61,
+   "max_vs_p99": 0.1036,
+   "capacity_max_based": 431.25,
+   "capacity_p99_based": 390.7625,
+   "forecast_busy_hour": 350.5457,
+   "forecast_point_busy": 311.7337,
+   "forecast_7d": 22869.8739,
+   "util_max_based": 0.8129,
+   "util_p99_based": 0.8971,
+   "headroom_p99_based": 0.1029,
+   "busy_hour_load": 1.1214,
+   "expected_busy_hour_drop_rate": 0.0875,
+   "util_point_p99_based": 0.7978,
+   "status": "OK"
+  },
+  {
+   "Tower": "Sacramento",
+   "max_hour": 243,
+   "p99_clean": 226.0,
+   "max_vs_p99": 0.0752,
+   "capacity_max_based": 303.75,
+   "capacity_p99_based": 282.5,
+   "forecast_busy_hour": 254.4013,
+   "forecast_point_busy": 220.8258,
+   "forecast_7d": 16328.6104,
+   "util_max_based": 0.8375,
+   "util_p99_based": 0.9005,
+   "headroom_p99_based": 0.0995,
+   "busy_hour_load": 1.1257,
+   "expected_busy_hour_drop_rate": 0.0568,
+   "util_point_p99_based": 0.7817,
+   "status": "Watch (upper bound >= 90%)"
+  }
+ ],
+ "maintenance": [
+  {
+   "Tower": "Los Angeles",
+   "Rank": 1,
+   "Window Start": "2023-05-30 00:00:00",
+   "Window End": "2023-05-30 03:00:00",
+   "Expected Records (upper bound)": 399.0,
+   "Share of Tower Busy Hour": 0.17445569017747614,
+   "Tower ID": "{C128458D-A8A7-4C3B-A22A-6685F4DABA17}"
+  },
+  {
+   "Tower": "Los Angeles",
+   "Rank": 2,
+   "Window Start": "2023-05-29 02:00:00",
+   "Window End": "2023-05-29 05:00:00",
+   "Expected Records (upper bound)": 406.0,
+   "Share of Tower Busy Hour": 0.1775631738197203,
+   "Tower ID": "{C128458D-A8A7-4C3B-A22A-6685F4DABA17}"
+  },
+  {
+   "Tower": "San Francisco",
+   "Rank": 1,
+   "Window Start": "2023-05-28 01:00:00",
+   "Window End": "2023-05-28 04:00:00",
+   "Expected Records (upper bound)": 297.0,
+   "Share of Tower Busy Hour": 0.16936991754787434,
+   "Tower ID": "{FA3B325C-25E1-42A5-8409-150E46FF3DF1}"
+  },
+  {
+   "Tower": "San Francisco",
+   "Rank": 2,
+   "Window Start": "2023-05-27 01:00:00",
+   "Window End": "2023-05-27 04:00:00",
+   "Expected Records (upper bound)": 311.0,
+   "Share of Tower Busy Hour": 0.17707525502756177,
+   "Tower ID": "{FA3B325C-25E1-42A5-8409-150E46FF3DF1}"
+  },
+  {
+   "Tower": "San Diego",
+   "Rank": 1,
+   "Window Start": "2023-05-29 00:00:00",
+   "Window End": "2023-05-29 03:00:00",
+   "Expected Records (upper bound)": 274.0,
+   "Share of Tower Busy Hour": 0.16780063711558196,
+   "Tower ID": "{8C3D0E39-4470-4E0B-97FB-EA351DC4FD71}"
+  },
+  {
+   "Tower": "San Diego",
+   "Rank": 2,
+   "Window Start": "2023-05-31 01:00:00",
+   "Window End": "2023-05-31 04:00:00",
+   "Expected Records (upper bound)": 274.0,
+   "Share of Tower Busy Hour": 0.16815215332231562,
+   "Tower ID": "{8C3D0E39-4470-4E0B-97FB-EA351DC4FD71}"
+  },
+  {
+   "Tower": "San Jose",
+   "Rank": 1,
+   "Window Start": "2023-05-28 01:00:00",
+   "Window End": "2023-05-28 04:00:00",
+   "Expected Records (upper bound)": 209.0,
+   "Share of Tower Busy Hour": 0.15638090146862285,
+   "Tower ID": "{B8F4712B-F69B-40B2-BB38-0D6974424723}"
+  },
+  {
+   "Tower": "San Jose",
+   "Rank": 2,
+   "Window Start": "2023-05-27 02:00:00",
+   "Window End": "2023-05-27 05:00:00",
+   "Expected Records (upper bound)": 228.0,
+   "Share of Tower Busy Hour": 0.1712772924213096,
+   "Tower ID": "{B8F4712B-F69B-40B2-BB38-0D6974424723}"
+  },
+  {
+   "Tower": "Oakland",
+   "Rank": 1,
+   "Window Start": "2023-05-28 02:00:00",
+   "Window End": "2023-05-28 05:00:00",
+   "Expected Records (upper bound)": 190.0,
+   "Share of Tower Busy Hour": 0.1807125001272957,
+   "Tower ID": "{8C6DB461-40EB-4811-9151-C4118189BB0E}"
+  },
+  {
+   "Tower": "Oakland",
+   "Rank": 2,
+   "Window Start": "2023-06-02 01:00:00",
+   "Window End": "2023-06-02 04:00:00",
+   "Expected Records (upper bound)": 199.0,
+   "Share of Tower Busy Hour": 0.18934669384987074,
+   "Tower ID": "{8C6DB461-40EB-4811-9151-C4118189BB0E}"
+  },
+  {
+   "Tower": "Sacramento",
+   "Rank": 1,
+   "Window Start": "2023-05-28 00:00:00",
+   "Window End": "2023-05-28 03:00:00",
+   "Expected Records (upper bound)": 146.0,
+   "Share of Tower Busy Hour": 0.1915278495667695,
+   "Tower ID": "{2630449E-8710-4134-B1C6-327EAE1978AB}"
+  },
+  {
+   "Tower": "Sacramento",
+   "Rank": 2,
+   "Window Start": "2023-05-27 01:00:00",
+   "Window End": "2023-05-27 04:00:00",
+   "Expected Records (upper bound)": 148.0,
+   "Share of Tower Busy Hour": 0.1935883748302651,
+   "Tower ID": "{2630449E-8710-4134-B1C6-327EAE1978AB}"
+  }
+ ],
+ "validation": {
+  "run_at": "2026-11-07T13:31:16",
+  "reference_exported_at": "2026-11-07T13:29:49",
+  "tolerance": 1e-09,
+  "measures": 146,
+  "measures_passing": 146,
+  "grains": 20,
+  "cells_tested": 102492,
+  "cells_passed": 102492,
+  "max_abs_diff": 3.4924596548080444e-10,
+  "dax_logic_bugs": 0,
+  "engine_defects_fixed": 5
+ },
+ "manifest": [
+  {
+   "folder": "(project root)",
+   "files": 13,
+   "size_mb": 0.16,
+   "purpose": "PBIP entry point, R ETL, Quarto notebooks, Shiny app, brief",
+   "names": [
+    "01_Data Ingestion and Pipeline.qmd",
+    "02_Forecasting_with_Prophet.qmd",
+    "Dashboard.pbip",
+    "LICENSE",
+    "README.md",
+    "_Prompt.md",
+    "app.R",
+    "data-structure.md",
+    "health_check.py",
+    "impact-analysis.docx",
+    "instructions.md",
+    "project-note.md",
+    "telco_etl_offline.R"
+   ]
+  },
+  {
+   "folder": "data\\gold",
+   "files": 7,
+   "size_mb": 54.79,
+   "purpose": "Gold CSV layer read by Power Query and the notebooks",
+   "names": [
+    "cdr_hour_forecast.csv",
+    "cdr_status_type_hour_gold.csv",
+    "cdr_stream_day_gold.csv",
+    "cdr_stream_hour_gold.csv",
+    "cdr_stream_minute_gold.csv",
+    "incident_log.csv",
+    "pcmd_stream_hour_gold.csv"
+   ]
+  },
+  {
+   "folder": "_PythonNotebook",
+   "files": 8,
+   "size_mb": 2.18,
+   "purpose": "Executed analytics notebooks 01-08",
+   "names": [
+    "01_data_preparation.ipynb",
+    "02_reliability_profile.ipynb",
+    "03_reliability_drivers.ipynb",
+    "04_time_series_structure.ipynb",
+    "05_forecasting_benchmark.ipynb",
+    "06_anomaly_detection.ipynb",
+    "07_signalling_pcmd.ipynb",
+    "08_capacity_and_prescriptive.ipynb"
+   ]
+  },
+  {
+   "folder": "_PythonNotebook\\notebooks_src",
+   "files": 8,
+   "size_mb": 0.11,
+   "purpose": "Notebook sources (jupytext percent format)",
+   "names": [
+    "01_data_preparation.py",
+    "02_reliability_profile.py",
+    "03_reliability_drivers.py",
+    "04_time_series_structure.py",
+    "05_forecasting_benchmark.py",
+    "06_anomaly_detection.py",
+    "07_signalling_pcmd.py",
+    "08_capacity_and_prescriptive.py"
+   ]
+  },
+  {
+   "folder": "_PythonNotebook\\src",
+   "files": 2,
+   "size_mb": 0.01,
+   "purpose": "Shared helpers (paths, palette, statistics)",
+   "names": [
+    "__init__.py",
+    "common.py"
+   ]
+  },
+  {
+   "folder": "_PythonNotebook\\data",
+   "files": 11,
+   "size_mb": 4.96,
+   "purpose": "Clean parquet layer and data dictionary",
+   "names": [
+    "05_cv_predictions.parquet",
+    "06_detector_scores.parquet",
+    "call_outcomes_hourly.parquet",
+    "data_dictionary.md",
+    "forecast_hourly.parquet",
+    "incidents.parquet",
+    "network_daily.parquet",
+    "network_hourly.parquet",
+    "network_minute.parquet",
+    "signalling_hourly.parquet",
+    "towers.parquet"
+   ]
+  },
+  {
+   "folder": "_PythonNotebook\\outputs",
+   "files": 10,
+   "size_mb": 0.4,
+   "purpose": "Consolidated outputs loaded into Power BI",
+   "names": [
+    "anomaly_log.csv",
+    "capacity_outlook.csv",
+    "detector_scorecard.csv",
+    "forecast_benchmark.csv",
+    "forecast_model_summary.csv",
+    "hypothesis_verdicts.csv",
+    "hypothesis_verdicts.json",
+    "maintenance_windows.csv",
+    "python_forecast_hourly.csv",
+    "tower_scorecard.csv"
+   ]
+  },
+  {
+   "folder": "_PythonNotebook\\images",
+   "files": 19,
+   "size_mb": 2.83,
+   "purpose": "Exported figures (notebook-number prefix)",
+   "names": []
+  },
+  {
+   "folder": "_daxValidation",
+   "files": 12,
+   "size_mb": 0.58,
+   "purpose": "DAX validation scripts, engine and notebook",
+   "names": [
+    "00_dax_validation.ipynb",
+    "README.md",
+    "build_queries.py",
+    "dax_engine.py",
+    "export_reference.ps1",
+    "grains.json",
+    "measures_catalog.csv",
+    "measures_catalog.json",
+    "model_catalog.json",
+    "queries.dax",
+    "reconcile.py",
+    "requirements.txt"
+   ]
+  },
+  {
+   "folder": "_daxValidation\\reference",
+   "files": 21,
+   "size_mb": 1.25,
+   "purpose": "DAX query outputs exported from Power BI",
+   "names": []
+  },
+  {
+   "folder": "_daxValidation\\results",
+   "files": 7,
+   "size_mb": 0.03,
+   "purpose": "Validation scorecards and logs",
+   "names": [
+    "coverage_report.csv",
+    "discrepancy_log.csv",
+    "remediation_log.csv",
+    "scorecard_by_folder.csv",
+    "scorecard_by_grain.csv",
+    "scorecard_by_measure.csv",
+    "summary.json"
+   ]
+  },
+  {
+   "folder": "_staging",
+   "files": 1,
+   "size_mb": 0.03,
+   "purpose": "Report generator",
+   "names": [
+    "build_report.py"
+   ]
+  },
+  {
+   "folder": "Dashboard.SemanticModel\\definition",
+   "files": 27,
+   "size_mb": 0.13,
+   "purpose": "Semantic model (TMDL)",
+   "names": []
+  },
+  {
+   "folder": "Dashboard.Report\\definition\\pages",
+   "files": 149,
+   "size_mb": 0.75,
+   "purpose": "Report pages and visuals (PBIR)",
+   "names": []
+  },
+  {
+   "folder": "_doc",
+   "files": 4,
+   "size_mb": 12.46,
+   "purpose": "Plan and solution documents",
+   "names": [
+    "Network_Reliability_Solution_Documentation.docx",
+    "Network_Reliability_Solution_Documentation.pdf",
+    "Network_Reliability_Solution_Plan.docx",
+    "Network_Reliability_Solution_Plan.pdf"
+   ]
+  },
+  {
+   "folder": "_doc\\_build",
+   "files": 13,
+   "size_mb": 0.39,
+   "purpose": "Document generators and extracted catalog",
+   "names": [
+    "build_plan.js",
+    "build_solution.js",
+    "content.js",
+    "doc_data.json",
+    "extract_tmdl.py",
+    "finalise_docs.ps1",
+    "make_diagrams.py",
+    "model_catalog.json",
+    "outputs_dictionary.json",
+    "package-lock.json",
+    "package.json",
+    "prepare_doc_data.py",
+    "solution_content.js"
+   ]
+  },
+  {
+   "folder": "_brief",
+   "files": 1,
+   "size_mb": 0.06,
+   "purpose": "Approved report specification",
+   "names": [
+    "report-spec.md"
+   ]
+  }
+ ],
+ "report_images": [
+  "Anomaly Detection & Alerts.png",
+  "Executive Overview.png",
+  "Forecast & Capacity.png",
+  "Glossary.png",
+  "Reliability & Call Quality.png",
+  "Signalling (PCMD).png",
+  "Statistical Insights.png",
+  "Tower Detail.png",
+  "Towers & Geography.png",
+  "Traffic & Time Intelligence.png"
+ ]
+}

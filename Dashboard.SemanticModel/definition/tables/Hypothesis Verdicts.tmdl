@@ -1,0 +1,61 @@
+/// Verdicts for hypotheses H1-H8 from the Phase 3 notebooks. Utility table, no relationships. Source: hypothesis_verdicts.csv.
+table 'Hypothesis Verdicts'
+	lineageTag: e3057131-30b6-40bd-b90b-797b5726f1c3
+
+	/// H1-H8.
+	column 'Hypothesis ID'
+		dataType: string
+		lineageTag: f984fa8c-0fdf-4bfb-bc04-fed3cebaf72c
+		sourceColumn: Hypothesis ID
+
+	/// Hypothesis text.
+	column Hypothesis
+		dataType: string
+		lineageTag: 30694535-1929-4b14-b934-fbf9dd72bbcf
+		sourceColumn: Hypothesis
+
+	/// Supported, Partly Supported or Rejected. Sorted in that order.
+	column Verdict
+		dataType: string
+		lineageTag: eef67ced-4894-4abb-9ee7-c989b994b648
+		sourceColumn: Verdict
+		sortByColumn: 'Verdict Sort'
+
+	/// Key statistics behind the verdict.
+	column Evidence
+		dataType: string
+		lineageTag: 60ce51c3-c920-4c1f-b6d9-c9ea6d0b25bc
+		sourceColumn: Evidence
+
+	/// Data caveats.
+	column Caveat
+		dataType: string
+		lineageTag: 729637a7-8c8b-4467-9e31-eca66a9b8a88
+		sourceColumn: Caveat
+
+	/// Notebook that tested the hypothesis.
+	column Notebook
+		dataType: string
+		lineageTag: e8e5cdc8-bf74-4b50-8e23-5d3c5f28288a
+		sourceColumn: Notebook
+
+	/// Sort key for Verdict.
+	column 'Verdict Sort'
+		dataType: int64
+		isHidden
+		lineageTag: 6762ee95-61ec-46ee-87c5-ad51207bd4a2
+		summarizeBy: none
+		sourceColumn: Verdict Sort
+
+	partition 'Hypothesis Verdicts' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Python Outputs Folder" & "hypothesis_verdicts.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    AddSort = Table.AddColumn(Headers, "Verdict Sort", each if [verdict] = "Supported" then 1 else if [verdict] = "Partly Supported" then 2 else 3, Int64.Type),
+				    Renamed = Table.RenameColumns(AddSort, {{"id", "Hypothesis ID"}, {"hypothesis", "Hypothesis"}, {"verdict", "Verdict"}, {"evidence", "Evidence"}, {"caveat", "Caveat"}, {"notebook", "Notebook"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Hypothesis ID", type text}, {"Hypothesis", type text}, {"Verdict", type text}, {"Evidence", type text}, {"Caveat", type text}, {"Notebook", type text}})
+				in
+				    Typed
+

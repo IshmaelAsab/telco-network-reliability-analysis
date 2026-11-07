@@ -1,0 +1,899 @@
+[
+ {
+  "page": "Executive Overview",
+  "id": "0be063fa6b07ab7153e0",
+  "type": "lineChart",
+  "title": "How is the daily drop rate moving against its 7-day trend?",
+  "fields": [
+   "Date",
+   "Drop Rate",
+   "Drop Rate Rolling 7D"
+  ],
+  "x": 32,
+  "y": 280,
+  "w": 1072,
+  "h": 416,
+  "file": "ds_images/visuals/Executive_Overview/0280_0032_0be063fa6b07ab7153e0.png"
+ },
+ {
+  "page": "Executive Overview",
+  "id": "3cc95b75b2a8c6242972",
+  "type": "tableEx",
+  "title": "Which towers need action, and what action?",
+  "fields": [
+   "Tower",
+   "Tower Risk Score",
+   "Tower Risk Tier",
+   "Drop Rate",
+   "Drop Rate vs Network (bps)",
+   "Anomaly Hours",
+   "Capacity Utilisation %",
+   "Recommended Actions"
+  ],
+  "x": 32,
+  "y": 720,
+  "w": 1856,
+  "h": 328,
+  "file": "ds_images/visuals/Executive_Overview/0720_0032_3cc95b75b2a8c6242972.png"
+ },
+ {
+  "page": "Executive Overview",
+  "id": "48115d26c2b5e87018a3",
+  "type": "cardVisual",
+  "title": "What changed and what is out of pattern, in words?",
+  "fields": [
+   "Headline Reliability Text",
+   "Anomaly Status Text"
+  ],
+  "x": 1128,
+  "y": 280,
+  "w": 760,
+  "h": 152,
+  "file": "ds_images/visuals/Executive_Overview/0280_1128_48115d26c2b5e87018a3.png"
+ },
+ {
+  "page": "Executive Overview",
+  "id": "ed947584cdfa645eee1a",
+  "type": "barChart",
+  "title": "Which towers drop the most calls?",
+  "fields": [
+   "Tower",
+   "Drop Rate"
+  ],
+  "x": 1128,
+  "y": 456,
+  "w": 760,
+  "h": 240,
+  "file": "ds_images/visuals/Executive_Overview/0456_1128_ed947584cdfa645eee1a.png"
+ },
+ {
+  "page": "Executive Overview",
+  "id": "kpi_strip",
+  "type": "kpiStrip",
+  "title": "KPI strip",
+  "fields": [
+   "Total Records",
+   "Drop Rate",
+   "Answer Rate",
+   "Anomaly Hours",
+   "Forecast Next 7D",
+   "High-Risk Towers"
+  ],
+  "x": 32,
+  "y": 136,
+  "w": 1856,
+  "h": 120,
+  "file": "ds_images/visuals/Executive_Overview/0136_0032_kpi_strip.png"
+ },
+ {
+  "page": "Executive Overview",
+  "id": "title_band",
+  "type": "band",
+  "title": "Title band",
+  "fields": [],
+  "x": 0,
+  "y": 0,
+  "w": 1920,
+  "h": 120,
+  "file": "ds_images/visuals/Executive_Overview/0000_0000_title_band.png"
+ },
+ {
+  "page": "Tower Detail",
+  "id": "79b9f399acec29eaae31",
+  "type": "lineChart",
+  "title": "How does demand compare with next week''s forecast?",
+  "fields": [
+   "Date",
+   "Total Records",
+   "ETS Forecast Records",
+   "ETS Upper Bound"
+  ],
+  "x": 32,
+  "y": 720,
+  "w": 912,
+  "h": 328,
+  "file": "ds_images/visuals/Tower_Detail/0720_0032_79b9f399acec29eaae31.png"
+ },
+ {
+  "page": "Tower Detail",
+  "id": "8b4546b43d6d1970776c",
+  "type": "cardVisual",
+  "title": "What should we do at this tower?",
+  "fields": [
+   "Recommended Actions",
+   "Headline Reliability Text"
+  ],
+  "x": 32,
+  "y": 280,
+  "w": 600,
+  "h": 416,
+  "file": "ds_images/visuals/Tower_Detail/0280_0032_8b4546b43d6d1970776c.png"
+ },
+ {
+  "page": "Tower Detail",
+  "id": "a82b29e4c964efe8dad1",
+  "type": "lineChart",
+  "title": "Is this tower''s drop rate drifting away from the network?",
+  "fields": [
+   "Date",
+   "Drop Rate",
+   "Drop Rate Rolling 7D",
+   "Network Drop Rate"
+  ],
+  "x": 656,
+  "y": 280,
+  "w": 1232,
+  "h": 416,
+  "file": "ds_images/visuals/Tower_Detail/0280_0656_a82b29e4c964efe8dad1.png"
+ },
+ {
+  "page": "Tower Detail",
+  "id": "b1e2f115d3ae28d79139",
+  "type": "tableEx",
+  "title": "Which hours at this tower raised alerts?",
+  "fields": [
+   "Date",
+   "Hour Label",
+   "Severity",
+   "Detectors",
+   "Ground Truth Incident",
+   "Anomaly Hours"
+  ],
+  "x": 976,
+  "y": 720,
+  "w": 912,
+  "h": 328,
+  "file": "ds_images/visuals/Tower_Detail/0720_0976_b1e2f115d3ae28d79139.png"
+ },
+ {
+  "page": "Tower Detail",
+  "id": "kpi_strip",
+  "type": "kpiStrip",
+  "title": "KPI strip",
+  "fields": [
+   "Tower Risk Score",
+   "Drop Rate",
+   "Load-Adjusted Reliability Gap",
+   "Anomaly Hours",
+   "Capacity Status",
+   "Next Maintenance Window"
+  ],
+  "x": 32,
+  "y": 136,
+  "w": 1856,
+  "h": 120,
+  "file": "ds_images/visuals/Tower_Detail/0136_0032_kpi_strip.png"
+ },
+ {
+  "page": "Tower Detail",
+  "id": "title_band",
+  "type": "band",
+  "title": "Title band",
+  "fields": [],
+  "x": 0,
+  "y": 0,
+  "w": 1920,
+  "h": 120,
+  "file": "ds_images/visuals/Tower_Detail/0000_0000_title_band.png"
+ },
+ {
+  "page": "Anomaly Detection & Alerts",
+  "id": "11afc5b2ad01b26bc123",
+  "type": "tableEx",
+  "title": "Which tower-hours need investigation, and which detectors fired?",
+  "fields": [
+   "Date",
+   "Hour Label",
+   "Tower",
+   "Severity",
+   "Detectors",
+   "Ground Truth Incident",
+   "Anomaly Hours"
+  ],
+  "x": 32,
+  "y": 632,
+  "w": 1856,
+  "h": 416,
+  "file": "ds_images/visuals/Anomaly_Detection_Alerts/0632_0032_11afc5b2ad01b26bc123.png"
+ },
+ {
+  "page": "Anomaly Detection & Alerts",
+  "id": "361225a78c2d9f8b337a",
+  "type": "columnChart",
+  "title": "When did alerts occur, and how severe were they?",
+  "fields": [
+   "Date",
+   "Severity",
+   "Anomaly Hours"
+  ],
+  "x": 32,
+  "y": 280,
+  "w": 1072,
+  "h": 328,
+  "file": "ds_images/visuals/Anomaly_Detection_Alerts/0280_0032_361225a78c2d9f8b337a.png"
+ },
+ {
+  "page": "Anomaly Detection & Alerts",
+  "id": "d0f2b0a90f94702e4bd6",
+  "type": "barChart",
+  "title": "Which detectors are trustworthy?",
+  "fields": [
+   "Detector",
+   "Detector Precision"
+  ],
+  "x": 1128,
+  "y": 280,
+  "w": 760,
+  "h": 328,
+  "file": "ds_images/visuals/Anomaly_Detection_Alerts/0280_1128_d0f2b0a90f94702e4bd6.png"
+ },
+ {
+  "page": "Anomaly Detection & Alerts",
+  "id": "kpi_strip",
+  "type": "kpiStrip",
+  "title": "KPI strip",
+  "fields": [
+   "Anomaly Hours",
+   "High-Severity Anomalies",
+   "Volume Anomalies",
+   "Reliability Anomalies",
+   "Signalling Anomalies",
+   "Anomaly Precision %"
+  ],
+  "x": 32,
+  "y": 136,
+  "w": 1856,
+  "h": 120,
+  "file": "ds_images/visuals/Anomaly_Detection_Alerts/0136_0032_kpi_strip.png"
+ },
+ {
+  "page": "Anomaly Detection & Alerts",
+  "id": "title_band",
+  "type": "band",
+  "title": "Title band",
+  "fields": [],
+  "x": 0,
+  "y": 0,
+  "w": 1920,
+  "h": 120,
+  "file": "ds_images/visuals/Anomaly_Detection_Alerts/0000_0000_title_band.png"
+ },
+ {
+  "page": "Signalling (PCMD)",
+  "id": "acb5aeba7fa9a47fce08",
+  "type": "barChart",
+  "title": "Which procedures are slowest?",
+  "fields": [
+   "Procedure",
+   "Avg Procedure Duration (ms)"
+  ],
+  "x": 32,
+  "y": 632,
+  "w": 600,
+  "h": 416,
+  "file": "ds_images/visuals/Signalling_PCMD/0632_0032_acb5aeba7fa9a47fce08.png"
+ },
+ {
+  "page": "Signalling (PCMD)",
+  "id": "ba6ecb12835c7c6f7c0d",
+  "type": "lineChart",
+  "title": "When and where did signalling slow down?",
+  "fields": [
+   "Date",
+   "Tower",
+   "Avg Procedure Duration (ms)"
+  ],
+  "x": 32,
+  "y": 280,
+  "w": 1856,
+  "h": 328,
+  "file": "ds_images/visuals/Signalling_PCMD/0280_0032_ba6ecb12835c7c6f7c0d.png"
+ },
+ {
+  "page": "Signalling (PCMD)",
+  "id": "be1dce2d08af00deae98",
+  "type": "tableEx",
+  "title": "Signalling and reliability side by side per tower.",
+  "fields": [
+   "Tower",
+   "Avg Procedure Duration (ms)",
+   "Slow Procedure Rate",
+   "Drop Rate"
+  ],
+  "x": 1288,
+  "y": 632,
+  "w": 600,
+  "h": 416,
+  "file": "ds_images/visuals/Signalling_PCMD/0632_1288_be1dce2d08af00deae98.png"
+ },
+ {
+  "page": "Signalling (PCMD)",
+  "id": "be35a02334c448b8c19f",
+  "type": "columnChart",
+  "title": "Do slow procedures rise in busy hours?",
+  "fields": [
+   "Hour",
+   "Slow Procedure Rate"
+  ],
+  "x": 656,
+  "y": 632,
+  "w": 608,
+  "h": 416,
+  "file": "ds_images/visuals/Signalling_PCMD/0632_0656_be35a02334c448b8c19f.png"
+ },
+ {
+  "page": "Signalling (PCMD)",
+  "id": "kpi_strip",
+  "type": "kpiStrip",
+  "title": "KPI strip",
+  "fields": [
+   "PCMD Procedures",
+   "Avg Procedure Duration (ms)",
+   "Avg Hourly P95 Duration (ms)",
+   "Slow Procedure Rate",
+   "Signalling Anomalies",
+   "Drop Rate"
+  ],
+  "x": 32,
+  "y": 136,
+  "w": 1856,
+  "h": 120,
+  "file": "ds_images/visuals/Signalling_PCMD/0136_0032_kpi_strip.png"
+ },
+ {
+  "page": "Signalling (PCMD)",
+  "id": "title_band",
+  "type": "band",
+  "title": "Title band",
+  "fields": [],
+  "x": 0,
+  "y": 0,
+  "w": 1920,
+  "h": 120,
+  "file": "ds_images/visuals/Signalling_PCMD/0000_0000_title_band.png"
+ },
+ {
+  "page": "Towers & Geography",
+  "id": "0888d1776ce21cf644e5",
+  "type": "scatterChart",
+  "title": "Are busier towers less reliable?",
+  "fields": [
+   "Tower",
+   "Total Records",
+   "Avg Records per Hour",
+   "Drop Rate"
+  ],
+  "x": 976,
+  "y": 544,
+  "w": 912,
+  "h": 240,
+  "file": "ds_images/visuals/Towers_Geography/0544_0976_0888d1776ce21cf644e5.png"
+ },
+ {
+  "page": "Towers & Geography",
+  "id": "65974b466004bc8d9204",
+  "type": "azureMap",
+  "title": "Where are the towers, how busy are they and how reliable?",
+  "fields": [
+   "Tower",
+   "Total Records",
+   "Drop Rate",
+   "Average of Longitude",
+   "Average of Latitude"
+  ],
+  "x": 32,
+  "y": 280,
+  "w": 912,
+  "h": 504,
+  "file": "ds_images/visuals/Towers_Geography/0280_0032_65974b466004bc8d9204.png"
+ },
+ {
+  "page": "Towers & Geography",
+  "id": "8d73909f8a4ed07426c6",
+  "type": "barChart",
+  "title": "Which towers carry the most traffic?",
+  "fields": [
+   "Tower",
+   "Tower Traffic Share"
+  ],
+  "x": 976,
+  "y": 280,
+  "w": 912,
+  "h": 240,
+  "file": "ds_images/visuals/Towers_Geography/0280_0976_8d73909f8a4ed07426c6.png"
+ },
+ {
+  "page": "Towers & Geography",
+  "id": "e2a2fda2b55eebf40ff0",
+  "type": "tableEx",
+  "title": "How do towers rank on volume, reliability and risk?",
+  "fields": [
+   "Tower",
+   "Total Records",
+   "Tower Traffic Share",
+   "Drop Rate",
+   "Tower Drop Rate Rank",
+   "Load-Adjusted Reliability Gap",
+   "Tower Risk Score",
+   "Tower Risk Tier"
+  ],
+  "x": 32,
+  "y": 808,
+  "w": 1856,
+  "h": 240,
+  "file": "ds_images/visuals/Towers_Geography/0808_0032_e2a2fda2b55eebf40ff0.png"
+ },
+ {
+  "page": "Towers & Geography",
+  "id": "kpi_strip",
+  "type": "kpiStrip",
+  "title": "KPI strip",
+  "fields": [
+   "Active Towers",
+   "Worst Tower",
+   "Network Drop Rate",
+   "Load-Adjusted Reliability Gap",
+   "High-Risk Towers",
+   "Tower Risk Score"
+  ],
+  "x": 32,
+  "y": 136,
+  "w": 1856,
+  "h": 120,
+  "file": "ds_images/visuals/Towers_Geography/0136_0032_kpi_strip.png"
+ },
+ {
+  "page": "Towers & Geography",
+  "id": "title_band",
+  "type": "band",
+  "title": "Title band",
+  "fields": [],
+  "x": 0,
+  "y": 0,
+  "w": 1920,
+  "h": 120,
+  "file": "ds_images/visuals/Towers_Geography/0000_0000_title_band.png"
+ },
+ {
+  "page": "Glossary",
+  "id": "4491e9483c187dd9dab2",
+  "type": "tableEx",
+  "title": "What does each measure mean and how is it formatted?",
+  "fields": [
+   "Folder",
+   "Measure",
+   "Definition",
+   "Format"
+  ],
+  "x": 32,
+  "y": 136,
+  "w": 1856,
+  "h": 912,
+  "file": "ds_images/visuals/Glossary/0136_0032_4491e9483c187dd9dab2.png"
+ },
+ {
+  "page": "Glossary",
+  "id": "title_band",
+  "type": "band",
+  "title": "Title band",
+  "fields": [],
+  "x": 0,
+  "y": 0,
+  "w": 1920,
+  "h": 120,
+  "file": "ds_images/visuals/Glossary/0000_0000_title_band.png"
+ },
+ {
+  "page": "Forecast & Capacity",
+  "id": "54412fd5f736ad710f4e",
+  "type": "tableEx",
+  "title": "When is the lowest-impact maintenance window per tower?",
+  "fields": [
+   "Tower",
+   "Window Rank",
+   "Window Start",
+   "Window End",
+   "Capacity Utilisation %"
+  ],
+  "x": 976,
+  "y": 720,
+  "w": 912,
+  "h": 328,
+  "file": "ds_images/visuals/Forecast_Capacity/0720_0976_54412fd5f736ad710f4e.png"
+ },
+ {
+  "page": "Forecast & Capacity",
+  "id": "9a63d85a89e1e3923986",
+  "type": "barChart",
+  "title": "Which towers are closest to capacity?",
+  "fields": [
+   "Tower",
+   "Capacity Utilisation %"
+  ],
+  "x": 1288,
+  "y": 280,
+  "w": 600,
+  "h": 416,
+  "file": "ds_images/visuals/Forecast_Capacity/0280_1288_9a63d85a89e1e3923986.png"
+ },
+ {
+  "page": "Forecast & Capacity",
+  "id": "d882ddc1cfb378c437a8",
+  "type": "tableEx",
+  "title": "Why ETS? Out-of-sample accuracy by model.",
+  "fields": [
+   "Model",
+   "Model WAPE",
+   "Model Peak Coverage",
+   "Chosen"
+  ],
+  "x": 32,
+  "y": 720,
+  "w": 912,
+  "h": 328,
+  "file": "ds_images/visuals/Forecast_Capacity/0720_0032_d882ddc1cfb378c437a8.png"
+ },
+ {
+  "page": "Forecast & Capacity",
+  "id": "decf1458b4a89392cb84",
+  "type": "lineChart",
+  "title": "What happened and what is expected over the next 7 days, with uncertainty?",
+  "fields": [
+   "Date",
+   "Total Records",
+   "ETS Forecast Records",
+   "ETS Lower Bound",
+   "ETS Upper Bound"
+  ],
+  "x": 32,
+  "y": 280,
+  "w": 1232,
+  "h": 416,
+  "file": "ds_images/visuals/Forecast_Capacity/0280_0032_decf1458b4a89392cb84.png"
+ },
+ {
+  "page": "Forecast & Capacity",
+  "id": "kpi_strip",
+  "type": "kpiStrip",
+  "title": "KPI strip",
+  "fields": [
+   "Forecast Next 7D",
+   "Forecast Busy Hour Load",
+   "Capacity per Hour",
+   "Capacity Utilisation %",
+   "Towers on Capacity Watch",
+   "Best Model WAPE"
+  ],
+  "x": 32,
+  "y": 136,
+  "w": 1856,
+  "h": 120,
+  "file": "ds_images/visuals/Forecast_Capacity/0136_0032_kpi_strip.png"
+ },
+ {
+  "page": "Forecast & Capacity",
+  "id": "title_band",
+  "type": "band",
+  "title": "Title band",
+  "fields": [],
+  "x": 0,
+  "y": 0,
+  "w": 1920,
+  "h": 120,
+  "file": "ds_images/visuals/Forecast_Capacity/0000_0000_title_band.png"
+ },
+ {
+  "page": "Statistical Insights",
+  "id": "bd85204a336d663eeeb1",
+  "type": "tableEx",
+  "title": "How did each detector score against the incident log?",
+  "fields": [
+   "Detector",
+   "Detector Precision",
+   "Detector False Flags per Week",
+   "INC-01 Signalling Slowdown",
+   "INC-02 Site Outage",
+   "INC-03 Gradual Degradation",
+   "INC-04 Flash Crowd"
+  ],
+  "x": 976,
+  "y": 720,
+  "w": 912,
+  "h": 328,
+  "file": "ds_images/visuals/Statistical_Insights/0720_0976_bd85204a336d663eeeb1.png"
+ },
+ {
+  "page": "Statistical Insights",
+  "id": "c1c5ecd4ed0fa83e1c38",
+  "type": "barChart",
+  "title": "Which forecasting model is most accurate out of sample?",
+  "fields": [
+   "Model",
+   "Model WAPE"
+  ],
+  "x": 32,
+  "y": 720,
+  "w": 912,
+  "h": 328,
+  "file": "ds_images/visuals/Statistical_Insights/0720_0032_c1c5ecd4ed0fa83e1c38.png"
+ },
+ {
+  "page": "Statistical Insights",
+  "id": "d3c657956b5e03ae0c28",
+  "type": "tableEx",
+  "title": "What did each hypothesis test find?",
+  "fields": [
+   "Hypothesis ID",
+   "Hypothesis",
+   "Verdict",
+   "Evidence"
+  ],
+  "x": 32,
+  "y": 280,
+  "w": 1856,
+  "h": 416,
+  "file": "ds_images/visuals/Statistical_Insights/0280_0032_d3c657956b5e03ae0c28.png"
+ },
+ {
+  "page": "Statistical Insights",
+  "id": "kpi_strip",
+  "type": "kpiStrip",
+  "title": "KPI strip",
+  "fields": [
+   "Hypotheses Supported",
+   "Hypotheses Partly Supported",
+   "Hypotheses Rejected",
+   "Best Forecast Model",
+   "Consensus Detector Precision",
+   "Legacy Detector Precision"
+  ],
+  "x": 32,
+  "y": 136,
+  "w": 1856,
+  "h": 120,
+  "file": "ds_images/visuals/Statistical_Insights/0136_0032_kpi_strip.png"
+ },
+ {
+  "page": "Statistical Insights",
+  "id": "title_band",
+  "type": "band",
+  "title": "Title band",
+  "fields": [],
+  "x": 0,
+  "y": 0,
+  "w": 1920,
+  "h": 120,
+  "file": "ds_images/visuals/Statistical_Insights/0000_0000_title_band.png"
+ },
+ {
+  "page": "Traffic & Time Intelligence",
+  "id": "374c8607f9002282bf61",
+  "type": "pivotTable",
+  "title": "Which weekday-hour combinations are busiest?",
+  "fields": [
+   "Hour",
+   "Day Name",
+   "Avg Records per Hour"
+  ],
+  "x": 32,
+  "y": 280,
+  "w": 1072,
+  "h": 504,
+  "file": "ds_images/visuals/Traffic_Time_Intelligence/0280_0032_374c8607f9002282bf61.png"
+ },
+ {
+  "page": "Traffic & Time Intelligence",
+  "id": "3c19259de34585cc4dc1",
+  "type": "columnChart",
+  "title": "How much busier is each hour than an average hour?",
+  "fields": [
+   "Hour",
+   "Hour of Day Index"
+  ],
+  "x": 1128,
+  "y": 544,
+  "w": 760,
+  "h": 240,
+  "file": "ds_images/visuals/Traffic_Time_Intelligence/0544_1128_3c19259de34585cc4dc1.png"
+ },
+ {
+  "page": "Traffic & Time Intelligence",
+  "id": "3f7c698c1eb2beeae9b5",
+  "type": "tableEx",
+  "title": "Week-by-week volume and reliability.",
+  "fields": [
+   "Week",
+   "Total Records",
+   "Avg Records per Day",
+   "Drop Rate",
+   "Drop Rate Rolling 7D"
+  ],
+  "x": 976,
+  "y": 808,
+  "w": 912,
+  "h": 240,
+  "file": "ds_images/visuals/Traffic_Time_Intelligence/0808_0976_3f7c698c1eb2beeae9b5.png"
+ },
+ {
+  "page": "Traffic & Time Intelligence",
+  "id": "5f4223c03e2359696716",
+  "type": "barChart",
+  "title": "Which towers get busier or quieter at weekends?",
+  "fields": [
+   "Tower",
+   "Weekend vs Weekday Volume %"
+  ],
+  "x": 32,
+  "y": 808,
+  "w": 912,
+  "h": 240,
+  "file": "ds_images/visuals/Traffic_Time_Intelligence/0808_0032_5f4223c03e2359696716.png"
+ },
+ {
+  "page": "Traffic & Time Intelligence",
+  "id": "79031dd45cc66e8f0bb1",
+  "type": "lineChart",
+  "title": "How does each day compare with the same day last week?",
+  "fields": [
+   "Date",
+   "Total Records",
+   "Records Same Day LW"
+  ],
+  "x": 1128,
+  "y": 280,
+  "w": 760,
+  "h": 240,
+  "file": "ds_images/visuals/Traffic_Time_Intelligence/0280_1128_79031dd45cc66e8f0bb1.png"
+ },
+ {
+  "page": "Traffic & Time Intelligence",
+  "id": "kpi_strip",
+  "type": "kpiStrip",
+  "title": "KPI strip",
+  "fields": [
+   "Total Records",
+   "Records WoW %",
+   "Records MoM %",
+   "Records Rolling 7D",
+   "Busy Hour",
+   "Peak Period Share"
+  ],
+  "x": 32,
+  "y": 136,
+  "w": 1856,
+  "h": 120,
+  "file": "ds_images/visuals/Traffic_Time_Intelligence/0136_0032_kpi_strip.png"
+ },
+ {
+  "page": "Traffic & Time Intelligence",
+  "id": "title_band",
+  "type": "band",
+  "title": "Title band",
+  "fields": [],
+  "x": 0,
+  "y": 0,
+  "w": 1920,
+  "h": 120,
+  "file": "ds_images/visuals/Traffic_Time_Intelligence/0000_0000_title_band.png"
+ },
+ {
+  "page": "Reliability & Call Quality",
+  "id": "55f7283d839f2bb512cc",
+  "type": "lineChart",
+  "title": "Is any day''s drop rate outside normal variation?",
+  "fields": [
+   "Date",
+   "Drop Rate",
+   "p-Chart Centre Line",
+   "p-Chart UCL",
+   "p-Chart LCL"
+  ],
+  "x": 32,
+  "y": 280,
+  "w": 1072,
+  "h": 416,
+  "file": "ds_images/visuals/Reliability_Call_Quality/0280_0032_55f7283d839f2bb512cc.png"
+ },
+ {
+  "page": "Reliability & Call Quality",
+  "id": "91badbd51d2dc163a3b4",
+  "type": "clusteredBarChart",
+  "title": "Do calls fail more than texts at each tower?",
+  "fields": [
+   "Tower",
+   "Call Drop Rate",
+   "Text Failure Rate"
+  ],
+  "x": 32,
+  "y": 720,
+  "w": 760,
+  "h": 328,
+  "file": "ds_images/visuals/Reliability_Call_Quality/0720_0032_91badbd51d2dc163a3b4.png"
+ },
+ {
+  "page": "Reliability & Call Quality",
+  "id": "abb99b817d8d7a2f6bb1",
+  "type": "columnChart",
+  "title": "Does the drop rate rise in busy hours?",
+  "fields": [
+   "Hour",
+   "Drop Rate"
+  ],
+  "x": 1128,
+  "y": 280,
+  "w": 760,
+  "h": 416,
+  "file": "ds_images/visuals/Reliability_Call_Quality/0280_1128_abb99b817d8d7a2f6bb1.png"
+ },
+ {
+  "page": "Reliability & Call Quality",
+  "id": "b1cc2839cc642fad444f",
+  "type": "tableEx",
+  "title": "Which tower differences are statistically real?",
+  "fields": [
+   "Tower",
+   "Drop Rate",
+   "Drop Rate CI Lower",
+   "Drop Rate CI Upper",
+   "Drop Rate vs Network (bps)",
+   "Drop Rate Z-Score",
+   "Out of Control Flag"
+  ],
+  "x": 816,
+  "y": 720,
+  "w": 1072,
+  "h": 328,
+  "file": "ds_images/visuals/Reliability_Call_Quality/0720_0816_b1cc2839cc642fad444f.png"
+ },
+ {
+  "page": "Reliability & Call Quality",
+  "id": "kpi_strip",
+  "type": "kpiStrip",
+  "title": "KPI strip",
+  "fields": [
+   "Drop Rate",
+   "Call Drop Rate",
+   "Miss Rate",
+   "Avg Dropped Call Duration (s)",
+   "Towers Above Threshold",
+   "Tower-Hours Above Threshold"
+  ],
+  "x": 32,
+  "y": 136,
+  "w": 1856,
+  "h": 120,
+  "file": "ds_images/visuals/Reliability_Call_Quality/0136_0032_kpi_strip.png"
+ },
+ {
+  "page": "Reliability & Call Quality",
+  "id": "title_band",
+  "type": "band",
+  "title": "Title band",
+  "fields": [],
+  "x": 0,
+  "y": 0,
+  "w": 1920,
+  "h": 120,
+  "file": "ds_images/visuals/Reliability_Call_Quality/0000_0000_title_band.png"
+ }
+]

@@ -1,0 +1,8 @@
+/// Folder that holds the gold CSV files produced by telco_etl_offline.R and the forecasting notebook. Change this one value to repoint every table.
+expression 'Gold Folder' = "C:\Users\hp\Projects\telco-network-reliability-analysis\data\gold\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: cb8d26e8-d4dc-4630-a2d5-dcd00ae11807
+
+/// Folder with the consolidated CSV outputs of the Phase 3 Python notebooks (run_notebooks.py).
+expression 'Python Outputs Folder' = "C:\Users\hp\Projects\telco-network-reliability-analysis\_PythonNotebook\outputs\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1bf45fb8-ca90-4d81-b29c-3157f2d080dd
+

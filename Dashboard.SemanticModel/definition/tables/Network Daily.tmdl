@@ -1,0 +1,74 @@
+/// Call detail record counts per tower per day (grain: Date x Tower). Kept for reconciliation and daily forecasting. Source: cdr_stream_day_gold.csv.
+table 'Network Daily'
+	lineageTag: a3861ccf-3678-43a5-a805-2a9fff2ecce2
+
+	/// Foreign key to Date.
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 1cc5e083-62b2-4c67-8214-401a4a27681c
+		sourceColumn: Date
+
+	/// Foreign key to Tower.
+	column 'Tower ID'
+		dataType: string
+		isHidden
+		lineageTag: c7586aaf-3105-4574-985a-59f4b55e614a
+		sourceColumn: Tower ID
+
+	/// Answered events.
+	column Answered
+		dataType: int64
+		isHidden
+		lineageTag: 42aaad84-8904-45cc-b5e6-85fa5cae9c6c
+		sourceColumn: Answered
+
+	/// Dropped events.
+	column Dropped
+		dataType: int64
+		isHidden
+		lineageTag: 293d6ad3-3f54-4eaf-927e-b29a817cec25
+		sourceColumn: Dropped
+
+	/// Missed events.
+	column Missed
+		dataType: int64
+		isHidden
+		lineageTag: 96db5241-e98f-4ea4-8547-eaaf82c370a4
+		sourceColumn: Missed
+
+	/// Voice call events.
+	column Calls
+		dataType: int64
+		isHidden
+		lineageTag: ec54671a-63ff-435f-9689-c1544f8bd0c6
+		sourceColumn: Calls
+
+	/// Text events.
+	column Texts
+		dataType: int64
+		isHidden
+		lineageTag: 2b6f876a-6262-40e1-b896-7bdd0b5c2aa0
+		sourceColumn: Texts
+
+	/// All CDR events.
+	column Records
+		dataType: int64
+		isHidden
+		lineageTag: 5e65fe37-d401-4e8d-9a4f-7811b7a1b59e
+		sourceColumn: Records
+
+	partition 'Network Daily' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Gold Folder" & "cdr_stream_day_gold.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    AddDate = Table.AddColumn(Headers, "Date", each Date.FromText([datetime], [Format = "yyyy-MM-dd"]), type date),
+				    Selected = Table.SelectColumns(AddDate, {"Date", "towerId", "answered", "dropped", "missed", "call", "text", "totalRecords_CDR"}),
+				    Renamed = Table.RenameColumns(Selected, {{"towerId", "Tower ID"}, {"answered", "Answered"}, {"dropped", "Dropped"}, {"missed", "Missed"}, {"call", "Calls"}, {"text", "Texts"}, {"totalRecords_CDR", "Records"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Tower ID", type text}, {"Answered", Int64.Type}, {"Dropped", Int64.Type}, {"Missed", Int64.Type}, {"Calls", Int64.Type}, {"Texts", Int64.Type}, {"Records", Int64.Type}})
+				in
+				    Typed
+

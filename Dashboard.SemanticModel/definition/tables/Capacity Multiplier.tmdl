@@ -1,0 +1,16 @@
+/// What-if parameter: assumed hourly capacity as a multiple of each selection's observed busy hour, 1.00x to 2.00x. Default 1.25x (decision Q4).
+table 'Capacity Multiplier'
+	lineageTag: 437b4c96-e7e0-4a81-8328-015c1a7e7bfa
+
+	/// What-if capacity assumption, 1.00x to 2.00x the clean p99 hourly baseline in steps of 0.05x; drives Capacity per Hour.
+	column 'Capacity Multiplier'
+		formatString: 0.00"x"
+		lineageTag: 63118650-15db-4d70-97a8-f19dc254c9d1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Capacity Multiplier]
+
+	partition 'Capacity Multiplier' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(100, 200, 5), "Capacity Multiplier", [Value] / 100)
+

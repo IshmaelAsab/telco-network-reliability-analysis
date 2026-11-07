@@ -1,0 +1,147 @@
+folder,measure,cells_tested,cells_passed,grains,max_abs_diff,pass_rate,result
+00 Narrative,Anomaly Status Text,702,702,20,,1.0,PASS
+00 Narrative,Data Coverage Text,702,702,20,,1.0,PASS
+00 Narrative,Headline Reliability Text,702,702,20,,1.0,PASS
+01 Volume & Traffic,Answered Events,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Avg Records per Day,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Avg Records per Hour,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Avg Records per Minute,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Busy Hour,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Busy Hour Ratio,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Busy Hour Records,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Busy Minute Records,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Dropped Events,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Missed Events,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Peak Period Share,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Total Calls,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Total Records,702,702,20,0.0,1.0,PASS
+01 Volume & Traffic,Total Texts,702,702,20,0.0,1.0,PASS
+02 Reliability,Answer Rate,702,702,20,0.0,1.0,PASS
+02 Reliability,Avg Answered Call Duration (s),702,702,20,0.0,1.0,PASS
+02 Reliability,Avg Dropped Call Duration (s),702,702,20,0.0,1.0,PASS
+02 Reliability,Call Drop Rate,702,702,20,0.0,1.0,PASS
+02 Reliability,Drop Rate,702,702,20,0.0,1.0,PASS
+02 Reliability,Drop Rate vs Network (bps),702,702,20,0.0,1.0,PASS
+02 Reliability,Drop Threshold Breach,702,702,20,0.0,1.0,PASS
+02 Reliability,Failure Rate,702,702,20,0.0,1.0,PASS
+02 Reliability,Miss Rate,702,702,20,0.0,1.0,PASS
+02 Reliability,Network Drop Rate,702,702,20,0.0,1.0,PASS
+02 Reliability,Text Failure Rate,702,702,20,6.938893903907228e-18,1.0,PASS
+02 Reliability,Tower-Hours Above Threshold,702,702,20,0.0,1.0,PASS
+02 Reliability,Towers Above Threshold,702,702,20,0.0,1.0,PASS
+03 Service Mix,Call Share,702,702,20,0.0,1.0,PASS
+03 Service Mix,Call to Text Ratio,702,702,20,0.0,1.0,PASS
+03 Service Mix,Text Share,702,702,20,0.0,1.0,PASS
+04 Towers & Geography,Active Towers,702,702,20,0.0,1.0,PASS
+04 Towers & Geography,Tower Drop Rate Rank,702,702,20,0.0,1.0,PASS
+04 Towers & Geography,Tower Traffic Share,702,702,20,0.0,1.0,PASS
+04 Towers & Geography,Traffic Concentration (HHI),702,702,20,2.7755575615628914e-17,1.0,PASS
+04 Towers & Geography,Worst Tower,702,702,20,0.0,1.0,PASS
+04 Towers & Geography,Worst Tower Drop Rate,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Drop Rate DoD (bps),702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Drop Rate Prior Day,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Drop Rate Rolling 7D,702,702,20,6.938893903907228e-18,1.0,PASS
+05 Time Intelligence,Drop Rate Same Day LW,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Drop Rate WoW (bps),702,702,20,7.105427357601002e-15,1.0,PASS
+05 Time Intelligence,First Data Date,702,702,20,,1.0,PASS
+05 Time Intelligence,Hour of Day Index,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Last Data Date,702,702,20,,1.0,PASS
+05 Time Intelligence,Records Cumulative,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Records DoD %,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Records MTD,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Records MoM %,702,702,20,2.220446049250313e-16,1.0,PASS
+05 Time Intelligence,Records Prior Day,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Records Rolling 7D,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Records Same Day LW,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Records Same Period LM,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Records WTD,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Records WoW %,702,702,20,0.0,1.0,PASS
+05 Time Intelligence,Weekend vs Weekday Volume %,702,702,20,0.0,1.0,PASS
+06 Forecast & Capacity,Avg Interval Width,702,702,20,8.526512829121202e-13,1.0,PASS
+06 Forecast & Capacity,Capacity Headroom %,702,702,20,1.3877787807814457e-16,1.0,PASS
+06 Forecast & Capacity,Capacity Utilisation %,702,702,20,1.1102230246251565e-16,1.0,PASS
+06 Forecast & Capacity,Capacity per Hour,702,702,20,0.0,1.0,PASS
+06 Forecast & Capacity,ETS Forecast Records,702,702,20,2.9103830456733704e-11,1.0,PASS
+06 Forecast & Capacity,ETS Lower Bound,702,702,20,1.1641532182693481e-10,1.0,PASS
+06 Forecast & Capacity,ETS Upper Bound,702,702,20,3.2014213502407074e-10,1.0,PASS
+06 Forecast & Capacity,Forecast Abs Error,702,702,20,3.4924596548080444e-10,1.0,PASS
+06 Forecast & Capacity,Forecast Actual Records,702,702,20,0.0,1.0,PASS
+06 Forecast & Capacity,Forecast Bias %,702,702,20,2.2898349882893854e-16,1.0,PASS
+06 Forecast & Capacity,Forecast Busy Hour Load,702,702,20,4.547473508864641e-13,1.0,PASS
+06 Forecast & Capacity,Forecast Error,702,702,20,1.1641532182693481e-10,1.0,PASS
+06 Forecast & Capacity,Forecast Lower Bound,702,702,20,1.1641532182693481e-10,1.0,PASS
+06 Forecast & Capacity,Forecast Next 7D,702,702,20,2.9103830456733704e-11,1.0,PASS
+06 Forecast & Capacity,Forecast Records,702,702,20,2.3283064365386963e-10,1.0,PASS
+06 Forecast & Capacity,Forecast Upper Bound,702,702,20,2.3283064365386963e-10,1.0,PASS
+06 Forecast & Capacity,Interval Coverage %,702,702,20,0.0,1.0,PASS
+06 Forecast & Capacity,MAPE,702,702,20,3.3306690738754696e-16,1.0,PASS
+06 Forecast & Capacity,WAPE,702,702,20,3.3306690738754696e-16,1.0,PASS
+06 Forecast & Capacity\Prophet Reference,Capacity per Hour (Max-Hour Baseline),702,702,20,0.0,1.0,PASS
+06 Forecast & Capacity\Prophet Reference,Prophet Busy Hour Load (Reference),702,702,20,0.0,1.0,PASS
+06 Forecast & Capacity\Prophet Reference,Prophet Next 7D (Reference),702,702,20,3.637978807091713e-12,1.0,PASS
+07 Anomaly Detection,Anomaly Hours,702,702,20,0.0,1.0,PASS
+07 Anomaly Detection,Anomaly Precision %,702,702,20,0.0,1.0,PASS
+07 Anomaly Detection,Anomaly Rate %,702,702,20,0.0,1.0,PASS
+07 Anomaly Detection,Detector Flags (Any),702,702,20,0.0,1.0,PASS
+07 Anomaly Detection,High-Severity Anomalies,702,702,20,0.0,1.0,PASS
+07 Anomaly Detection,Incident-Matched Anomalies,702,702,20,0.0,1.0,PASS
+07 Anomaly Detection,Last Anomaly Time,702,702,20,0.0,1.0,PASS
+07 Anomaly Detection,Logged Incidents,702,702,20,0.0,1.0,PASS
+07 Anomaly Detection,Medium-Severity Anomalies,702,702,20,0.0,1.0,PASS
+07 Anomaly Detection,Reliability Anomalies,702,702,20,0.0,1.0,PASS
+07 Anomaly Detection,Signalling Anomalies,702,702,20,0.0,1.0,PASS
+07 Anomaly Detection,Towers with Anomalies,702,702,20,0.0,1.0,PASS
+07 Anomaly Detection,Volume Anomalies,702,702,20,0.0,1.0,PASS
+07 Anomaly Detection\Legacy Forecast Band,Avg Forecast Band Severity (Legacy),702,702,20,1.1368683772161603e-13,1.0,PASS
+07 Anomaly Detection\Legacy Forecast Band,Forecast Band Above-Range (Legacy),702,702,20,0.0,1.0,PASS
+07 Anomaly Detection\Legacy Forecast Band,Forecast Band Below-Range (Legacy),702,702,20,0.0,1.0,PASS
+07 Anomaly Detection\Legacy Forecast Band,Forecast Band Breach Rate % (Legacy),702,702,20,0.0,1.0,PASS
+07 Anomaly Detection\Legacy Forecast Band,Forecast Band Breaches (Legacy),702,702,20,0.0,1.0,PASS
+07 Anomaly Detection\Legacy Forecast Band,Forecast Band Importance (Legacy),702,702,20,3.637978807091713e-12,1.0,PASS
+08 Statistics,Drop Rate CI Lower,702,702,20,0.0,1.0,PASS
+08 Statistics,Drop Rate CI Upper,702,702,20,0.0,1.0,PASS
+08 Statistics,Drop Rate Z-Score,702,702,20,0.0,1.0,PASS
+08 Statistics,Hourly Records CV,702,702,20,2.220446049250313e-16,1.0,PASS
+08 Statistics,Hourly Records Mean,702,702,20,0.0,1.0,PASS
+08 Statistics,Hourly Records Median,702,702,20,0.0,1.0,PASS
+08 Statistics,Hourly Records Std Dev,702,702,20,7.105427357601002e-14,1.0,PASS
+08 Statistics,Out of Control Flag,702,702,20,0.0,1.0,PASS
+08 Statistics,p-Chart Centre Line,702,702,20,0.0,1.0,PASS
+08 Statistics,p-Chart LCL,702,702,20,0.0,1.0,PASS
+08 Statistics,p-Chart UCL,702,702,20,0.0,1.0,PASS
+09 Signalling (PCMD),Avg Hourly P95 Duration (ms),702,702,20,1.8189894035458565e-12,1.0,PASS
+09 Signalling (PCMD),Avg Procedure Duration (ms),702,702,20,5.684341886080802e-14,1.0,PASS
+09 Signalling (PCMD),PCMD Procedures,702,702,20,0.0,1.0,PASS
+09 Signalling (PCMD),Peak Hourly P95 Duration (ms),702,702,20,0.0,1.0,PASS
+09 Signalling (PCMD),Slow Procedure Rate,702,702,20,0.0,1.0,PASS
+09 Signalling (PCMD),Slow Procedures,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Best Forecast Model,702,702,20,,1.0,PASS
+10 Python Analytics,Best Model WAPE,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Capacity Status,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Consensus Detector Precision,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Detector False Flags per Week,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Detector Precision,702,702,20,0.0,1.0,PASS
+10 Python Analytics,High-Risk Towers,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Hypotheses Partly Supported,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Hypotheses Rejected,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Hypotheses Supported,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Legacy Detector Precision,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Load-Adjusted Reliability Gap,702,702,20,1.3877787807814457e-17,1.0,PASS
+10 Python Analytics,Medium-Risk Towers,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Model Peak Coverage,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Model WAPE,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Next Maintenance Window,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Recent Drop Trend (pp),702,702,20,2.220446049250313e-16,1.0,PASS
+10 Python Analytics,Recommended Actions,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Tower Risk Score,702,702,20,3.552713678800501e-15,1.0,PASS
+10 Python Analytics,Tower Risk Tier,702,702,20,0.0,1.0,PASS
+10 Python Analytics,Towers on Capacity Watch,702,702,20,0.0,1.0,PASS
+99 Helpers,Capacity Multiplier Value,702,702,20,0.0,1.0,PASS
+99 Helpers,Daily Table Records,702,702,20,0.0,1.0,PASS
+99 Helpers,Data Days in Selection,702,702,20,0.0,1.0,PASS
+99 Helpers,Drop Rate Threshold Value,702,702,20,0.0,1.0,PASS
+99 Helpers,Grain Reconciliation Check,702,702,20,0.0,1.0,PASS
+99 Helpers,History Tower-Hours,702,702,20,0.0,1.0,PASS
+99 Helpers,Hours in Selection,702,702,20,0.0,1.0,PASS
+99 Helpers,Minute Table Records,702,702,20,0.0,1.0,PASS
+99 Helpers,Selected Metric Title,702,702,20,,1.0,PASS

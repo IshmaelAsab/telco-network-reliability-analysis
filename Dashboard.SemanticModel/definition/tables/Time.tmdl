@@ -1,0 +1,88 @@
+/// Time of day at minute grain (1,440 rows). Hour-grain facts join on the first minute of each hour. Peak period = 17:00-21:59.
+table Time
+	lineageTag: 5c6f4261-a98f-4489-90cc-2268a531561c
+
+	/// Minute of day, 0-1439. Key for all fact tables.
+	column 'Time Key'
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 4103d8e4-aa90-46ca-bb0b-cdf4e0e734ec
+		summarizeBy: none
+		sourceColumn: Time Key
+
+	/// Hour of day, 0-23.
+	column Hour
+		dataType: int64
+		lineageTag: e01aaa58-6bc0-4307-b842-b63674f4fd9a
+		summarizeBy: none
+		sourceColumn: Hour
+
+	/// Minute within the hour, 0-59.
+	column Minute
+		dataType: int64
+		lineageTag: 8bd15c67-ab2c-4269-ba13-8b2855ec04e8
+		summarizeBy: none
+		sourceColumn: Minute
+
+	/// Time of day as HH:mm. Sorted by Time Key.
+	column Time
+		dataType: string
+		lineageTag: 590209fe-7fff-4d74-87a1-1e47d75c5c6d
+		sourceColumn: Time
+		sortByColumn: 'Time Key'
+
+	/// Hour as HH:00. Sorted by Hour.
+	column 'Hour Label'
+		dataType: string
+		lineageTag: 4fac630b-473b-4c7a-9bc7-428fad1e26f8
+		sourceColumn: Hour Label
+		sortByColumn: Hour
+
+	/// Morning 06-11, Afternoon 12-16, Evening 17-21, Night 22-05.
+	column Daypart
+		dataType: string
+		lineageTag: 69d52597-f094-4c61-9f5c-a84499920c11
+		sourceColumn: Daypart
+		sortByColumn: 'Daypart Sort'
+
+	/// Sort key for Daypart.
+	column 'Daypart Sort'
+		dataType: int64
+		isHidden
+		lineageTag: 00dc345d-5c13-436a-b123-0959d1a638d1
+		summarizeBy: none
+		sourceColumn: Daypart Sort
+
+	/// Peak (17:00-21:59, the evening busy period) or Off-peak.
+	column Period
+		dataType: string
+		lineageTag: 4c64a614-8785-4976-a77b-89b0ca67edc8
+		sourceColumn: Period
+		sortByColumn: 'Period Sort'
+
+	/// Sort key for Period.
+	column 'Period Sort'
+		dataType: int64
+		isHidden
+		lineageTag: de9a9a41-d179-414d-9b29-890e1b995b3c
+		summarizeBy: none
+		sourceColumn: Period Sort
+
+	partition Time = m
+		mode: import
+		source =
+				let
+				    Keys = List.Numbers(0, 1440),
+				    Base = Table.FromList(Keys, Splitter.SplitByNothing(), type table [Time Key = Int64.Type]),
+				    AddHour = Table.AddColumn(Base, "Hour", each Number.IntegerDivide([Time Key], 60), Int64.Type),
+				    AddMinute = Table.AddColumn(AddHour, "Minute", each Number.Mod([Time Key], 60), Int64.Type),
+				    AddTime = Table.AddColumn(AddMinute, "Time", each Text.PadStart(Text.From([Hour]), 2, "0") & ":" & Text.PadStart(Text.From([Minute]), 2, "0"), type text),
+				    AddHourLabel = Table.AddColumn(AddTime, "Hour Label", each Text.PadStart(Text.From([Hour]), 2, "0") & ":00", type text),
+				    AddDaypart = Table.AddColumn(AddHourLabel, "Daypart", each if [Hour] >= 6 and [Hour] <= 11 then "Morning" else if [Hour] >= 12 and [Hour] <= 16 then "Afternoon" else if [Hour] >= 17 and [Hour] <= 21 then "Evening" else "Night", type text),
+				    AddDaypartSort = Table.AddColumn(AddDaypart, "Daypart Sort", each if [Daypart] = "Morning" then 1 else if [Daypart] = "Afternoon" then 2 else if [Daypart] = "Evening" then 3 else 4, Int64.Type),
+				    AddPeriod = Table.AddColumn(AddDaypartSort, "Period", each if [Hour] >= 17 and [Hour] <= 21 then "Peak" else "Off-peak", type text),
+				    AddPeriodSort = Table.AddColumn(AddPeriod, "Period Sort", each if [Period] = "Peak" then 1 else 2, Int64.Type)
+				in
+				    AddPeriodSort
+

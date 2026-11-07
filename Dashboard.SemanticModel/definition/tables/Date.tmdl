@@ -1,0 +1,136 @@
+/// Calendar at day grain. Range is taken from the forecast file so it covers both history and the forecast horizon (1 Apr - 2 Jun 2023 for the current data). Weeks start on Monday.
+table Date
+	lineageTag: 09e20d8c-c4c3-4cd5-8421-6e36f676d5e8
+	dataCategory: Time
+
+	/// Calendar day. Key for all fact tables.
+	column Date
+		dataType: dateTime
+		isUnique
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: d991a1dd-f4c8-424a-88bd-681f1f7fbe28
+		sourceColumn: Date
+
+	/// Calendar year.
+	column Year
+		dataType: int64
+		lineageTag: 492fc114-43a8-47c5-8109-5299192e28ad
+		summarizeBy: none
+		sourceColumn: Year
+
+	/// Month number 1-12.
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		lineageTag: d4d38fdd-3687-40eb-b8c7-71ff3480577b
+		summarizeBy: none
+		sourceColumn: Month Number
+
+	/// Month and year, e.g. Apr 2023. Sorted by Month Sort.
+	column Month
+		dataType: string
+		lineageTag: 5cbff69f-90f7-4bbd-8771-37fea576b17b
+		sourceColumn: Month
+		sortByColumn: 'Month Sort'
+
+	/// yyyymm sort key for Month.
+	column 'Month Sort'
+		dataType: int64
+		isHidden
+		lineageTag: d45c2501-31bd-4da2-ba2f-32c1d8942065
+		summarizeBy: none
+		sourceColumn: Month Sort
+
+	/// Monday that starts the week.
+	column 'Week Start'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: e1e9aa1d-457f-4111-9569-aa5f4002d153
+		sourceColumn: Week Start
+
+	/// Week label, e.g. Week of 03 Apr. Sorted by Week Sort.
+	column Week
+		dataType: string
+		lineageTag: 32f2ccea-6b8a-4494-9f21-aaa27780ae2e
+		sourceColumn: Week
+		sortByColumn: 'Week Sort'
+
+	/// Sort key for Week.
+	column 'Week Sort'
+		dataType: int64
+		isHidden
+		lineageTag: d53e8abf-3eec-4b5b-80b6-ed600cfda8fa
+		summarizeBy: none
+		sourceColumn: Week Sort
+
+	/// 1 = Monday ... 7 = Sunday.
+	column 'Day of Week Number'
+		dataType: int64
+		isHidden
+		lineageTag: 5191db10-f747-4047-8033-8c58ae60a77e
+		summarizeBy: none
+		sourceColumn: Day of Week Number
+
+	/// Full day name. Sorted Monday to Sunday.
+	column 'Day Name'
+		dataType: string
+		lineageTag: c84a3f3f-f4d1-4d26-9d9c-63b168f951f8
+		sourceColumn: Day Name
+		sortByColumn: 'Day of Week Number'
+
+	/// Three-letter day name. Sorted Monday to Sunday.
+	column 'Day Name Short'
+		dataType: string
+		lineageTag: 90851cf9-30d6-4f7f-a554-f67e8ff34b0d
+		sourceColumn: Day Name Short
+		sortByColumn: 'Day of Week Number'
+
+	/// Weekday (Mon-Fri) or Weekend (Sat-Sun).
+	column 'Day Type'
+		dataType: string
+		lineageTag: 16d00696-3dad-4c50-960a-e864fd7c376b
+		sourceColumn: Day Type
+
+	/// Short label, e.g. Sat 01 Apr. Sorted by date.
+	column 'Date Label'
+		dataType: string
+		lineageTag: 95946a02-6ca5-4506-ba92-08a7e04e5062
+		sourceColumn: Date Label
+		sortByColumn: 'Date Sort'
+
+	/// Sort key for Date Label.
+	column 'Date Sort'
+		dataType: int64
+		isHidden
+		lineageTag: e11ab8dd-ae8d-4052-a37f-50de66bab20e
+		summarizeBy: none
+		sourceColumn: Date Sort
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Gold Folder" & "cdr_hour_forecast.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    AllDates = List.Transform(Table.Column(Headers, "ds"), each DateTime.Date(DateTime.FromText(Text.Start(_, 19)))),
+				    StartDate = List.Min(AllDates),
+				    EndDate = List.Max(AllDates),
+				    Dates = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+				    Base = Table.FromList(Dates, Splitter.SplitByNothing(), type table [Date = date]),
+				    AddYear = Table.AddColumn(Base, "Year", each Date.Year([Date]), Int64.Type),
+				    AddMonthNo = Table.AddColumn(AddYear, "Month Number", each Date.Month([Date]), Int64.Type),
+				    AddMonth = Table.AddColumn(AddMonthNo, "Month", each Date.ToText([Date], "MMM yyyy", "en-GB"), type text),
+				    AddMonthSort = Table.AddColumn(AddMonth, "Month Sort", each Date.Year([Date]) * 100 + Date.Month([Date]), Int64.Type),
+				    AddWeekStart = Table.AddColumn(AddMonthSort, "Week Start", each Date.StartOfWeek([Date], Day.Monday), type date),
+				    AddWeek = Table.AddColumn(AddWeekStart, "Week", each "Week of " & Date.ToText(Date.StartOfWeek([Date], Day.Monday), "dd MMM", "en-GB"), type text),
+				    AddWeekSort = Table.AddColumn(AddWeek, "Week Sort", each Number.From(Date.StartOfWeek([Date], Day.Monday)), Int64.Type),
+				    AddDayNo = Table.AddColumn(AddWeekSort, "Day of Week Number", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
+				    AddDayName = Table.AddColumn(AddDayNo, "Day Name", each Date.ToText([Date], "dddd", "en-GB"), type text),
+				    AddDayShort = Table.AddColumn(AddDayName, "Day Name Short", each Date.ToText([Date], "ddd", "en-GB"), type text),
+				    AddDayType = Table.AddColumn(AddDayShort, "Day Type", each if Date.DayOfWeek([Date], Day.Monday) >= 5 then "Weekend" else "Weekday", type text),
+				    AddLabel = Table.AddColumn(AddDayType, "Date Label", each Date.ToText([Date], "ddd dd MMM", "en-GB"), type text),
+				    AddLabelSort = Table.AddColumn(AddLabel, "Date Sort", each Number.From([Date]), Int64.Type)
+				in
+				    AddLabelSort
+

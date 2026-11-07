@@ -1,0 +1,16 @@
+/// What-if parameter: drop-rate alert threshold from 1% to 20% in 0.5% steps. Default 10% (decision Q4).
+table 'Drop Rate Threshold'
+	lineageTag: 75eac4b1-8ca9-4180-8aef-ef494e1d424c
+
+	/// What-if drop-rate alert threshold, 2% to 40% in steps of 1%; 10% applies when nothing or several values are selected.
+	column 'Drop Rate Threshold'
+		formatString: 0.0%
+		lineageTag: e4e79f2e-220b-443b-a28c-e7976863f715
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Drop Rate Threshold]
+
+	partition 'Drop Rate Threshold' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(2, 40, 1), "Drop Rate Threshold", [Value] / 200)
+

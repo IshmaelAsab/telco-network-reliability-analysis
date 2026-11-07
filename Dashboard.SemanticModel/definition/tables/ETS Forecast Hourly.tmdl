@@ -1,0 +1,70 @@
+/// Calibrated ETS forecast for the 7 days after the last data date (notebook 05; model chosen by out-of-sample benchmark). Grain: Date x Time Key x Tower. Source: python_forecast_hourly.csv.
+table 'ETS Forecast Hourly'
+	lineageTag: 3053ad02-9ed6-488c-8a47-40b50cbd7326
+
+	/// Foreign key to Date.
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 2a19ea10-026e-4ed9-803c-c87388b0c5e1
+		sourceColumn: Date
+
+	/// Foreign key to Time.
+	column 'Time Key'
+		dataType: int64
+		isHidden
+		lineageTag: 695c4a09-ec67-4b16-bdf9-63eeb1add440
+		summarizeBy: none
+		sourceColumn: Time Key
+
+	/// Foreign key to Tower.
+	column 'Tower ID'
+		dataType: string
+		isHidden
+		lineageTag: 5ea4adbf-e824-4ddc-90bb-de2f642ceb79
+		sourceColumn: Tower ID
+
+	/// ETS point forecast of hourly records.
+	column 'ETS Forecast'
+		dataType: double
+		isHidden
+		lineageTag: 4f129f67-ff48-4424-b114-bd9708fb853d
+		sourceColumn: ETS Forecast
+
+	/// Calibrated 95% lower bound (per-daypart conformal scaling).
+	column 'ETS Lower'
+		dataType: double
+		isHidden
+		lineageTag: 58bd7a35-c494-45b6-b750-f974ef3ff7c7
+		sourceColumn: ETS Lower
+
+	/// Calibrated 95% upper bound.
+	column 'ETS Upper'
+		dataType: double
+		isHidden
+		lineageTag: 6952532f-4879-42fd-b069-385d76b1f5e2
+		sourceColumn: ETS Upper
+
+	/// Forecasting model used.
+	column Model
+		dataType: string
+		lineageTag: 45de0284-7094-47ef-8056-3a90eef5709a
+		sourceColumn: Model
+
+	partition 'ETS Forecast Hourly' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Python Outputs Folder" & "python_forecast_hourly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    AddTs = Table.AddColumn(Headers, "Ts", each DateTime.FromText([Timestamp]), type datetime),
+				    AddDate = Table.AddColumn(AddTs, "Date", each DateTime.Date([Ts]), type date),
+				    AddTimeKey = Table.AddColumn(AddDate, "Time Key", each Time.Hour([Ts]) * 60 + Time.Minute([Ts]), Int64.Type),
+				    Numbers = Table.TransformColumnTypes(AddTimeKey, {{"Forecast", type number}, {"Lower", type number}, {"Upper", type number}}, "en-US"),
+				    Selected = Table.SelectColumns(Numbers, {"Date", "Time Key", "Tower ID", "Forecast", "Lower", "Upper", "Model"}),
+				    Renamed = Table.RenameColumns(Selected, {{"Forecast", "ETS Forecast"}, {"Lower", "ETS Lower"}, {"Upper", "ETS Upper"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Tower ID", type text}, {"Model", type text}})
+				in
+				    Typed
+

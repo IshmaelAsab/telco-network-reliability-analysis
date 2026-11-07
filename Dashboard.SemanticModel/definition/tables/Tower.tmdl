@@ -1,0 +1,70 @@
+/// One row per cell tower with its location. Built from the daily gold file.
+table Tower
+	lineageTag: 4f30d935-02f2-41f0-98bd-17a7fffcd8ef
+
+	/// Tower GUID from the network feed. Key for all fact tables.
+	column 'Tower ID'
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 01ddc22a-81c5-409a-9305-05bf4694407f
+		sourceColumn: Tower ID
+
+	/// Tower display name (one tower per city in the current data).
+	column Tower
+		dataType: string
+		lineageTag: a0a106a0-0c96-4af2-b53f-dbe03ddf0b0a
+		sourceColumn: Tower
+
+	/// City the tower serves.
+	column City
+		dataType: string
+		lineageTag: 74979655-7419-4328-9b5e-f1f6729cff64
+		dataCategory: City
+		sourceColumn: City
+
+	/// County.
+	column County
+		dataType: string
+		lineageTag: 388c416b-885d-4150-bbbc-2350d4cf1075
+		dataCategory: County
+		sourceColumn: County
+
+	/// US state code.
+	column State
+		dataType: string
+		lineageTag: 67db89c4-9580-4f3a-9be3-1062ac24027a
+		dataCategory: StateOrProvince
+		sourceColumn: State
+
+	/// Tower latitude.
+	column Latitude
+		dataType: decimal
+		lineageTag: 196e885a-141b-4a92-8309-e87f29141219
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	/// Tower longitude.
+	column Longitude
+		dataType: decimal
+		lineageTag: 3fdcba4b-5aa9-4681-b9c6-36a152aa719d
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	partition Tower = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Gold Folder" & "cdr_stream_day_gold.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Headers, {"towerId", "City", "County", "State", "Latitude", "Longitude"}),
+				    Distinct = Table.Distinct(Selected, {"towerId"}),
+				    Renamed = Table.RenameColumns(Distinct, {{"towerId", "Tower ID"}}),
+				    AddTower = Table.AddColumn(Renamed, "Tower", each [City], type text),
+				    Typed = Table.TransformColumnTypes(AddTower, {{"Tower ID", type text}, {"City", type text}, {"County", type text}, {"State", type text}, {"Latitude", type number}, {"Longitude", type number}}, "en-US"),
+				    Sorted = Table.Sort(Typed, {{"Tower", Order.Ascending}})
+				in
+				    Sorted
+

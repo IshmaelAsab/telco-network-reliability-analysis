@@ -1,0 +1,97 @@
+/// Per Call Measurement Data (PCMD) control-plane procedures per tower per hour by procedure (grain: Date x Time Key x Tower x Procedure ID). Slow = over 500 ms. Source: pcmd_stream_hour_gold.csv.
+table 'Signalling Hourly'
+	lineageTag: 70889d95-d2ab-419b-92da-1e180c5054f3
+
+	/// Foreign key to Date.
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: cf8052c2-a943-4010-8510-f65d62b9b385
+		sourceColumn: Date
+
+	/// Foreign key to Time (first minute of the hour).
+	column 'Time Key'
+		dataType: int64
+		isHidden
+		lineageTag: 7536c81e-5001-452f-878b-9cab5c2f666c
+		summarizeBy: none
+		sourceColumn: Time Key
+
+	/// Foreign key to Tower.
+	column 'Tower ID'
+		dataType: string
+		isHidden
+		lineageTag: a470dadd-4146-431f-b390-ee99c83a4624
+		sourceColumn: Tower ID
+
+	/// PCMD procedure code (11, 15, 16).
+	column 'Procedure ID'
+		dataType: int64
+		isHidden
+		lineageTag: db314621-c68d-4ee7-abdb-b000e308a8e7
+		summarizeBy: none
+		sourceColumn: Procedure ID
+
+	/// Procedure label, e.g. Procedure 11. Sorted by Procedure ID.
+	column Procedure
+		dataType: string
+		lineageTag: 7d8acfb6-3d86-4392-8aeb-e78c5662ffc6
+		sourceColumn: Procedure
+		sortByColumn: 'Procedure ID'
+
+	/// Count of procedures.
+	column Procedures
+		dataType: int64
+		isHidden
+		lineageTag: f14b8a61-d112-4836-8a3b-83f91f225b49
+		sourceColumn: Procedures
+
+	/// Sum of procedure durations in milliseconds.
+	column 'Total Duration ms'
+		dataType: double
+		isHidden
+		lineageTag: 02418793-0344-4fe6-87db-a84525c22b14
+		sourceColumn: Total Duration ms
+
+	/// Median procedure duration within the hour (ms).
+	column 'P50 Duration ms'
+		dataType: double
+		isHidden
+		lineageTag: 6ef7758d-d70c-43d9-8bdf-b21c85a9c340
+		sourceColumn: P50 Duration ms
+
+	/// 95th percentile procedure duration within the hour (ms).
+	column 'P95 Duration ms'
+		dataType: double
+		isHidden
+		lineageTag: 967bbf4d-33a8-4c6f-8752-86c412d53e29
+		sourceColumn: P95 Duration ms
+
+	/// Procedures taking more than 500 ms.
+	column 'Slow Procedures'
+		dataType: int64
+		isHidden
+		lineageTag: d9539ab9-b9f9-4a6f-bbc9-08722aba4a42
+		sourceColumn: Slow Procedures
+
+	partition 'Signalling Hourly' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Gold Folder" & "pcmd_stream_hour_gold.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    AddTs = Table.AddColumn(Headers, "Timestamp", each DateTime.FromText(Text.Start([datetime], 19)), type datetime),
+				    AddDate = Table.AddColumn(AddTs, "Date", each DateTime.Date([Timestamp]), type date),
+				    AddTimeKey = Table.AddColumn(AddDate, "Time Key", each Time.Hour([Timestamp]) * 60 + Time.Minute([Timestamp]), Int64.Type),
+				    Numbers = Table.TransformColumnTypes(AddTimeKey, {{"ProcedureId", Int64.Type}, {"procedures", Int64.Type}, {"total_duration_ms", type number}, {"p50_duration_ms", type number}, {"p95_duration_ms", type number}, {"slow_procedures", Int64.Type}}, "en-US"),
+				    AddProcedure = Table.AddColumn(Numbers, "Procedure", each "Procedure " & Text.From([ProcedureId]), type text),
+				    AddTotal = Table.AddColumn(AddProcedure, "Total Duration ms", each Number.Round([total_duration_ms], 4), type number),
+				    AddP50 = Table.AddColumn(AddTotal, "P50 Duration ms", each Number.Round([p50_duration_ms], 4), type number),
+				    AddP95 = Table.AddColumn(AddP50, "P95 Duration ms", each Number.Round([p95_duration_ms], 4), type number),
+				    Selected = Table.SelectColumns(AddP95, {"Date", "Time Key", "towerId", "ProcedureId", "Procedure", "procedures", "Total Duration ms", "P50 Duration ms", "P95 Duration ms", "slow_procedures"}),
+				    Renamed = Table.RenameColumns(Selected, {{"towerId", "Tower ID"}, {"ProcedureId", "Procedure ID"}, {"procedures", "Procedures"}, {"slow_procedures", "Slow Procedures"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Tower ID", type text}})
+				in
+				    Typed
+

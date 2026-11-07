@@ -218,3 +218,29 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Document generator dependencies
+_doc/_build/node_modules/
+
+# Local backups and large data
+_backup/
+
+# Reference material set aside and the original brief (kept locally, not published)
+_to_delete/
+_Prompt.md
+
+# Raw and cleaned data are large (~720 MB); regenerate with telco_etl_offline.R.
+# data/gold/ (about 55 MB) is committed so the model and notebooks run after a clone.
+data/bronze/
+data/silver/
+
+# Power BI Desktop local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Regenerable build artefacts
+_staging/Dashboard.Report/
+_doc/_build/report_images/
+_doc/_build/ds_images/pages/
+_doc/_build/ds_images/visuals/
+_doc/_build/health_model_catalog.json

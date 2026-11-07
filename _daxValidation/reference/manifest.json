@@ -1,0 +1,167 @@
+﻿{
+    "exportedAt":  "2026-11-07T13:29:49",
+    "port":  49432,
+    "queriesSha256":  "98EF1F05557AE25C8FB36B9E10B1DE9F6D86270C40F9ED13BDEBE5791399BB13",
+    "files":  [
+                  {
+                      "query":  "g01_total",
+                      "file":  "g01_total.csv",
+                      "rows":  1,
+                      "columns":  146,
+                      "sha256":  "EDC3DB2DB4E6FD25BCF0F6D54E1A69566FC2C3866E403C35B97D8BD40F20342E",
+                      "seconds":  1.96
+                  },
+                  {
+                      "query":  "g02_tower",
+                      "file":  "g02_tower.csv",
+                      "rows":  6,
+                      "columns":  147,
+                      "sha256":  "D9D329508203DF50B3686F976D8C95FB413613A7E552F9FEAD66D53CA959803C",
+                      "seconds":  4.06
+                  },
+                  {
+                      "query":  "g03_date",
+                      "file":  "g03_date.csv",
+                      "rows":  63,
+                      "columns":  147,
+                      "sha256":  "1DC8BE1F40E9B660E906577A5B27A39C8391B785D22A7896AD98149A71F46EE0",
+                      "seconds":  10.09
+                  },
+                  {
+                      "query":  "g04_month",
+                      "file":  "g04_month.csv",
+                      "rows":  3,
+                      "columns":  147,
+                      "sha256":  "C01A6F94CB852B02A1E6FC78E5AD79BFC0819152BEBFCD7A88DF803E943A90D4",
+                      "seconds":  1.44
+                  },
+                  {
+                      "query":  "g05_week",
+                      "file":  "g05_week.csv",
+                      "rows":  10,
+                      "columns":  147,
+                      "sha256":  "ACAFD9E381254E71D134CB7E094BEE0E3BC41A94C94832704A4D0305F1886EB0",
+                      "seconds":  3.05
+                  },
+                  {
+                      "query":  "g06_day_type",
+                      "file":  "g06_day_type.csv",
+                      "rows":  2,
+                      "columns":  147,
+                      "sha256":  "67B5DF77D969FE2F7A916A27F5842AD4F81E93FDC26DEC54BF27287AA2C0487D",
+                      "seconds":  1.54
+                  },
+                  {
+                      "query":  "g07_hour",
+                      "file":  "g07_hour.csv",
+                      "rows":  24,
+                      "columns":  147,
+                      "sha256":  "9DA500366137A2B93DBC0C5C98BDC29DD5014871C2C63F94B48BAC04E9197766",
+                      "seconds":  4.66
+                  },
+                  {
+                      "query":  "g08_daypart_tower",
+                      "file":  "g08_daypart_tower.csv",
+                      "rows":  24,
+                      "columns":  148,
+                      "sha256":  "B2A9B31BDD57CC26D821DA09F074B8ABDAF8A3A0A6D7E7FD1924E41683E89575",
+                      "seconds":  5.92
+                  },
+                  {
+                      "query":  "g09_date_tower",
+                      "file":  "g09_date_tower.csv",
+                      "rows":  378,
+                      "columns":  148,
+                      "sha256":  "7E09B70D2F47A2252544ADBB19FACFC3D184CB05588552321D91BB590E53563D",
+                      "seconds":  44.47
+                  },
+                  {
+                      "query":  "g10_service_status",
+                      "file":  "g10_service_status.csv",
+                      "rows":  6,
+                      "columns":  148,
+                      "sha256":  "F2C59BFA97B63A6D774DD35B325D58127B56B503940FDD38F933B3517B0A0884",
+                      "seconds":  2.23
+                  },
+                  {
+                      "query":  "g11_procedure",
+                      "file":  "g11_procedure.csv",
+                      "rows":  3,
+                      "columns":  147,
+                      "sha256":  "D554F9CD942A10948630E1C28561FF5F639C7434008EBBBF255B0577B9132D58",
+                      "seconds":  1.1
+                  },
+                  {
+                      "query":  "g12_anomaly_type",
+                      "file":  "g12_anomaly_type.csv",
+                      "rows":  4,
+                      "columns":  147,
+                      "sha256":  "8D41676F959988557860D11E20A52DFCE3363529F71C43A5F68D00258CF28464",
+                      "seconds":  1.22
+                  },
+                  {
+                      "query":  "g13_whatif_tower",
+                      "file":  "g13_whatif_tower.csv",
+                      "rows":  6,
+                      "columns":  147,
+                      "sha256":  "DC5539945C22DC9018200BCA5F2F8AEADBD9AC096284854584C17A9881C9ACA5",
+                      "seconds":  1.85
+                  },
+                  {
+                      "query":  "g14_metric_selector",
+                      "file":  "g14_metric_selector.csv",
+                      "rows":  6,
+                      "columns":  148,
+                      "sha256":  "F08F34D50A3DF20FA62588F86595FD6AA9F8E99A2F1780D7C285901110E0B669",
+                      "seconds":  1.49
+                  },
+                  {
+                      "query":  "g15_outage_day_hour_tower",
+                      "file":  "g15_outage_day_hour_tower.csv",
+                      "rows":  144,
+                      "columns":  148,
+                      "sha256":  "83D87CB6CFB3BFF0D64D39C5E05E648A5309DD46C9D92D3971EBC4663C6AE907",
+                      "seconds":  14.86
+                  },
+                  {
+                      "query":  "g16_risk_tier",
+                      "file":  "g16_risk_tier.csv",
+                      "rows":  3,
+                      "columns":  147,
+                      "sha256":  "D4C04AB523E2298AA1700341A3DB8328D169DE3A53E75C879716836AAF4FF449",
+                      "seconds":  1.95
+                  },
+                  {
+                      "query":  "g17_anomaly_severity",
+                      "file":  "g17_anomaly_severity.csv",
+                      "rows":  3,
+                      "columns":  147,
+                      "sha256":  "0A69452F4C46F6B5FE830F40BA3E091D9F341595F35C63F05831376E9C786A47",
+                      "seconds":  1.3
+                  },
+                  {
+                      "query":  "g18_forecast_model",
+                      "file":  "g18_forecast_model.csv",
+                      "rows":  6,
+                      "columns":  147,
+                      "sha256":  "E641EF8CAB11429636B9653AB0FD255B18867CFE61331FB600D0A1E49B176B6A",
+                      "seconds":  1.41
+                  },
+                  {
+                      "query":  "g19_detector",
+                      "file":  "g19_detector.csv",
+                      "rows":  7,
+                      "columns":  147,
+                      "sha256":  "3590ECA9AE6C79D2E00829AA8EA247C2BBDA31BC1D50975CCB48B6A51FFA731E",
+                      "seconds":  1.46
+                  },
+                  {
+                      "query":  "g20_verdict",
+                      "file":  "g20_verdict.csv",
+                      "rows":  3,
+                      "columns":  147,
+                      "sha256":  "2DC03C963F4AC692027C3C6A6A6AF050B928FC63EC37EC33073D522BB378B66E",
+                      "seconds":  1.11
+                  }
+              ]
+}

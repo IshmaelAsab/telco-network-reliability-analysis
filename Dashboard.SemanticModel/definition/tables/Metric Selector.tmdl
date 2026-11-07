@@ -1,0 +1,47 @@
+table 'Metric Selector'
+	lineageTag: 49646cd6-7467-4ab5-85fd-5c99525db355
+
+	/// Hidden sort order for the metric slicer.
+	column 'Metric Selector Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 19236d1c-d9b7-4866-9b0c-98e72e57a0b2
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+	/// Hidden field-parameter column holding the measure reference for each label.
+	column 'Metric Selector Fields'
+		dataType: string
+		isHidden
+		lineageTag: d0a05e99-a42d-4823-b0a8-9e9cf2de09c6
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Metric Selector Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+	/// Field-parameter label chosen on the metric slicer (Records, Drop Rate, and so on).
+	column 'Metric Selector'
+		dataType: string
+		lineageTag: 550a2dac-5dcd-4487-9616-b65cc6438a89
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Metric Selector Order'
+
+	partition 'Metric Selector' = calculated
+		mode: import
+		source =
+				{
+				    ("Records", NAMEOF('_Measures'[Total Records]), 0),
+				    ("Drop Rate", NAMEOF('_Measures'[Drop Rate]), 1),
+				    ("Miss Rate", NAMEOF('_Measures'[Miss Rate]), 2),
+				    ("Answer Rate", NAMEOF('_Measures'[Answer Rate]), 3),
+				    ("Anomaly Hours", NAMEOF('_Measures'[Anomaly Hours]), 4),
+				    ("Signalling Duration (ms)", NAMEOF('_Measures'[Avg Procedure Duration (ms)]), 5)
+				}
+

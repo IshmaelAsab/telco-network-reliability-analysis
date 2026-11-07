@@ -1,0 +1,63 @@
+/// Ground-truth log of incidents injected into the simulated data, used to evaluate anomaly detection. Source: incident_log.csv.
+table 'Incident Log'
+	lineageTag: 047d15c7-0234-4085-a75c-ee1445baca22
+
+	/// Incident identifier.
+	column 'Incident ID'
+		dataType: string
+		lineageTag: 85372a21-a2ed-4b78-9233-1b506eb02334
+		sourceColumn: Incident ID
+
+	/// Foreign key to Tower.
+	column 'Tower ID'
+		dataType: string
+		isHidden
+		lineageTag: 876f167a-f0ff-496a-a6e0-cd8bc52a7ebf
+		sourceColumn: Tower ID
+
+	/// Signalling slowdown, Site outage, Gradual degradation or Flash crowd.
+	column 'Incident Type'
+		dataType: string
+		lineageTag: b3d99d25-5c33-4bc4-95d2-decc935a1cc0
+		sourceColumn: Incident Type
+
+	/// Incident start.
+	column Start
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 9b94e185-9b5c-4dfb-9f1d-9aa6eb660cfa
+		sourceColumn: Start
+
+	/// Incident end.
+	column End
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 0e815ccb-76d4-4cff-a457-17dc6f128407
+		sourceColumn: End
+
+	/// What was injected.
+	column Description
+		dataType: string
+		lineageTag: 4eba17f9-6619-4b47-8bf5-e4271d286d6b
+		sourceColumn: Description
+
+	/// How the incident should appear in the data.
+	column 'Expected Signature'
+		dataType: string
+		lineageTag: b7c193ac-9b0b-46ab-8224-db1286f3a35c
+		sourceColumn: Expected Signature
+
+	partition 'Incident Log' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Gold Folder" & "incident_log.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    AddStart = Table.AddColumn(Headers, "Start", each DateTime.FromText([start_ts]), type datetime),
+				    AddEnd = Table.AddColumn(AddStart, "End", each DateTime.FromText([end_ts]), type datetime),
+				    Selected = Table.SelectColumns(AddEnd, {"incident_id", "towerId", "incident_type", "Start", "End", "description", "expected_signature"}),
+				    Renamed = Table.RenameColumns(Selected, {{"incident_id", "Incident ID"}, {"towerId", "Tower ID"}, {"incident_type", "Incident Type"}, {"description", "Description"}, {"expected_signature", "Expected Signature"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Incident ID", type text}, {"Tower ID", type text}, {"Incident Type", type text}, {"Description", type text}, {"Expected Signature", type text}})
+				in
+				    Typed
+

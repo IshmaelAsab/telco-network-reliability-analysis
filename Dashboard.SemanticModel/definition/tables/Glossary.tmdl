@@ -1,0 +1,41 @@
+/// Definitions of every visible report measure, generated from the model's own metadata (INFO.VIEW.MEASURES) so the glossary never drifts from the measures. Utility table, no relationships.
+table Glossary
+	lineageTag: 0aaeb5ed-1333-40f8-ac4d-36a0264a9e3c
+
+	/// Display folder of the measure, as numbered in the _Measures table.
+	column Folder
+		lineageTag: 96b39f91-587f-44e3-82ab-a0c9d97b2168
+		isNameInferred
+		sourceColumn: [Folder]
+
+	/// Name of a visible report measure.
+	column Measure
+		lineageTag: 6c3fc6c3-ff9d-4b27-8af7-8307c6b62d91
+		isNameInferred
+		sourceColumn: [Measure]
+
+	/// Plain-language definition, taken from the measure's description in the model.
+	column Definition
+		lineageTag: 7e968cbe-22d8-4630-b5b0-115c62020ac6
+		isNameInferred
+		sourceColumn: [Definition]
+
+	/// Display format of the measure (Text for text measures).
+	column Format
+		lineageTag: 163ab517-e3d1-413c-bf10-bff9b4d294ed
+		isNameInferred
+		sourceColumn: [Format]
+
+	partition Glossary = calculated
+		mode: import
+		source =
+				VAR _m = FILTER ( INFO.VIEW.MEASURES (), [Table] = "_Measures" && NOT [IsHidden] )
+				RETURN
+				    SELECTCOLUMNS (
+				        _m,
+				        "Folder", [DisplayFolder],
+				        "Measure", [Name],
+				        "Definition", [Description],
+				        "Format", VAR _f = [FormatStringDefinition] RETURN IF ( ISBLANK ( _f ), "Text", SUBSTITUTE ( MID ( _f, 2, LEN ( _f ) - 2 ), """""", """" ) )
+				    )
+

@@ -1,0 +1,61 @@
+/// Two lowest-traffic 3-hour windows per tower in the next 7 days (calibrated upper bound), notebook 08. Source: maintenance_windows.csv.
+table 'Maintenance Windows'
+	lineageTag: f5239ef4-a9f7-4c75-b1c7-64a9381946f9
+
+	/// Foreign key to Tower.
+	column 'Tower ID'
+		dataType: string
+		isHidden
+		lineageTag: 64833f27-2b6f-48d0-9b1d-aeda6eef52c7
+		sourceColumn: Tower ID
+
+	/// 1 = best window.
+	column 'Window Rank'
+		dataType: int64
+		lineageTag: 493b1e2f-28b0-4178-abf9-7332412a8429
+		summarizeBy: none
+		sourceColumn: Window Rank
+
+	/// Window start.
+	column 'Window Start'
+		dataType: dateTime
+		formatString: ddd dd mmm hh:nn
+		lineageTag: cb11cd90-adbf-4ca6-b6f3-9e53a422629f
+		sourceColumn: Window Start
+
+	/// Window end.
+	column 'Window End'
+		dataType: dateTime
+		formatString: ddd dd mmm hh:nn
+		lineageTag: 69f81ad9-b4cf-4a7d-8a17-db7d6a5480c0
+		sourceColumn: Window End
+
+	/// Forecast records in the window (upper bound).
+	column 'Expected Records'
+		dataType: double
+		isHidden
+		lineageTag: e8b0a036-ea40-4056-97ec-88e6da1f1044
+		sourceColumn: Expected Records
+
+	/// Average hourly load in the window as a share of the tower's forecast busy hour.
+	column 'Share of Busy Hour'
+		dataType: double
+		isHidden
+		lineageTag: 21280273-907f-409b-97cf-016a5d54402c
+		sourceColumn: Share of Busy Hour
+
+	partition 'Maintenance Windows' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Python Outputs Folder" & "maintenance_windows.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Rank", Int64.Type}, {"Expected Records (upper bound)", type number}, {"Share of Tower Busy Hour", type number}}, "en-US"),
+				    AddStart = Table.AddColumn(Typed, "Start", each DateTime.FromText([Window Start]), type datetime),
+				    AddEnd = Table.AddColumn(AddStart, "End", each DateTime.FromText([Window End]), type datetime),
+				    Selected = Table.SelectColumns(AddEnd, {"Tower ID", "Rank", "Start", "End", "Expected Records (upper bound)", "Share of Tower Busy Hour"}),
+				    Renamed = Table.RenameColumns(Selected, {{"Rank", "Window Rank"}, {"Start", "Window Start"}, {"End", "Window End"}, {"Expected Records (upper bound)", "Expected Records"}, {"Share of Tower Busy Hour", "Share of Busy Hour"}}),
+				    TypedId = Table.TransformColumnTypes(Renamed, {{"Tower ID", type text}})
+				in
+				    TypedId
+

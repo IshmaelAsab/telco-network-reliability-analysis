@@ -1,0 +1,15 @@
+folder,measures,passed,cells
+00 Narrative,3,3,2106
+01 Volume & Traffic,14,14,9828
+02 Reliability,13,13,9126
+03 Service Mix,3,3,2106
+04 Towers & Geography,6,6,4212
+05 Time Intelligence,19,19,13338
+06 Forecast & Capacity,19,19,13338
+06 Forecast & Capacity\Prophet Reference,3,3,2106
+07 Anomaly Detection,13,13,9126
+07 Anomaly Detection\Legacy Forecast Band,6,6,4212
+08 Statistics,11,11,7722
+09 Signalling (PCMD),6,6,4212
+10 Python Analytics,21,21,14742
+99 Helpers,9,9,6318

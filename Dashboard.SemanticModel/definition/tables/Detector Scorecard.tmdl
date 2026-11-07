@@ -1,0 +1,91 @@
+/// Six anomaly detectors and the consensus rule scored against the incident log (notebook 06). Utility table, no relationships. Source: detector_scorecard.csv.
+table 'Detector Scorecard'
+	lineageTag: cab64639-cc99-404d-a9c9-4bfdb175d484
+
+	/// Detector name. Sorted in notebook order.
+	column Detector
+		dataType: string
+		lineageTag: a0162d21-0d9c-4142-a9b2-eae41e719e8e
+		sourceColumn: Detector
+		sortByColumn: 'Detector Sort'
+
+	/// Flagged tower-hours.
+	column Flags
+		dataType: int64
+		isHidden
+		lineageTag: 458f5cc2-b83e-48ed-af24-7465d3fdeeb6
+		sourceColumn: Flags
+
+	/// Share of flags inside an incident window.
+	column Precision
+		dataType: double
+		isHidden
+		lineageTag: 9a7e2c3e-9b78-40f4-be14-82bf9bf9da62
+		sourceColumn: Precision
+
+	/// Share of incident tower-hours flagged.
+	column 'Incident Hours Flagged'
+		dataType: double
+		isHidden
+		lineageTag: 2eeca443-6953-4e8c-8f23-e0c1d6c05619
+		sourceColumn: Incident Hours Flagged
+
+	/// Incidents (of 4) with at least one flag.
+	column 'Incidents Detected'
+		dataType: int64
+		isHidden
+		lineageTag: 16fe1809-adf4-4cdf-ab05-f0834cf87f0e
+		sourceColumn: Incidents Detected
+
+	/// Flags outside incidents per week (network).
+	column 'False Flags per Week'
+		dataType: double
+		isHidden
+		lineageTag: c8091ee7-a581-41c8-8646-32079601a14a
+		sourceColumn: False Flags per Week
+
+	/// Time to first flag, or missed.
+	column 'INC-01 Signalling Slowdown'
+		dataType: string
+		lineageTag: 146a7691-8364-41db-89b9-90688575ab59
+		sourceColumn: INC-01 Signalling Slowdown
+
+	/// Time to first flag, or missed.
+	column 'INC-02 Site Outage'
+		dataType: string
+		lineageTag: 0d2205a6-2d94-470c-9082-0f404d4b2df4
+		sourceColumn: INC-02 Site Outage
+
+	/// Time to first flag, or missed.
+	column 'INC-03 Gradual Degradation'
+		dataType: string
+		lineageTag: dcb7da10-89c1-4e52-896b-1b1510e55276
+		sourceColumn: INC-03 Gradual Degradation
+
+	/// Time to first flag, or missed.
+	column 'INC-04 Flash Crowd'
+		dataType: string
+		lineageTag: 036ea5a5-279e-4160-8a2e-433282117f55
+		sourceColumn: INC-04 Flash Crowd
+
+	/// Sort key for Detector.
+	column 'Detector Sort'
+		dataType: int64
+		isHidden
+		lineageTag: 9832196f-a343-4906-8524-c8deb323d25e
+		summarizeBy: none
+		sourceColumn: Detector Sort
+
+	partition 'Detector Scorecard' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Python Outputs Folder" & "detector_scorecard.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Indexed = Table.AddIndexColumn(Headers, "Detector Sort", 1, 1, Int64.Type),
+				    Typed = Table.TransformColumnTypes(Indexed, {{"flags", Int64.Type}, {"precision", type number}, {"incident_hours_flagged", type number}, {"incidents_detected", Int64.Type}, {"false_flags_per_week", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"detector", "Detector"}, {"flags", "Flags"}, {"precision", "Precision"}, {"incident_hours_flagged", "Incident Hours Flagged"}, {"incidents_detected", "Incidents Detected"}, {"false_flags_per_week", "False Flags per Week"}, {"INC-01 (Signalling slowdown)", "INC-01 Signalling Slowdown"}, {"INC-02 (Site outage)", "INC-02 Site Outage"}, {"INC-03 (Gradual degradation)", "INC-03 Gradual Degradation"}, {"INC-04 (Flash crowd)", "INC-04 Flash Crowd"}}),
+				    TypedText = Table.TransformColumnTypes(Renamed, {{"Detector", type text}, {"INC-01 Signalling Slowdown", type text}, {"INC-02 Site Outage", type text}, {"INC-03 Gradual Degradation", type text}, {"INC-04 Flash Crowd", type text}})
+				in
+				    TypedText
+

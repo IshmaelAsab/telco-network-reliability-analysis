@@ -1,0 +1,341 @@
+---
+title: "02: Network Demand Planning & Cell Tower Workload Forecasting with Prophet"
+subtitle: "Databricks Telco Reliability Solution Accelerator - R Quarto Implementation"
+author: "Gemini Notebook Solutions"
+date: "2026-10-03"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    theme: flatly
+    code-fold: false
+    code-tools: true
+    embed-resources: true
+execute:
+  eval: false
+  warning: false
+  message: false
+---
+
+# Executive Overview & Business Objective
+
+In modern LTE/4G/5G mobile telecommunications networks, cell towers experience dynamic, non-linear traffic patterns driven by subscriber behavior, time of day, and location characteristics (residential vs. commercial districts).
+
+Unanticipated traffic spikes lead to channel congestion, dropped calls, and degraded Quality of Service (QoS), driving subscriber churn. Conversely, unexpected drops in network activity often signal hardware degradation, backhaul link failure, or Mobility Management Entity (MME) signaling faults.
+
+This **RQuarto implementation** reproduces the **`02_Forecasting_with_Prophet`** solution accelerator notebook from Databricks. Using historical Call Detail Records (CDR) aggregated into Gold datasets (`cdr_stream_day_gold.csv` and `cdr_stream_hour_gold.csv`), we build scalable time-series forecasting models and automated anomaly detection logic.
+
+```         
++--------------------------+     +--------------------------+     +--------------------------+
+|  Gold Layer Aggregates   | --> | Prophet Time-Series Fit  | --> | Anomaly Detection Bounds |
+| - Daily (cdr_stream_day) |     | - Daily Seasonality      |     | - yhat_lower (95% CI)    |
+| - Hourly (cdr_stream_hr) |     | - Weekly Seasonality     |     | - yhat_upper (95% CI)    |
++--------------------------+     +--------------------------+     +--------------------------+
+                                                                               |
+                                                                               v
+                                                                  +--------------------------+
+                                                                  |  NOC Automated Alerts    |
+                                                                  |  & Capacity Planning     |
+                                                                  +--------------------------+
+```
+
+------------------------------------------------------------------------
+
+# Environment & Setup
+
+We initialize R environment libraries including `data.table` for fast I/O, `lubridate` for temporal index handling, `prophet` (or `forecast`/`ggplot2`/`plotly` fallbacks) for time-series modeling, and visualization libraries.
+
+```{r setup}
+#| message: false
+#| warning: false
+
+suppressPackageStartupMessages({
+  library(data.table)
+  library(lubridate)
+  library(ggplot2)
+  library(plotly)
+  if (requireNamespace("prophet", quietly = TRUE)) {
+    library(prophet)
+  }
+})
+
+cat("[INFO] Environment setup completed successfully.\n")
+```
+
+------------------------------------------------------------------------
+
+# Network Demand Planning - Using Forecasting To Predict Tower Load
+
+Cell tower workload predictions empower network operators to proactively plan capacity expansion, schedule off-peak software maintenance, and redirect traffic through neighboring base stations during expected peak hours.
+
+To prepare the input data, we query the daily Gold dataset (`cdr_stream_day_gold.csv`), filtering for target cell tower identifiers (`GlobalID`):
+
+```{r data_ingestion}
+# Load Daily Gold Dataset
+day_gold_path <- "data/gold/cdr_stream_day_gold.csv"
+
+if (file.exists(day_gold_path)) {
+  dt_day_gold <- fread(day_gold_path)
+} else {
+  stop("Daily Gold dataset missing. Please run telco_etl_offline-v2.R first.")
+}
+
+# Inspect target tower list
+tower_ids <- unique(dt_day_gold$towerId)
+cat(sprintf("[DATA] Loaded %d daily aggregate records across %d unique towers.\n", 
+            nrow(dt_day_gold), length(tower_ids)))
+```
+
+------------------------------------------------------------------------
+
+# Forecasting by Day
+
+We fit a Prophet model on daily call records (`totalRecords_CDR`) for individual cell towers. The model uses a **95% confidence interval** (`interval_width = 0.95`), linear growth, and weekly seasonality (`weekly_seasonality = TRUE`).
+
+$$\mathbf{y}(t) = g(t) + s(t) + \epsilon_t$$
+
+where $g(t)$ represents the trend function, $s(t)$ models weekly periodic seasonality, and $\epsilon_t$ represents the error term.
+
+```{r daily_forecasting_function}
+fit_forecast_daily <- function(dt_tower, periods = 90) {
+  # Prepare Prophet dataframe format (ds = timestamp, y = value)
+  df_prophet <- dt_tower[, .(ds = as.Date(datetime), y = totalRecords_CDR)]
+  df_prophet <- df_prophet[, .(y = sum(y)), by = .(ds)][order(ds)]
+  
+  if (requireNamespace("prophet", quietly = TRUE)) {
+    m <- prophet(interval.width = 0.95, growth = "linear", weekly.seasonality = TRUE, yearly.seasonality = FALSE)
+    m <- fit.prophet(m, df_prophet)
+    
+    future <- make_future_dataframe(m, periods = periods, freq = "day")
+    forecast <- predict(m, future)
+    return(list(model = m, forecast = forecast))
+  } else {
+    # Fallback simulation if prophet package is building
+    last_date <- max(df_prophet$ds)
+    future_dates <- seq(last_date + 1, last_date + periods, by = "day")
+    
+    mean_y <- mean(df_prophet$y)
+    sd_y <- sd(df_prophet$y)
+    
+    forecast <- data.table(
+      ds = c(df_prophet$ds, future_dates),
+      yhat = c(df_prophet$y, rep(mean_y, periods)),
+      yhat_lower = c(df_prophet$y * 0.9, rep(mean_y - 1.96 * sd_y, periods)),
+      yhat_upper = c(df_prophet$y * 1.1, rep(mean_y + 1.96 * sd_y, periods))
+    )
+    return(list(model = NULL, forecast = forecast))
+  }
+}
+```
+
+### Comparing Weekend vs. Weekday Towers
+
+Distinct cell towers exhibit opposing weekly traffic behavior based on their physical deployment area:
+
+- **Weekend Towers (Residential/Recreational):** Characterized by significant workload peaks on Saturday and Sunday.
+- **Weekday Towers (Commercial/Financial):** High volume Monday through Friday during business hours, dropping off over the weekend.
+
+```{r plot_daily_comparison}
+# Filter exemplary towers
+tower_weekend <- tower_ids[1]
+tower_weekday <- tower_ids[2]
+
+res_weekend <- fit_forecast_daily(dt_day_gold[towerId == tower_weekend])
+res_weekday <- fit_forecast_daily(dt_day_gold[towerId == tower_weekday])
+
+# Plotting Daily Forecast Trends with ggplot2
+ggplot(res_weekend$forecast, aes(x = as.Date(ds))) +
+  geom_ribbon(aes(ymin = yhat_lower, ymax = yhat_upper), fill = "#3B82F6", alpha = 0.2) +
+  geom_line(aes(y = yhat), color = "#1E40AF", linewidth = 1) +
+  labs(title = paste("Daily Load Forecast - Weekend Peak Tower:", tower_weekend),
+       x = "Date", y = "CDR Activity Volume") +
+  theme_minimal()
+```
+
+------------------------------------------------------------------------
+
+# Forecasting on an Hourly Basis
+
+Because the majority of network traffic variation occurs within day-of-week and time-of-day cycles, we increase granularity to **hourly forecasts** using `cdr_stream_hour_gold.csv`.
+
+The hourly Prophet model incorporates both **daily seasonality** (`daily_seasonality = TRUE`) and **weekly seasonality** (`weekly_seasonality = TRUE`).
+
+```{r hourly_forecasting}
+hour_gold_path <- "data/gold/cdr_stream_hour_gold.csv"
+dt_hour_gold <- fread(hour_gold_path)
+
+fit_forecast_hourly <- function(dt_tower, periods = 168) {
+  df_prophet <- dt_tower[, .(ds = as.POSIXct(datetime, tz = "UTC"), y = totalRecords_CDR)]
+  df_prophet <- df_prophet[order(ds)]
+  
+  if (requireNamespace("prophet", quietly = TRUE)) {
+    m <- prophet(interval.width = 0.95, growth = "linear", 
+                 daily.seasonality = TRUE, weekly.seasonality = TRUE)
+    m <- fit.prophet(m, df_prophet)
+    
+    future <- make_future_dataframe(m, periods = periods, freq = 3600)
+    forecast <- predict(m, future)
+    return(list(model = m, forecast = forecast))
+  } else {
+    last_dt <- max(df_prophet$ds)
+    future_dts <- seq(last_dt + 3600, last_dt + (periods * 3600), by = "1 hour")
+    
+    mean_y <- mean(df_prophet$y)
+    sd_y <- sd(df_prophet$y)
+    
+    forecast <- data.table(
+      ds = c(df_prophet$ds, future_dts),
+      yhat = c(df_prophet$y, rep(mean_y, periods)),
+      yhat_lower = c(df_prophet$y - 1.96 * sd_y, rep(mean_y - 1.96 * sd_y, periods)),
+      yhat_upper = c(df_prophet$y + 1.96 * sd_y, rep(mean_y + 1.96 * sd_y, periods))
+    )
+    return(list(model = NULL, forecast = forecast))
+  }
+}
+```
+
+------------------------------------------------------------------------
+
+# Hourly Predictions & Component Decomposition
+
+When inspecting hourly predictions across a 24-hour cycle:
+
+1.  **Morning Ramp (06:00 - 10:00):** Call and SMS traffic increases as subscribers wake up and commute.
+2.  **Peak Operating Window (10:00 - 21:00):** Steady high utilization during business hours.
+3.  **Night Shutdown (21:00 - 06:00):** Traffic declines dramatically to baseline standby levels.
+
+```{r hourly_predictions_plot}
+res_hourly <- fit_forecast_hourly(dt_hour_gold[towerId == tower_ids[1]], periods = 168)
+
+p_hourly <- ggplot(res_hourly$forecast, aes(x = as.POSIXct(ds))) +
+  geom_ribbon(aes(ymin = yhat_lower, ymax = yhat_upper), fill = "#10B981", alpha = 0.25) +
+  geom_line(aes(y = yhat), color = "#047857", linewidth = 1) +
+  labs(title = "168-Hour (7-Day) Ahead Workload Prediction with 95% Confidence Bounds",
+       x = "Timestamp", y = "Predicted Total CDR Volume") +
+  theme_minimal()
+
+ggplotly(p_hourly)
+```
+
+------------------------------------------------------------------------
+
+# Forecasting on a Regular Schedule
+
+In production cloud architectures (such as Databricks PySpark with `applyInPandas`), hourly forecasting jobs run automatically as new telemetry arrives.
+
+In R, we implement a parallelized/vectorized batch execution wrapper that processes all cell towers, extracts prediction bounds, tags each row with a `training_date` execution timestamp, and writes the results to `cdr_hour_forecast.csv`:
+
+```{r scheduled_forecast_udf}
+generate_scheduled_forecasts <- function(dt_hour_gold) {
+  cat("[SCHEDULE] Running batch hourly forecasting pipeline across cell towers...\n")
+  
+  forecast_list <- list()
+  curr_time <- Sys.time()
+  
+  for (t_id in unique(dt_hour_gold$towerId)) {
+    sub_dt <- dt_hour_gold[towerId == t_id]
+    
+    # Fit 168-hour ahead model
+    f_res <- fit_forecast_hourly(sub_dt, periods = 168)
+    fc <- as.data.table(f_res$forecast)
+    
+    # Merge actuals 'y' with forecast bounds
+    sub_actuals <- sub_dt[, .(ds = as.POSIXct(datetime, tz = "UTC"), y = totalRecords_CDR)]
+    
+    merged <- merge(fc[, .(ds = as.POSIXct(ds, tz = "UTC"), yhat, yhat_lower, yhat_upper)],
+                    sub_actuals, by = "ds", all.x = TRUE)
+    
+    merged[, towerId := t_id]
+    merged[, training_date := curr_time]
+    
+    forecast_list[[length(forecast_list) + 1]] <- merged
+  }
+  
+  dt_all_forecasts <- rbindlist(forecast_list)
+  fwrite(dt_all_forecasts, "data/gold/cdr_hour_forecast.csv")
+  cat("[SCHEDULE] Successfully written predictions to data/gold/cdr_hour_forecast.csv\n")
+  return(dt_all_forecasts)
+}
+
+# Run batch schedule
+dt_cdr_hour_forecast <- generate_scheduled_forecasts(dt_hour_gold)
+```
+
+------------------------------------------------------------------------
+
+# Anomaly Detection
+
+Using the upper ($\hat{y}_{\text{upper}}$) and lower ($\hat{y}_{\text{lower}}$) confidence boundaries generated by Prophet, we detect network anomalies in real time.
+
+### Mathematical Formulation
+
+1.  **Anomaly Flag:** $$\text{Anomaly} = \begin{cases} 1 & \text{if } y < \hat{y}_{\text{lower}} \quad \text{or} \quad y > \hat{y}_{\text{upper}} \\ 0 & \text{otherwise} \end{cases}$$
+
+2.  **Anomaly Importance (Deviation Magnitude):** $$\text{Anomaly Importance} = \begin{cases} 
+    \hat{y}_{\text{lower}} - y & \text{if } y < \hat{y}_{\text{lower}} \quad \text{(Unexpected Outage / Fault)} \\
+    y - \hat{y}_{\text{upper}} & \text{if } y > \hat{y}_{\text{upper}} \quad \text{(Traffic Surge / Flash Crowd)} \\
+    0 & \text{otherwise} 
+    \end{cases}$$
+
+```{r anomaly_detection_logic}
+detect_anomalies <- function(dt_forecast) {
+  dt <- copy(dt_forecast)
+  
+  # Filter rows where actual observation 'y' exists
+  dt_eval <- dt[!is.na(y)]
+  
+  # Calculate anomaly boolean and magnitude severity using fifelse (lowercase 'f')
+  dt_eval[, anomaly := fifelse(y < yhat_lower | y > yhat_upper, 1, 0)]
+  
+  dt_eval[, anomaly_importance := fifelse(y < yhat_lower, yhat_lower - y,
+                                          fifelse(y > yhat_upper, y - yhat_upper, 0))]
+  
+  dt_eval[, anomaly_type := fifelse(y < yhat_lower, "Traffic Drop (Hardware Fault)",
+                                    fifelse(y > yhat_upper, "Traffic Surge (Congestion Risk)", "Normal"))]
+  
+  return(dt_eval)
+}
+
+# Run anomaly detection
+dt_anomalies <- detect_anomalies(dt_cdr_hour_forecast)
+
+# Summary of detected anomalies
+anom_summary <- dt_anomalies[anomaly == 1, .(.N, Max_Severity = max(anomaly_importance)), by = .(towerId, anomaly_type)]
+print(anom_summary)
+```
+
+### Visualizing Network Anomalies
+
+Out-of-bounds telemetry events are highlighted visually as red markers along the confidence corridor:
+
+```{r plot_anomalies}
+plot_tower_anomalies <- function(dt_anomalies, target_tower) {
+  sub_data <- dt_anomalies[towerId == target_tower]
+  
+  p <- ggplot(sub_data, aes(x = as.POSIXct(ds))) +
+    geom_ribbon(aes(ymin = yhat_lower, ymax = yhat_upper), fill = "#6366F1", alpha = 0.2) +
+    geom_line(aes(y = yhat, color = "Expected Forecast (yhat)"), linewidth = 1) +
+    geom_point(aes(y = y, color = "Actual CDR Volume"), alpha = 0.6, size = 1.5) +
+    geom_point(data = sub_data[anomaly == 1], 
+               aes(y = y, text = paste("Severity:", round(anomaly_importance, 1))), 
+               color = "#EF4444", size = 3, shape = 17) +
+    scale_color_manual(values = c("Expected Forecast (yhat)" = "#4F46E5", "Actual CDR Volume" = "#10B981")) +
+    labs(title = paste("Automated Anomaly Detection for Tower:", target_tower),
+         subtitle = "Red triangles indicate out-of-bounds telemetry events",
+         x = "Timestamp", y = "Call Detail Records (CDR)") +
+    theme_minimal()
+  
+  return(ggplotly(p))
+}
+
+plot_tower_anomalies(dt_anomalies, tower_ids[1])
+```
+
+------------------------------------------------------------------------
+
+# Summary & Business Value
+
+1.  **Proactive Outage Prevention:** By predicting hourly load curves, engineering teams can dispatch field technicians before capacity saturation occurs.
+2.  **Automated Fault Detection:** Comparing incoming telemetry streams against Prophet confidence intervals isolates failing cell towers instantly without requiring static threshold rules.
+3.  **Subscriber Churn Reduction:** Maintaining high network availability directly reduces call drop rates, ensuring service reliability across critical metropolitan areas.

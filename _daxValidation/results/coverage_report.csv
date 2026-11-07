@@ -1,0 +1,147 @@
+folder,measure,g01_total,g02_tower,g03_date,g04_month,g05_week,g06_day_type,g07_hour,g08_daypart_tower,g09_date_tower,g10_service_status,g11_procedure,g12_anomaly_type,g13_whatif_tower,g14_metric_selector,g15_outage_day_hour_tower,g16_risk_tier,g17_anomaly_severity,g18_forecast_model,g19_detector,g20_verdict
+00 Narrative,Anomaly Status Text,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+00 Narrative,Data Coverage Text,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+00 Narrative,Headline Reliability Text,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Answered Events,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Avg Records per Day,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Avg Records per Hour,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Avg Records per Minute,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Busy Hour,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Busy Hour Ratio,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Busy Hour Records,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Busy Minute Records,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Dropped Events,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Missed Events,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Peak Period Share,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Total Calls,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Total Records,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+01 Volume & Traffic,Total Texts,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Answer Rate,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Avg Answered Call Duration (s),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Avg Dropped Call Duration (s),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Call Drop Rate,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Drop Rate,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Drop Rate vs Network (bps),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Drop Threshold Breach,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Failure Rate,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Miss Rate,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Network Drop Rate,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Text Failure Rate,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Tower-Hours Above Threshold,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+02 Reliability,Towers Above Threshold,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+03 Service Mix,Call Share,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+03 Service Mix,Call to Text Ratio,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+03 Service Mix,Text Share,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+04 Towers & Geography,Active Towers,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+04 Towers & Geography,Tower Drop Rate Rank,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+04 Towers & Geography,Tower Traffic Share,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+04 Towers & Geography,Traffic Concentration (HHI),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+04 Towers & Geography,Worst Tower,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+04 Towers & Geography,Worst Tower Drop Rate,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Drop Rate DoD (bps),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Drop Rate Prior Day,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Drop Rate Rolling 7D,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Drop Rate Same Day LW,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Drop Rate WoW (bps),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,First Data Date,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Hour of Day Index,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Last Data Date,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Records Cumulative,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Records DoD %,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Records MTD,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Records MoM %,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Records Prior Day,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Records Rolling 7D,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Records Same Day LW,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Records Same Period LM,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Records WTD,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Records WoW %,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+05 Time Intelligence,Weekend vs Weekday Volume %,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Avg Interval Width,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Capacity Headroom %,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Capacity Utilisation %,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Capacity per Hour,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,ETS Forecast Records,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,ETS Lower Bound,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,ETS Upper Bound,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Forecast Abs Error,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Forecast Actual Records,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Forecast Bias %,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Forecast Busy Hour Load,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Forecast Error,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Forecast Lower Bound,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Forecast Next 7D,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Forecast Records,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Forecast Upper Bound,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,Interval Coverage %,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,MAPE,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity,WAPE,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity\Prophet Reference,Capacity per Hour (Max-Hour Baseline),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity\Prophet Reference,Prophet Busy Hour Load (Reference),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+06 Forecast & Capacity\Prophet Reference,Prophet Next 7D (Reference),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,Anomaly Hours,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,Anomaly Precision %,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,Anomaly Rate %,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,Detector Flags (Any),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,High-Severity Anomalies,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,Incident-Matched Anomalies,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,Last Anomaly Time,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,Logged Incidents,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,Medium-Severity Anomalies,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,Reliability Anomalies,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,Signalling Anomalies,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,Towers with Anomalies,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection,Volume Anomalies,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection\Legacy Forecast Band,Avg Forecast Band Severity (Legacy),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection\Legacy Forecast Band,Forecast Band Above-Range (Legacy),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection\Legacy Forecast Band,Forecast Band Below-Range (Legacy),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection\Legacy Forecast Band,Forecast Band Breach Rate % (Legacy),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection\Legacy Forecast Band,Forecast Band Breaches (Legacy),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+07 Anomaly Detection\Legacy Forecast Band,Forecast Band Importance (Legacy),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+08 Statistics,Drop Rate CI Lower,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+08 Statistics,Drop Rate CI Upper,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+08 Statistics,Drop Rate Z-Score,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+08 Statistics,Hourly Records CV,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+08 Statistics,Hourly Records Mean,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+08 Statistics,Hourly Records Median,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+08 Statistics,Hourly Records Std Dev,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+08 Statistics,Out of Control Flag,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+08 Statistics,p-Chart Centre Line,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+08 Statistics,p-Chart LCL,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+08 Statistics,p-Chart UCL,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+09 Signalling (PCMD),Avg Hourly P95 Duration (ms),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+09 Signalling (PCMD),Avg Procedure Duration (ms),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+09 Signalling (PCMD),PCMD Procedures,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+09 Signalling (PCMD),Peak Hourly P95 Duration (ms),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+09 Signalling (PCMD),Slow Procedure Rate,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+09 Signalling (PCMD),Slow Procedures,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Best Forecast Model,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Best Model WAPE,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Capacity Status,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Consensus Detector Precision,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Detector False Flags per Week,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Detector Precision,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,High-Risk Towers,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Hypotheses Partly Supported,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Hypotheses Rejected,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Hypotheses Supported,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Legacy Detector Precision,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Load-Adjusted Reliability Gap,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Medium-Risk Towers,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Model Peak Coverage,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Model WAPE,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Next Maintenance Window,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Recent Drop Trend (pp),1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Recommended Actions,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Tower Risk Score,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Tower Risk Tier,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+10 Python Analytics,Towers on Capacity Watch,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+99 Helpers,Capacity Multiplier Value,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+99 Helpers,Daily Table Records,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+99 Helpers,Data Days in Selection,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+99 Helpers,Drop Rate Threshold Value,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+99 Helpers,Grain Reconciliation Check,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+99 Helpers,History Tower-Hours,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+99 Helpers,Hours in Selection,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+99 Helpers,Minute Table Records,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3
+99 Helpers,Selected Metric Title,1,6,63,3,10,2,24,24,378,6,3,4,6,6,144,3,3,6,7,3

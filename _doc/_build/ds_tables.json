@@ -1,0 +1,499 @@
+{
+ "Which towers need action, and what action?": {
+  "columns": [
+   "Tower",
+   "Risk score",
+   "Tier",
+   "Drop rate",
+   "vs network (bps)",
+   "Alert hours",
+   "Capacity used",
+   "Recommended actions"
+  ],
+  "widths": [
+   1150,
+   750,
+   800,
+   800,
+   900,
+   800,
+   900,
+   3538
+  ],
+  "rows": [
+   [
+    "Los Angeles",
+    "72",
+    "High",
+    "4.51%",
+    "+85",
+    "26",
+    "92.8%",
+    "Field engineering review: drop rate above load-adjusted expectation; Investigate recent drop-rate rise (check CUSUM alarms); Capacity relief before forecast busy hour; Review consensus anomaly log with NOC"
+   ],
+   [
+    "Sacramento",
+    "56",
+    "Medium",
+    "3.83%",
+    "+18",
+    "55",
+    "90.1%",
+    "Investigate recent drop-rate rise (check CUSUM alarms); Capacity relief before forecast busy hour; Review consensus anomaly log with NOC"
+   ],
+   [
+    "Oakland",
+    "32",
+    "Low",
+    "4.74%",
+    "+108",
+    "20",
+    "89.7%",
+    "Field engineering review: drop rate above load-adjusted expectation"
+   ],
+   [
+    "San Diego",
+    "27",
+    "Low",
+    "2.35%",
+    "-131",
+    "25",
+    "92.8%",
+    "Capacity relief before forecast busy hour; Review consensus anomaly log with NOC"
+   ],
+   [
+    "San Jose",
+    "18",
+    "Low",
+    "3.55%",
+    "-11",
+    "47",
+    "89.4%",
+    "Review consensus anomaly log with NOC"
+   ],
+   [
+    "San Francisco",
+    "12",
+    "Low",
+    "3.02%",
+    "-63",
+    "16",
+    "89.5%",
+    "Routine monitoring"
+   ]
+  ]
+ },
+ "Which tower differences are statistically real?": {
+  "columns": [
+   "Tower",
+   "Drop rate",
+   "95% CI lower",
+   "95% CI upper",
+   "vs network (bps)",
+   "Z-score",
+   "Outside control limits"
+  ],
+  "widths": [
+   1600,
+   1150,
+   1250,
+   1250,
+   1400,
+   1150,
+   1838
+  ],
+  "rows": [
+   [
+    "Oakland",
+    "4.74%",
+    "4.64%",
+    "4.84%",
+    "+108",
+    "24.29",
+    "Yes"
+   ],
+   [
+    "Los Angeles",
+    "4.51%",
+    "4.44%",
+    "4.58%",
+    "+85",
+    "27.11",
+    "Yes"
+   ],
+   [
+    "Sacramento",
+    "3.83%",
+    "3.73%",
+    "3.94%",
+    "+18",
+    "3.36",
+    "Yes"
+   ],
+   [
+    "San Jose",
+    "3.55%",
+    "3.47%",
+    "3.63%",
+    "-11",
+    "-2.73",
+    "No"
+   ],
+   [
+    "San Francisco",
+    "3.02%",
+    "2.96%",
+    "3.09%",
+    "-63",
+    "-17.52",
+    "Yes"
+   ],
+   [
+    "San Diego",
+    "2.35%",
+    "2.29%",
+    "2.41%",
+    "-131",
+    "-34.72",
+    "Yes"
+   ]
+  ]
+ },
+ "How do towers rank on volume, reliability and risk?": {
+  "columns": [
+   "Tower",
+   "Total records",
+   "Traffic share",
+   "Drop rate",
+   "Drop-rate rank",
+   "Load-adjusted gap",
+   "Risk score",
+   "Tier"
+  ],
+  "widths": [
+   1500,
+   1250,
+   1150,
+   1050,
+   1100,
+   1350,
+   1100,
+   1138
+  ],
+  "rows": [
+   [
+    "Los Angeles",
+    "355,460",
+    "25.7%",
+    "4.51%",
+    "2",
+    "+23.2%",
+    "72",
+    "High"
+   ],
+   [
+    "San Francisco",
+    "269,307",
+    "19.4%",
+    "3.02%",
+    "5",
+    "-12.7%",
+    "12",
+    "Low"
+   ],
+   [
+    "San Diego",
+    "246,862",
+    "17.8%",
+    "2.35%",
+    "6",
+    "-31.6%",
+    "27",
+    "Low"
+   ],
+   [
+    "San Jose",
+    "208,704",
+    "15.1%",
+    "3.55%",
+    "4",
+    "-4.5%",
+    "18",
+    "Low"
+   ],
+   [
+    "Oakland",
+    "177,417",
+    "12.8%",
+    "4.74%",
+    "1",
+    "+27.4%",
+    "32",
+    "Low"
+   ],
+   [
+    "Sacramento",
+    "127,169",
+    "9.2%",
+    "3.83%",
+    "3",
+    "-11.0%",
+    "56",
+    "Medium"
+   ]
+  ]
+ },
+ "Which tower-hours need investigation, and which detectors fired?": {
+  "columns": [
+   "Date and hour",
+   "Tower",
+   "Severity",
+   "Detectors",
+   "Incident (ground truth)"
+  ],
+  "widths": [
+   1700,
+   1400,
+   1100,
+   3738,
+   1700
+  ],
+  "rows": [
+   [
+    "05 Apr 19:00",
+    "San Francisco",
+    "High",
+    "Forecast interval (current), Volume remainder, Isolation Forest",
+    "\u2014"
+   ],
+   [
+    "05 Apr 19:00",
+    "San Jose",
+    "High",
+    "Forecast interval (current), Volume remainder, Isolation Forest",
+    "\u2014"
+   ],
+   [
+    "06 Apr 21:00",
+    "Oakland",
+    "High",
+    "Volume remainder, Signalling z, Isolation Forest",
+    "\u2014"
+   ],
+   [
+    "19 Apr 17:00",
+    "Sacramento",
+    "High",
+    "Forecast interval (current), Drop-rate z, Isolation Forest",
+    "\u2014"
+   ],
+   [
+    "24 Apr 06:00",
+    "San Jose",
+    "High",
+    "Drop-rate z, Signalling z, Isolation Forest",
+    "INC-01"
+   ],
+   [
+    "24 Apr 10:00",
+    "San Jose",
+    "High",
+    "Drop-rate z, Signalling z, Isolation Forest, CUSUM drift",
+    "INC-01"
+   ],
+   [
+    "24 Apr 12:00",
+    "San Jose",
+    "High",
+    "Drop-rate z, Signalling z, Isolation Forest",
+    "INC-01"
+   ],
+   [
+    "24 Apr 13:00",
+    "San Jose",
+    "High",
+    "Drop-rate z, Signalling z, Isolation Forest, CUSUM drift",
+    "INC-01"
+   ],
+   [
+    "24 Apr 17:00",
+    "San Jose",
+    "High",
+    "Drop-rate z, Signalling z, Isolation Forest, CUSUM drift",
+    "INC-01"
+   ],
+   [
+    "24 Apr 18:00",
+    "San Jose",
+    "High",
+    "Drop-rate z, Signalling z, Isolation Forest",
+    "INC-01"
+   ],
+   [
+    "24 Apr 20:00",
+    "San Jose",
+    "High",
+    "Drop-rate z, Signalling z, Isolation Forest, CUSUM drift",
+    "INC-01"
+   ],
+   [
+    "24 Apr 21:00",
+    "San Jose",
+    "High",
+    "Volume remainder, Drop-rate z, Signalling z, Isolation Forest",
+    "INC-01"
+   ]
+  ],
+  "note": "First 12 of 189 consensus tower-hours, High severity first (the report table lists all of them and sorts by date)."
+ },
+ "What did each hypothesis test find?": {
+  "columns": [
+   "ID",
+   "Hypothesis",
+   "Verdict",
+   "Evidence"
+  ],
+  "widths": [
+   600,
+   2900,
+   1300,
+   4838
+  ],
+  "rows": [
+   [
+    "H1",
+    "Traffic follows a strong intraday cycle, with a sustained business-hours peak.",
+    "Supported",
+    "Daily seasonal strength 0.88-0.99 at every tower (\u2265 0.6 = strong); Kruskal-Wallis across hours p < 0.001. Load is at least 1.2x the average hour in 10:00-13:59 and 16:00-20:59, peaking at 18:00 (2.19x) against 0.33x at 00:00."
+   ],
+   [
+    "H2",
+    "Drop rate rises with traffic load (congestion effect).",
+    "Supported",
+    "Network drop rate climbs from 1.34% in the quietest load decile to 6.09% in the busiest; peak hours drop 2.72 pp more than off-peak (p < 0.001). Controlling for tower, daypart, day type and call mix, each +10 pp of relative load multiplies the odds of a drop by 1.203 (95% CI 1.196\u20131.210)."
+   ],
+   [
+    "H3",
+    "Drop rate differs materially between towers.",
+    "Supported",
+    "Chi-square p < 0.001; drop rate ranges 2.35% (San Diego) to 4.74% (Oakland), a 2.4 pp spread; Cram\u00e9r's V 0.045; 15/15 pairs differ after BH correction."
+   ],
+   [
+    "H4",
+    "Weekends behave differently from weekdays in volume and reliability.",
+    "Partly Supported",
+    "Volume: 4/6 towers differ materially in opposite directions (business towers -37% / -37%; leisure towers +30% / +26%), so the network total moves only -4.8%. Drop rate: 6/6 towers differ by \u2265 0.5 pp (network +0.10 pp, p 0.003)."
+   ],
+   [
+    "H5",
+    "An hourly Prophet model forecasts tower load within 10% WAPE with about 95% interval coverage.",
+    "Supported",
+    "Out-of-sample (3 folds x 6 towers x 168 h, incident hours excluded): Prophet (multiplicative) WAPE 9.16%, raw 95% interval coverage 93.7% overall and 81.8% in the evening peak."
+   ],
+   [
+    "H6",
+    "Prophet beats simple benchmarks (seasonal naive, ETS, SARIMA).",
+    "Rejected",
+    "Lowest WAPE: ETS (6.86%); best Prophet 9.16%; weekly naive 8.13%, ETS 6.86%, harmonic regression 9.17%. Diebold-Mariano: ETS significantly better than Seasonal naive (week), Prophet (multiplicative), Harmonic regression + AR(2), Prophet (additive), Seasonal naive (day)."
+   ],
+   [
+    "H7",
+    "Flagged anomalies are concentrated at the morning and evening load transitions (model fit, not faults).",
+    "Partly Supported",
+    "Of 332 current flags, 5.1% fall inside incident windows. Flags outside incidents fall in the six ramp hours [9, 17, 18, 20, 21, 22] 45.7% of the time vs 25% expected (binomial p < 0.001)."
+   ],
+   [
+    "H8",
+    "Signalling procedure duration (PCMD) is associated with dropped or missed calls.",
+    "Supported",
+    "Controlling for load, tower and daypart, each +100 ms of average procedure duration multiplies the odds of a drop by 1.496 (95% CI 1.398-1.600, incident hours excluded) and 1.227 with them; misses 1.086 (p 0.010)."
+   ]
+  ]
+ },
+ "How did each detector score against the incident log?": {
+  "columns": [
+   "Detector",
+   "Precision",
+   "False flags / week",
+   "INC-01 Signalling slowdown",
+   "INC-02 Site outage",
+   "INC-03 Gradual degradation",
+   "INC-04 Flash crowd"
+  ],
+  "widths": [
+   1900,
+   1000,
+   1100,
+   1409,
+   1409,
+   1409,
+   1409
+  ],
+  "rows": [
+   [
+    "Forecast interval (current)",
+    "5.1%",
+    "39.4",
+    "missed",
+    "0 h",
+    "10 h",
+    "0 h"
+   ],
+   [
+    "Volume remainder",
+    "17.2%",
+    "6.6",
+    "21 h",
+    "0 h",
+    "65 h",
+    "0 h"
+   ],
+   [
+    "Drop-rate z",
+    "47.5%",
+    "11.9",
+    "6 h",
+    "missed",
+    "38 h",
+    "0 h"
+   ],
+   [
+    "Signalling z",
+    "74.6%",
+    "2.2",
+    "0 h",
+    "missed",
+    "missed",
+    "0 h"
+   ],
+   [
+    "Isolation Forest",
+    "27.3%",
+    "19.6",
+    "6 h",
+    "0 h",
+    "42 h",
+    "0 h"
+   ],
+   [
+    "CUSUM drift",
+    "71.2%",
+    "2.4",
+    "10 h",
+    "3 h",
+    "42 h",
+    "0 h"
+   ],
+   [
+    "Consensus",
+    "41.3%",
+    "13.9",
+    "6 h",
+    "0 h",
+    "42 h",
+    "0 h"
+   ]
+  ],
+  "note": "Hours from the start of each incident to the detector's first flag; 'missed' means it never fired during the incident."
+ }
+}

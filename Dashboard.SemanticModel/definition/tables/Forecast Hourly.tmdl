@@ -1,0 +1,107 @@
+/// Prophet hourly forecast per tower with 95% interval, history and 7-day horizon (grain: Date x Time Key x Tower). Anomaly flags and importance are set in Power Query. Values rounded to 4 decimals. Source: cdr_hour_forecast.csv.
+table 'Forecast Hourly'
+	lineageTag: 605e655c-73ce-43bb-aa5f-515116e099af
+
+	/// Foreign key to Date.
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 34e68c4b-6cdc-4ec4-9b29-6bb122952818
+		sourceColumn: Date
+
+	/// Foreign key to Time (first minute of the hour).
+	column 'Time Key'
+		dataType: int64
+		isHidden
+		lineageTag: 01f0f2fb-7673-4725-a9ff-8cd88d3a9cd2
+		summarizeBy: none
+		sourceColumn: Time Key
+
+	/// Foreign key to Tower.
+	column 'Tower ID'
+		dataType: string
+		isHidden
+		lineageTag: 1b2b55b4-c98e-45bf-bd06-7df381cc5d79
+		sourceColumn: Tower ID
+
+	/// Actual hourly records (blank for forecast-horizon hours).
+	column Actual
+		dataType: int64
+		isHidden
+		lineageTag: 0d9b4251-ab16-4583-ad9d-b6592810ce6c
+		sourceColumn: Actual
+
+	/// Prophet point forecast (yhat).
+	column Forecast
+		dataType: double
+		isHidden
+		lineageTag: deb1c424-e8e3-4865-8bdd-6c1a54f40372
+		sourceColumn: Forecast
+
+	/// Lower bound of the 95% forecast interval (yhat_lower).
+	column 'Forecast Lower'
+		dataType: double
+		isHidden
+		lineageTag: b62b000c-94ff-4290-9164-c5568e5d0ad2
+		sourceColumn: Forecast Lower
+
+	/// Upper bound of the 95% forecast interval (yhat_upper).
+	column 'Forecast Upper'
+		dataType: double
+		isHidden
+		lineageTag: 33fb93a5-8fff-4a05-b487-4de2b063b044
+		sourceColumn: Forecast Upper
+
+	/// Yes for forecast-horizon hours with no actuals; No for history.
+	column 'Is Future'
+		dataType: string
+		lineageTag: df35291d-c1b5-4f0d-8671-c456cb2e45e6
+		sourceColumn: Is Future
+
+	/// Above range (actual > upper bound: congestion / flash crowd), Below range (actual < lower bound: fault / outage), Within range, or Future.
+	column 'Anomaly Type'
+		dataType: string
+		lineageTag: 4c4f5ab1-877b-4fc9-a030-7cc578db4a5e
+		sourceColumn: Anomaly Type
+		sortByColumn: 'Anomaly Type Sort'
+
+	/// Sort key for Anomaly Type.
+	column 'Anomaly Type Sort'
+		dataType: int64
+		isHidden
+		lineageTag: 8e12e9cf-3d1b-4644-b9ed-1b59cf79df6a
+		summarizeBy: none
+		sourceColumn: Anomaly Type Sort
+
+	/// Records outside the interval: actual - upper (above) or lower - actual (below); 0 within range; blank for future.
+	column 'Anomaly Importance'
+		dataType: double
+		isHidden
+		lineageTag: 8f6cdc05-b269-43ec-9943-266c7e852b25
+		sourceColumn: Anomaly Importance
+
+	partition 'Forecast Hourly' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Gold Folder" & "cdr_hour_forecast.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"y"}),
+				    Numbers = Table.TransformColumnTypes(Blanks, {{"yhat", type number}, {"yhat_lower", type number}, {"yhat_upper", type number}, {"y", Int64.Type}}, "en-US"),
+				    AddTs = Table.AddColumn(Numbers, "Timestamp", each DateTime.FromText(Text.Start([ds], 19)), type datetime),
+				    AddDate = Table.AddColumn(AddTs, "Date", each DateTime.Date([Timestamp]), type date),
+				    AddTimeKey = Table.AddColumn(AddDate, "Time Key", each Time.Hour([Timestamp]) * 60 + Time.Minute([Timestamp]), Int64.Type),
+				    AddForecast = Table.AddColumn(AddTimeKey, "Forecast", each Number.Round([yhat], 4), type number),
+				    AddLower = Table.AddColumn(AddForecast, "Forecast Lower", each Number.Round([yhat_lower], 4), type number),
+				    AddUpper = Table.AddColumn(AddLower, "Forecast Upper", each Number.Round([yhat_upper], 4), type number),
+				    AddFuture = Table.AddColumn(AddUpper, "Is Future", each if [y] = null then "Yes" else "No", type text),
+				    AddType = Table.AddColumn(AddFuture, "Anomaly Type", each if [y] = null then "Future" else if [y] > [Forecast Upper] then "Above range" else if [y] < [Forecast Lower] then "Below range" else "Within range", type text),
+				    AddTypeSort = Table.AddColumn(AddType, "Anomaly Type Sort", each if [Anomaly Type] = "Above range" then 1 else if [Anomaly Type] = "Below range" then 2 else if [Anomaly Type] = "Within range" then 3 else 4, Int64.Type),
+				    AddImportance = Table.AddColumn(AddTypeSort, "Anomaly Importance", each if [y] = null then null else if [y] > [Forecast Upper] then Number.Round([y] - [Forecast Upper], 4) else if [y] < [Forecast Lower] then Number.Round([Forecast Lower] - [y], 4) else 0, type number),
+				    Selected = Table.SelectColumns(AddImportance, {"Date", "Time Key", "towerId", "y", "Forecast", "Forecast Lower", "Forecast Upper", "Is Future", "Anomaly Type", "Anomaly Type Sort", "Anomaly Importance"}),
+				    Renamed = Table.RenameColumns(Selected, {{"towerId", "Tower ID"}, {"y", "Actual"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Tower ID", type text}})
+				in
+				    Typed
+

@@ -1,0 +1,5 @@
+incident_id,towerId,City,incident_type,start_ts,end_ts,description,expected_signature
+INC-01,{B8F4712B-F69B-40B2-BB38-0D6974424723},San Jose,Signalling slowdown,2023-04-24 00:00:00,2023-04-25 23:59:59,Control-plane procedures take ~3x longer; drop rate rises moderately.,PCMD duration spike; drop rate up; volume normal
+INC-02,{8C6DB461-40EB-4811-9151-C4118189BB0E},Oakland,Site outage,2023-05-09 14:00:00,2023-05-09 17:59:59,Traffic collapses to ~5% of normal for 4 hours; remaining calls drop heavily.,Below-range volume anomaly; drop rate spike
+INC-03,{2630449E-8710-4134-B1C6-327EAE1978AB},Sacramento,Gradual degradation,2023-05-12 00:00:00,2023-05-18 23:59:59,"Drop rate climbs steadily over 7 days, then is fixed on 19 May.",Drop-rate change point / SPC trend; volume normal
+INC-04,{C128458D-A8A7-4C3B-A22A-6685F4DABA17},Los Angeles,Flash crowd,2023-05-20 17:00:00,2023-05-20 21:59:59,Event traffic at 2.5x normal for 5 hours; congestion drives drops.,Above-range volume anomaly; drop rate spike

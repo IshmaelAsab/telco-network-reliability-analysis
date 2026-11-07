@@ -1,0 +1,3747 @@
+{
+  "source": "C:\\Users\\hp\\Projects\\telco-network-reliability-analysis\\Dashboard.SemanticModel\\definition",
+  "tables": [
+    {
+      "name": "_Measures",
+      "description": "Home table for all report measures, organised in numbered display folders by analysis pillar.",
+      "isHidden": false,
+      "columnCount": 1,
+      "measureCount": 146,
+      "partitionKind": "calculated",
+      "partitionMode": "import",
+      "source": "ROW(\"Placeholder\", BLANK())"
+    },
+    {
+      "name": "Anomaly Log",
+      "description": "Tower-hours flagged by at least one of six detectors (notebook 06), with detector flags, scores, consensus and severity. Grain: Date x Time Key x Tower. Source: anomaly_log.csv.",
+      "isHidden": false,
+      "columnCount": 20,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Python Outputs Folder\" & \"anomaly_log.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    AddTs = Table.AddColumn(Headers, \"Ts\", each DateTime.FromText([Timestamp]), type datetime),\n    AddDate = Table.AddColumn(AddTs, \"Date\", each DateTime.Date([Ts]), type date),\n    AddTimeKey = Table.AddColumn(AddDate, \"Time Key\", each Time.Hour([Ts]) * 60 + Time.Minute([Ts]), Int64.Type),\n    Numbers = Table.TransformColumnTypes(AddTimeKey, {{\"vol_z\", type number}, {\"drop_z\", type number}, {\"ms_z\", type number}, {\"cusum\", type number}, {\"iso_score\", type number}, {\"n_detectors\", Int64.Type}}, \"en-US\"),\n    Flags = Table.TransformColumns(Numbers, List.Transform({\"D1\", \"D2\", \"D3\", \"D4\", \"D5\", \"D6\", \"Consensus\"}, (c) => {c, each _ = \"True\", type logical})),\n    AddSevSort = Table.AddColumn(Flags, \"Severity Sort\", each if [severity] = \"High\" then 1 else if [severity] = \"Medium\" then 2 else 3, Int64.Type),\n    Blank = Table.ReplaceValue(AddSevSort, \"\", null, Replacer.ReplaceValue, {\"incident_id_ground_truth\"}),\n    Selected = Table.SelectColumns(Blank, {\"Date\", \"Time Key\", \"Tower ID\", \"vol_z\", \"drop_z\", \"ms_z\", \"cusum\", \"iso_score\", \"D1\", \"D2\", \"D3\", \"D4\", \"D5\", \"D6\", \"Consensus\", \"n_detectors\", \"severity\", \"Severity Sort\", \"detectors\", \"incident_id_ground_truth\"}),\n    Renamed = Table.RenameColumns(Selected, {{\"vol_z\", \"Volume Z\"}, {\"drop_z\", \"Drop Rate Z\"}, {\"ms_z\", \"Signalling Z\"}, {\"cusum\", \"CUSUM\"}, {\"iso_score\", \"Isolation Score\"}, {\"D1\", \"Forecast Band Flag\"}, {\"D2\", \"Volume Flag\"}, {\"D3\", \"Drop Rate Flag\"}, {\"D4\", \"Signalling Flag\"}, {\"D5\", \"Isolation Forest Flag\"}, {\"D6\", \"CUSUM Flag\"}, {\"Consensus\", \"Consensus\"}, {\"n_detectors\", \"Detector Count\"}, {\"severity\", \"Severity\"}, {\"detectors\", \"Detectors\"}, {\"incident_id_ground_truth\", \"Ground Truth Incident\"}}),\n    Typed = Table.TransformColumnTypes(Renamed, {{\"Tower ID\", type text}, {\"Severity\", type text}, {\"Detectors\", type text}, {\"Ground Truth Incident\", type text}})\nin\n    Typed"
+    },
+    {
+      "name": "Call Outcomes Hourly",
+      "description": "CDR events per tower per hour by outcome and service type (grain: Date x Time Key x Tower x Status x Service Type). Source: cdr_status_type_hour_gold.csv.",
+      "isHidden": false,
+      "columnCount": 7,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Gold Folder\" & \"cdr_status_type_hour_gold.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    AddTs = Table.AddColumn(Headers, \"Timestamp\", each DateTime.FromText(Text.Start([datetime], 19)), type datetime),\n    AddDate = Table.AddColumn(AddTs, \"Date\", each DateTime.Date([Timestamp]), type date),\n    AddTimeKey = Table.AddColumn(AddDate, \"Time Key\", each Time.Hour([Timestamp]) * 60 + Time.Minute([Timestamp]), Int64.Type),\n    AddStatus = Table.AddColumn(AddTimeKey, \"Status\", each Text.Proper([status]), type text),\n    AddType = Table.AddColumn(AddStatus, \"Service Type\", each Text.Proper([type]), type text),\n    Selected = Table.SelectColumns(AddType, {\"Date\", \"Time Key\", \"towerId\", \"Status\", \"Service Type\", \"records\", \"total_duration_s\"}),\n    Renamed = Table.RenameColumns(Selected, {{\"towerId\", \"Tower ID\"}, {\"records\", \"Records\"}, {\"total_duration_s\", \"Total Duration Seconds\"}}),\n    Typed = Table.TransformColumnTypes(Renamed, {{\"Tower ID\", type text}, {\"Records\", Int64.Type}, {\"Total Duration Seconds\", Int64.Type}}, \"en-US\")\nin\n    Typed"
+    },
+    {
+      "name": "Capacity Multiplier",
+      "description": "What-if parameter: assumed hourly capacity as a multiple of each selection's observed busy hour, 1.00x to 2.00x. Default 1.25x (decision Q4).",
+      "isHidden": false,
+      "columnCount": 1,
+      "measureCount": 0,
+      "partitionKind": "calculated",
+      "partitionMode": "import",
+      "source": "SELECTCOLUMNS(GENERATESERIES(100, 200, 5), \"Capacity Multiplier\", [Value] / 100)"
+    },
+    {
+      "name": "Date",
+      "description": "Calendar at day grain. Range is taken from the forecast file so it covers both history and the forecast horizon (1 Apr - 2 Jun 2023 for the current data). Weeks start on Monday.",
+      "isHidden": false,
+      "columnCount": 14,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Gold Folder\" & \"cdr_hour_forecast.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    AllDates = List.Transform(Table.Column(Headers, \"ds\"), each DateTime.Date(DateTime.FromText(Text.Start(_, 19)))),\n    StartDate = List.Min(AllDates),\n    EndDate = List.Max(AllDates),\n    Dates = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),\n    Base = Table.FromList(Dates, Splitter.SplitByNothing(), type table [Date = date]),\n    AddYear = Table.AddColumn(Base, \"Year\", each Date.Year([Date]), Int64.Type),\n    AddMonthNo = Table.AddColumn(AddYear, \"Month Number\", each Date.Month([Date]), Int64.Type),\n    AddMonth = Table.AddColumn(AddMonthNo, \"Month\", each Date.ToText([Date], \"MMM yyyy\", \"en-GB\"), type text),\n    AddMonthSort = Table.AddColumn(AddMonth, \"Month Sort\", each Date.Year([Date]) * 100 + Date.Month([Date]), Int64.Type),\n    AddWeekStart = Table.AddColumn(AddMonthSort, \"Week Start\", each Date.StartOfWeek([Date], Day.Monday), type date),\n    AddWeek = Table.AddColumn(AddWeekStart, \"Week\", each \"Week of \" & Date.ToText(Date.StartOfWeek([Date], Day.Monday), \"dd MMM\", \"en-GB\"), type text),\n    AddWeekSort = Table.AddColumn(AddWeek, \"Week Sort\", each Number.From(Date.StartOfWeek([Date], Day.Monday)), Int64.Type),\n    AddDayNo = Table.AddColumn(AddWeekSort, \"Day of Week Number\", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),\n    AddDayName = Table.AddColumn(AddDayNo, \"Day Name\", each Date.ToText([Date], \"dddd\", \"en-GB\"), type text),\n    AddDayShort = Table.AddColumn(AddDayName, \"Day Name Short\", each Date.ToText([Date], \"ddd\", \"en-GB\"), type text),\n    AddDayType = Table.AddColumn(AddDayShort, \"Day Type\", each if Date.DayOfWeek([Date], Day.Monday) >= 5 then \"Weekend\" else \"Weekday\", type text),\n    AddLabel = Table.AddColumn(AddDayType, \"Date Label\", each Date.ToText([Date], \"ddd dd MMM\", \"en-GB\"), type text),\n    AddLabelSort = Table.AddColumn(AddLabel, \"Date Sort\", each Number.From([Date]), Int64.Type)\nin\n    AddLabelSort"
+    },
+    {
+      "name": "Detector Scorecard",
+      "description": "Six anomaly detectors and the consensus rule scored against the incident log (notebook 06). Utility table, no relationships. Source: detector_scorecard.csv.",
+      "isHidden": false,
+      "columnCount": 11,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Python Outputs Folder\" & \"detector_scorecard.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Indexed = Table.AddIndexColumn(Headers, \"Detector Sort\", 1, 1, Int64.Type),\n    Typed = Table.TransformColumnTypes(Indexed, {{\"flags\", Int64.Type}, {\"precision\", type number}, {\"incident_hours_flagged\", type number}, {\"incidents_detected\", Int64.Type}, {\"false_flags_per_week\", type number}}, \"en-US\"),\n    Renamed = Table.RenameColumns(Typed, {{\"detector\", \"Detector\"}, {\"flags\", \"Flags\"}, {\"precision\", \"Precision\"}, {\"incident_hours_flagged\", \"Incident Hours Flagged\"}, {\"incidents_detected\", \"Incidents Detected\"}, {\"false_flags_per_week\", \"False Flags per Week\"}, {\"INC-01 (Signalling slowdown)\", \"INC-01 Signalling Slowdown\"}, {\"INC-02 (Site outage)\", \"INC-02 Site Outage\"}, {\"INC-03 (Gradual degradation)\", \"INC-03 Gradual Degradation\"}, {\"INC-04 (Flash crowd)\", \"INC-04 Flash Crowd\"}}),\n    TypedText = Table.TransformColumnTypes(Renamed, {{\"Detector\", type text}, {\"INC-01 Signalling Slowdown\", type text}, {\"INC-02 Site Outage\", type text}, {\"INC-03 Gradual Degradation\", type text}, {\"INC-04 Flash Crowd\", type text}})\nin\n    TypedText"
+    },
+    {
+      "name": "Drop Rate Threshold",
+      "description": "What-if parameter: drop-rate alert threshold from 1% to 20% in 0.5% steps. Default 10% (decision Q4).",
+      "isHidden": false,
+      "columnCount": 1,
+      "measureCount": 0,
+      "partitionKind": "calculated",
+      "partitionMode": "import",
+      "source": "SELECTCOLUMNS(GENERATESERIES(2, 40, 1), \"Drop Rate Threshold\", [Value] / 200)"
+    },
+    {
+      "name": "ETS Forecast Hourly",
+      "description": "Calibrated ETS forecast for the 7 days after the last data date (notebook 05; model chosen by out-of-sample benchmark). Grain: Date x Time Key x Tower. Source: python_forecast_hourly.csv.",
+      "isHidden": false,
+      "columnCount": 7,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Python Outputs Folder\" & \"python_forecast_hourly.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    AddTs = Table.AddColumn(Headers, \"Ts\", each DateTime.FromText([Timestamp]), type datetime),\n    AddDate = Table.AddColumn(AddTs, \"Date\", each DateTime.Date([Ts]), type date),\n    AddTimeKey = Table.AddColumn(AddDate, \"Time Key\", each Time.Hour([Ts]) * 60 + Time.Minute([Ts]), Int64.Type),\n    Numbers = Table.TransformColumnTypes(AddTimeKey, {{\"Forecast\", type number}, {\"Lower\", type number}, {\"Upper\", type number}}, \"en-US\"),\n    Selected = Table.SelectColumns(Numbers, {\"Date\", \"Time Key\", \"Tower ID\", \"Forecast\", \"Lower\", \"Upper\", \"Model\"}),\n    Renamed = Table.RenameColumns(Selected, {{\"Forecast\", \"ETS Forecast\"}, {\"Lower\", \"ETS Lower\"}, {\"Upper\", \"ETS Upper\"}}),\n    Typed = Table.TransformColumnTypes(Renamed, {{\"Tower ID\", type text}, {\"Model\", type text}})\nin\n    Typed"
+    },
+    {
+      "name": "Forecast Hourly",
+      "description": "Prophet hourly forecast per tower with 95% interval, history and 7-day horizon (grain: Date x Time Key x Tower). Anomaly flags and importance are set in Power Query. Values rounded to 4 decimals. Source: cdr_hour_forecast.csv.",
+      "isHidden": false,
+      "columnCount": 11,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Gold Folder\" & \"cdr_hour_forecast.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Blanks = Table.ReplaceValue(Headers, \"\", null, Replacer.ReplaceValue, {\"y\"}),\n    Numbers = Table.TransformColumnTypes(Blanks, {{\"yhat\", type number}, {\"yhat_lower\", type number}, {\"yhat_upper\", type number}, {\"y\", Int64.Type}}, \"en-US\"),\n    AddTs = Table.AddColumn(Numbers, \"Timestamp\", each DateTime.FromText(Text.Start([ds], 19)), type datetime),\n    AddDate = Table.AddColumn(AddTs, \"Date\", each DateTime.Date([Timestamp]), type date),\n    AddTimeKey = Table.AddColumn(AddDate, \"Time Key\", each Time.Hour([Timestamp]) * 60 + Time.Minute([Timestamp]), Int64.Type),\n    AddForecast = Table.AddColumn(AddTimeKey, \"Forecast\", each Number.Round([yhat], 4), type number),\n    AddLower = Table.AddColumn(AddForecast, \"Forecast Lower\", each Number.Round([yhat_lower], 4), type number),\n    AddUpper = Table.AddColumn(AddLower, \"Forecast Upper\", each Number.Round([yhat_upper], 4), type number),\n    AddFuture = Table.AddColumn(AddUpper, \"Is Future\", each if [y] = null then \"Yes\" else \"No\", type text),\n    AddType = Table.AddColumn(AddFuture, \"Anomaly Type\", each if [y] = null then \"Future\" else if [y] > [Forecast Upper] then \"Above range\" else if [y] < [Forecast Lower] then \"Below range\" else \"Within range\", type text),\n    AddTypeSort = Table.AddColumn(AddType, \"Anomaly Type Sort\", each if [Anomaly Type] = \"Above range\" then 1 else if [Anomaly Type] = \"Below range\" then 2 else if [Anomaly Type] = \"Within range\" then 3 else 4, Int64.Type),\n    AddImportance = Table.AddColumn(AddTypeSort, \"Anomaly Importance\", each if [y] = null then null else if [y] > [Forecast Upper] then Number.Round([y] - [Forecast Upper], 4) else if [y] < [Forecast Lower] then Number.Round([Forecast Lower] - [y], 4) else 0, type number),\n    Selected = Table.SelectColumns(AddImportance, {\"Date\", \"Time Key\", \"towerId\", \"y\", \"Forecast\", \"Forecast Lower\", \"Forecast Upper\", \"Is Future\", \"Anomaly Type\", \"Anomaly Type Sort\", \"Anomaly Importance\"}),\n    Renamed = Table.RenameColumns(Selected, {{\"towerId\", \"Tower ID\"}, {\"y\", \"Actual\"}}),\n    Typed = Table.TransformColumnTypes(Renamed, {{\"Tower ID\", type text}})\nin\n    Typed"
+    },
+    {
+      "name": "Forecast Model Summary",
+      "description": "Out-of-sample benchmark of six forecasting models, pooled over 3 folds x 6 towers x 168 hours (notebook 05). Utility table, no relationships. Source: forecast_model_summary.csv.",
+      "isHidden": false,
+      "columnCount": 11,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Python Outputs Folder\" & \"forecast_model_summary.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Headers, {{\"rank\", Int64.Type}, {\"WAPE\", type number}, {\"MASE\", type number}, {\"bias\", type number}, {\"coverage\", type number}, {\"coverage_peak\", type number}, {\"avg_width\", type number}, {\"WAPE (incl. incidents)\", type number}, {\"coverage (incl. incidents)\", type number}}, \"en-US\"),\n    Chosen = Table.TransformColumns(Typed, {{\"chosen\", each _ = \"True\", type logical}}),\n    Renamed = Table.RenameColumns(Chosen, {{\"model\", \"Model\"}, {\"rank\", \"Model Rank\"}, {\"WAPE\", \"WAPE\"}, {\"MASE\", \"MASE\"}, {\"bias\", \"Bias\"}, {\"coverage\", \"Coverage\"}, {\"coverage_peak\", \"Peak Coverage\"}, {\"avg_width\", \"Avg Interval Width\"}, {\"WAPE (incl. incidents)\", \"WAPE Incl Incidents\"}, {\"coverage (incl. incidents)\", \"Coverage Incl Incidents\"}, {\"chosen\", \"Chosen\"}}),\n    TypedText = Table.TransformColumnTypes(Renamed, {{\"Model\", type text}})\nin\n    TypedText"
+    },
+    {
+      "name": "Glossary",
+      "description": "Definitions of every visible report measure, generated from the model's own metadata (INFO.VIEW.MEASURES) so the glossary never drifts from the measures. Utility table, no relationships.",
+      "isHidden": false,
+      "columnCount": 4,
+      "measureCount": 0,
+      "partitionKind": "calculated",
+      "partitionMode": "import",
+      "source": "VAR _m = FILTER ( INFO.VIEW.MEASURES (), [Table] = \"_Measures\" && NOT [IsHidden] )\nRETURN\n    SELECTCOLUMNS (\n        _m,\n        \"Folder\", [DisplayFolder],\n        \"Measure\", [Name],\n        \"Definition\", [Description],\n        \"Format\", VAR _f = [FormatStringDefinition] RETURN IF ( ISBLANK ( _f ), \"Text\", SUBSTITUTE ( MID ( _f, 2, LEN ( _f ) - 2 ), \"\"\"\"\"\", \"\"\"\" ) )\n    )"
+    },
+    {
+      "name": "Hypothesis Verdicts",
+      "description": "Verdicts for hypotheses H1-H8 from the Phase 3 notebooks. Utility table, no relationships. Source: hypothesis_verdicts.csv.",
+      "isHidden": false,
+      "columnCount": 7,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Python Outputs Folder\" & \"hypothesis_verdicts.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    AddSort = Table.AddColumn(Headers, \"Verdict Sort\", each if [verdict] = \"Supported\" then 1 else if [verdict] = \"Partly Supported\" then 2 else 3, Int64.Type),\n    Renamed = Table.RenameColumns(AddSort, {{\"id\", \"Hypothesis ID\"}, {\"hypothesis\", \"Hypothesis\"}, {\"verdict\", \"Verdict\"}, {\"evidence\", \"Evidence\"}, {\"caveat\", \"Caveat\"}, {\"notebook\", \"Notebook\"}}),\n    Typed = Table.TransformColumnTypes(Renamed, {{\"Hypothesis ID\", type text}, {\"Hypothesis\", type text}, {\"Verdict\", type text}, {\"Evidence\", type text}, {\"Caveat\", type text}, {\"Notebook\", type text}})\nin\n    Typed"
+    },
+    {
+      "name": "Incident Log",
+      "description": "Ground-truth log of incidents injected into the simulated data, used to evaluate anomaly detection. Source: incident_log.csv.",
+      "isHidden": false,
+      "columnCount": 7,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Gold Folder\" & \"incident_log.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    AddStart = Table.AddColumn(Headers, \"Start\", each DateTime.FromText([start_ts]), type datetime),\n    AddEnd = Table.AddColumn(AddStart, \"End\", each DateTime.FromText([end_ts]), type datetime),\n    Selected = Table.SelectColumns(AddEnd, {\"incident_id\", \"towerId\", \"incident_type\", \"Start\", \"End\", \"description\", \"expected_signature\"}),\n    Renamed = Table.RenameColumns(Selected, {{\"incident_id\", \"Incident ID\"}, {\"towerId\", \"Tower ID\"}, {\"incident_type\", \"Incident Type\"}, {\"description\", \"Description\"}, {\"expected_signature\", \"Expected Signature\"}}),\n    Typed = Table.TransformColumnTypes(Renamed, {{\"Incident ID\", type text}, {\"Tower ID\", type text}, {\"Incident Type\", type text}, {\"Description\", type text}, {\"Expected Signature\", type text}})\nin\n    Typed"
+    },
+    {
+      "name": "Maintenance Windows",
+      "description": "Two lowest-traffic 3-hour windows per tower in the next 7 days (calibrated upper bound), notebook 08. Source: maintenance_windows.csv.",
+      "isHidden": false,
+      "columnCount": 6,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Python Outputs Folder\" & \"maintenance_windows.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Headers, {{\"Rank\", Int64.Type}, {\"Expected Records (upper bound)\", type number}, {\"Share of Tower Busy Hour\", type number}}, \"en-US\"),\n    AddStart = Table.AddColumn(Typed, \"Start\", each DateTime.FromText([Window Start]), type datetime),\n    AddEnd = Table.AddColumn(AddStart, \"End\", each DateTime.FromText([Window End]), type datetime),\n    Selected = Table.SelectColumns(AddEnd, {\"Tower ID\", \"Rank\", \"Start\", \"End\", \"Expected Records (upper bound)\", \"Share of Tower Busy Hour\"}),\n    Renamed = Table.RenameColumns(Selected, {{\"Rank\", \"Window Rank\"}, {\"Start\", \"Window Start\"}, {\"End\", \"Window End\"}, {\"Expected Records (upper bound)\", \"Expected Records\"}, {\"Share of Tower Busy Hour\", \"Share of Busy Hour\"}}),\n    TypedId = Table.TransformColumnTypes(Renamed, {{\"Tower ID\", type text}})\nin\n    TypedId"
+    },
+    {
+      "name": "Metric Selector",
+      "description": "",
+      "isHidden": false,
+      "columnCount": 3,
+      "measureCount": 0,
+      "partitionKind": "calculated",
+      "partitionMode": "import",
+      "source": "{\n    (\"Records\", NAMEOF('_Measures'[Total Records]), 0),\n    (\"Drop Rate\", NAMEOF('_Measures'[Drop Rate]), 1),\n    (\"Miss Rate\", NAMEOF('_Measures'[Miss Rate]), 2),\n    (\"Answer Rate\", NAMEOF('_Measures'[Answer Rate]), 3),\n    (\"Anomaly Hours\", NAMEOF('_Measures'[Anomaly Hours]), 4),\n    (\"Signalling Duration (ms)\", NAMEOF('_Measures'[Avg Procedure Duration (ms)]), 5)\n}"
+    },
+    {
+      "name": "Network Daily",
+      "description": "Call detail record counts per tower per day (grain: Date x Tower). Kept for reconciliation and daily forecasting. Source: cdr_stream_day_gold.csv.",
+      "isHidden": false,
+      "columnCount": 8,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Gold Folder\" & \"cdr_stream_day_gold.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    AddDate = Table.AddColumn(Headers, \"Date\", each Date.FromText([datetime], [Format = \"yyyy-MM-dd\"]), type date),\n    Selected = Table.SelectColumns(AddDate, {\"Date\", \"towerId\", \"answered\", \"dropped\", \"missed\", \"call\", \"text\", \"totalRecords_CDR\"}),\n    Renamed = Table.RenameColumns(Selected, {{\"towerId\", \"Tower ID\"}, {\"answered\", \"Answered\"}, {\"dropped\", \"Dropped\"}, {\"missed\", \"Missed\"}, {\"call\", \"Calls\"}, {\"text\", \"Texts\"}, {\"totalRecords_CDR\", \"Records\"}}),\n    Typed = Table.TransformColumnTypes(Renamed, {{\"Tower ID\", type text}, {\"Answered\", Int64.Type}, {\"Dropped\", Int64.Type}, {\"Missed\", Int64.Type}, {\"Calls\", Int64.Type}, {\"Texts\", Int64.Type}, {\"Records\", Int64.Type}})\nin\n    Typed"
+    },
+    {
+      "name": "Network Hourly",
+      "description": "Call detail record counts per tower per hour (grain: Date x Time Key x Tower). Main reporting fact. Source: cdr_stream_hour_gold.csv.",
+      "isHidden": false,
+      "columnCount": 9,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Gold Folder\" & \"cdr_stream_hour_gold.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    AddTs = Table.AddColumn(Headers, \"Timestamp\", each DateTime.FromText(Text.Start([datetime], 19)), type datetime),\n    AddDate = Table.AddColumn(AddTs, \"Date\", each DateTime.Date([Timestamp]), type date),\n    AddTimeKey = Table.AddColumn(AddDate, \"Time Key\", each Time.Hour([Timestamp]) * 60 + Time.Minute([Timestamp]), Int64.Type),\n    Selected = Table.SelectColumns(AddTimeKey, {\"Date\", \"Time Key\", \"towerId\", \"answered\", \"dropped\", \"missed\", \"call\", \"text\", \"totalRecords_CDR\"}),\n    Renamed = Table.RenameColumns(Selected, {{\"towerId\", \"Tower ID\"}, {\"answered\", \"Answered\"}, {\"dropped\", \"Dropped\"}, {\"missed\", \"Missed\"}, {\"call\", \"Calls\"}, {\"text\", \"Texts\"}, {\"totalRecords_CDR\", \"Records\"}}),\n    Typed = Table.TransformColumnTypes(Renamed, {{\"Tower ID\", type text}, {\"Answered\", Int64.Type}, {\"Dropped\", Int64.Type}, {\"Missed\", Int64.Type}, {\"Calls\", Int64.Type}, {\"Texts\", Int64.Type}, {\"Records\", Int64.Type}})\nin\n    Typed"
+    },
+    {
+      "name": "Network Minute",
+      "description": "Call detail record counts per tower per minute (grain: Date x Time Key x Tower). Sparse: minutes with no events have no row. Source: cdr_stream_minute_gold.csv.",
+      "isHidden": false,
+      "columnCount": 9,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Gold Folder\" & \"cdr_stream_minute_gold.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    AddTs = Table.AddColumn(Headers, \"Timestamp\", each DateTime.FromText(Text.Start([date], 19)), type datetime),\n    AddDate = Table.AddColumn(AddTs, \"Date\", each DateTime.Date([Timestamp]), type date),\n    AddTimeKey = Table.AddColumn(AddDate, \"Time Key\", each Time.Hour([Timestamp]) * 60 + Time.Minute([Timestamp]), Int64.Type),\n    Selected = Table.SelectColumns(AddTimeKey, {\"Date\", \"Time Key\", \"towerId\", \"answered\", \"dropped\", \"missed\", \"call\", \"text\", \"totalRecords_CDR\"}),\n    Renamed = Table.RenameColumns(Selected, {{\"towerId\", \"Tower ID\"}, {\"answered\", \"Answered\"}, {\"dropped\", \"Dropped\"}, {\"missed\", \"Missed\"}, {\"call\", \"Calls\"}, {\"text\", \"Texts\"}, {\"totalRecords_CDR\", \"Records\"}}),\n    Typed = Table.TransformColumnTypes(Renamed, {{\"Tower ID\", type text}, {\"Answered\", Int64.Type}, {\"Dropped\", Int64.Type}, {\"Missed\", Int64.Type}, {\"Calls\", Int64.Type}, {\"Texts\", Int64.Type}, {\"Records\", Int64.Type}})\nin\n    Typed"
+    },
+    {
+      "name": "Signalling Hourly",
+      "description": "Per Call Measurement Data (PCMD) control-plane procedures per tower per hour by procedure (grain: Date x Time Key x Tower x Procedure ID). Slow = over 500 ms. Source: pcmd_stream_hour_gold.csv.",
+      "isHidden": false,
+      "columnCount": 10,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Gold Folder\" & \"pcmd_stream_hour_gold.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    AddTs = Table.AddColumn(Headers, \"Timestamp\", each DateTime.FromText(Text.Start([datetime], 19)), type datetime),\n    AddDate = Table.AddColumn(AddTs, \"Date\", each DateTime.Date([Timestamp]), type date),\n    AddTimeKey = Table.AddColumn(AddDate, \"Time Key\", each Time.Hour([Timestamp]) * 60 + Time.Minute([Timestamp]), Int64.Type),\n    Numbers = Table.TransformColumnTypes(AddTimeKey, {{\"ProcedureId\", Int64.Type}, {\"procedures\", Int64.Type}, {\"total_duration_ms\", type number}, {\"p50_duration_ms\", type number}, {\"p95_duration_ms\", type number}, {\"slow_procedures\", Int64.Type}}, \"en-US\"),\n    AddProcedure = Table.AddColumn(Numbers, \"Procedure\", each \"Procedure \" & Text.From([ProcedureId]), type text),\n    AddTotal = Table.AddColumn(AddProcedure, \"Total Duration ms\", each Number.Round([total_duration_ms], 4), type number),\n    AddP50 = Table.AddColumn(AddTotal, \"P50 Duration ms\", each Number.Round([p50_duration_ms], 4), type number),\n    AddP95 = Table.AddColumn(AddP50, \"P95 Duration ms\", each Number.Round([p95_duration_ms], 4), type number),\n    Selected = Table.SelectColumns(AddP95, {\"Date\", \"Time Key\", \"towerId\", \"ProcedureId\", \"Procedure\", \"procedures\", \"Total Duration ms\", \"P50 Duration ms\", \"P95 Duration ms\", \"slow_procedures\"}),\n    Renamed = Table.RenameColumns(Selected, {{\"towerId\", \"Tower ID\"}, {\"ProcedureId\", \"Procedure ID\"}, {\"procedures\", \"Procedures\"}, {\"slow_procedures\", \"Slow Procedures\"}}),\n    Typed = Table.TransformColumnTypes(Renamed, {{\"Tower ID\", type text}})\nin\n    Typed"
+    },
+    {
+      "name": "Time",
+      "description": "Time of day at minute grain (1,440 rows). Hour-grain facts join on the first minute of each hour. Peak period = 17:00-21:59.",
+      "isHidden": false,
+      "columnCount": 9,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Keys = List.Numbers(0, 1440),\n    Base = Table.FromList(Keys, Splitter.SplitByNothing(), type table [Time Key = Int64.Type]),\n    AddHour = Table.AddColumn(Base, \"Hour\", each Number.IntegerDivide([Time Key], 60), Int64.Type),\n    AddMinute = Table.AddColumn(AddHour, \"Minute\", each Number.Mod([Time Key], 60), Int64.Type),\n    AddTime = Table.AddColumn(AddMinute, \"Time\", each Text.PadStart(Text.From([Hour]), 2, \"0\") & \":\" & Text.PadStart(Text.From([Minute]), 2, \"0\"), type text),\n    AddHourLabel = Table.AddColumn(AddTime, \"Hour Label\", each Text.PadStart(Text.From([Hour]), 2, \"0\") & \":00\", type text),\n    AddDaypart = Table.AddColumn(AddHourLabel, \"Daypart\", each if [Hour] >= 6 and [Hour] <= 11 then \"Morning\" else if [Hour] >= 12 and [Hour] <= 16 then \"Afternoon\" else if [Hour] >= 17 and [Hour] <= 21 then \"Evening\" else \"Night\", type text),\n    AddDaypartSort = Table.AddColumn(AddDaypart, \"Daypart Sort\", each if [Daypart] = \"Morning\" then 1 else if [Daypart] = \"Afternoon\" then 2 else if [Daypart] = \"Evening\" then 3 else 4, Int64.Type),\n    AddPeriod = Table.AddColumn(AddDaypartSort, \"Period\", each if [Hour] >= 17 and [Hour] <= 21 then \"Peak\" else \"Off-peak\", type text),\n    AddPeriodSort = Table.AddColumn(AddPeriod, \"Period Sort\", each if [Period] = \"Peak\" then 1 else 2, Int64.Type)\nin\n    AddPeriodSort"
+    },
+    {
+      "name": "Tower Scorecard",
+      "description": "One row per tower from Python notebook 08: risk score and tier, components, capacity outlook (clean p99 baseline, calibrated ETS upper bound), recommended actions and next maintenance window. 1:1 with Tower. Source: tower_scorecard.csv.",
+      "isHidden": false,
+      "columnCount": 19,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Python Outputs Folder\" & \"tower_scorecard.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Headers, {{\"reliability_gap\", type number}, {\"drop_trend_pp\", type number}, {\"anomalies_per_week\", type number}, {\"signalling_ms\", type number}, {\"risk_score\", type number}, {\"rank\", Int64.Type}, {\"forecast_7d\", type number}, {\"forecast_busy_hour\", type number}, {\"p99_clean\", type number}, {\"util_p99_based\", type number}, {\"expected_busy_hour_drop_rate\", type number}}, \"en-US\"),\n    AddTierSort = Table.AddColumn(Typed, \"Risk Tier Sort\", each if [risk_tier] = \"High\" then 1 else if [risk_tier] = \"Medium\" then 2 else 3, Int64.Type),\n    AddStatusSort = Table.AddColumn(AddTierSort, \"Capacity Status Sort\", each if Text.StartsWith([status], \"At risk\") then 1 else if Text.StartsWith([status], \"Watch\") then 2 else 3, Int64.Type),\n    AddStart = Table.AddColumn(AddStatusSort, \"Next Maintenance Start\", each DateTime.FromText([next_maintenance_start]), type datetime),\n    AddEnd = Table.AddColumn(AddStart, \"Next Maintenance End\", each DateTime.FromText([next_maintenance_end]), type datetime),\n    Selected = Table.SelectColumns(AddEnd, {\"Tower ID\", \"risk_score\", \"risk_tier\", \"Risk Tier Sort\", \"rank\", \"reliability_gap\", \"drop_trend_pp\", \"anomalies_per_week\", \"signalling_ms\", \"forecast_7d\", \"forecast_busy_hour\", \"p99_clean\", \"util_p99_based\", \"expected_busy_hour_drop_rate\", \"status\", \"Capacity Status Sort\", \"recommended_actions\", \"Next Maintenance Start\", \"Next Maintenance End\"}),\n    Renamed = Table.RenameColumns(Selected, {{\"risk_score\", \"Risk Score\"}, {\"risk_tier\", \"Risk Tier\"}, {\"rank\", \"Risk Rank\"}, {\"reliability_gap\", \"Reliability Gap\"}, {\"drop_trend_pp\", \"Drop Trend pp\"}, {\"anomalies_per_week\", \"Anomalies per Week\"}, {\"signalling_ms\", \"Recent Signalling ms\"}, {\"forecast_7d\", \"ETS Forecast 7D\"}, {\"forecast_busy_hour\", \"ETS Busy Hour Upper\"}, {\"p99_clean\", \"Clean P99 Hour\"}, {\"util_p99_based\", \"Busy Hour Utilisation Upper\"}, {\"expected_busy_hour_drop_rate\", \"Expected Busy Hour Drop Rate\"}, {\"status\", \"Capacity Status\"}, {\"recommended_actions\", \"Recommended Actions\"}}),\n    TypedId = Table.TransformColumnTypes(Renamed, {{\"Tower ID\", type text}, {\"Risk Tier\", type text}, {\"Capacity Status\", type text}, {\"Recommended Actions\", type text}})\nin\n    TypedId"
+    },
+    {
+      "name": "Tower",
+      "description": "One row per cell tower with its location. Built from the daily gold file.",
+      "isHidden": false,
+      "columnCount": 7,
+      "measureCount": 0,
+      "partitionKind": "m",
+      "partitionMode": "import",
+      "source": "let\n    Source = Csv.Document(File.Contents(#\"Gold Folder\" & \"cdr_stream_day_gold.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Selected = Table.SelectColumns(Headers, {\"towerId\", \"City\", \"County\", \"State\", \"Latitude\", \"Longitude\"}),\n    Distinct = Table.Distinct(Selected, {\"towerId\"}),\n    Renamed = Table.RenameColumns(Distinct, {{\"towerId\", \"Tower ID\"}}),\n    AddTower = Table.AddColumn(Renamed, \"Tower\", each [City], type text),\n    Typed = Table.TransformColumnTypes(AddTower, {{\"Tower ID\", type text}, {\"City\", type text}, {\"County\", type text}, {\"State\", type text}, {\"Latitude\", type number}, {\"Longitude\", type number}}, \"en-US\"),\n    Sorted = Table.Sort(Typed, {{\"Tower\", Order.Ascending}})\nin\n    Sorted"
+    }
+  ],
+  "expressions": [
+    {
+      "name": "Gold Folder",
+      "value": "C:\\Users\\hp\\Projects\\telco-network-reliability-analysis\\data\\gold\\",
+      "description": "Folder that holds the gold CSV files produced by telco_etl_offline.R and the forecasting notebook. Change this one value to repoint every table."
+    },
+    {
+      "name": "Python Outputs Folder",
+      "value": "C:\\Users\\hp\\Projects\\telco-network-reliability-analysis\\_PythonNotebook\\outputs\\",
+      "description": "Folder with the consolidated CSV outputs of the Phase 3 Python notebooks (run_notebooks.py)."
+    }
+  ],
+  "columns": [
+    {
+      "table": "_Measures",
+      "name": "Placeholder",
+      "description": "",
+      "dataType": "",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Date",
+      "description": "Foreign key to Date.",
+      "dataType": "dateTime",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "dd mmm yyyy",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Time Key",
+      "description": "Foreign key to Time (first minute of the hour).",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Tower ID",
+      "description": "Foreign key to Tower.",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Volume Z",
+      "description": "Robust z of the MSTL volume remainder (scale per tower x hour).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Drop Rate Z",
+      "description": "Drop-rate binomial z vs expected for tower x hour x day type, scaled by baseline spread.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Signalling Z",
+      "description": "Robust z of average procedure duration vs tower x hour baseline.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "CUSUM",
+      "description": "One-sided upper CUSUM of drop-rate z (k = 0.5, alarm at 8).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Isolation Score",
+      "description": "Isolation Forest anomaly score (higher = more unusual).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Forecast Band Flag",
+      "description": "D1: actual outside the R Prophet 95% band (legacy report logic).",
+      "dataType": "boolean",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Volume Flag",
+      "description": "D2: volume remainder beyond the tower's baseline 99.5th percentile.",
+      "dataType": "boolean",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Drop Rate Flag",
+      "description": "D3: drop-rate z above 3.",
+      "dataType": "boolean",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Signalling Flag",
+      "description": "D4: signalling z above 4.",
+      "dataType": "boolean",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Isolation Forest Flag",
+      "description": "D5: top 1% Isolation Forest score.",
+      "dataType": "boolean",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "CUSUM Flag",
+      "description": "D6: CUSUM drift alarm.",
+      "dataType": "boolean",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Consensus",
+      "description": "Two or more of D1-D5, or a CUSUM alarm: the alerting rule.",
+      "dataType": "boolean",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Detector Count",
+      "description": "Number of D1-D5 detectors firing.",
+      "dataType": "int64",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Severity",
+      "description": "High (consensus and 3+ detectors), Medium (consensus) or Low (single detector). Sorted High to Low.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Severity Sort'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Severity Sort",
+      "description": "Sort key for Severity.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Detectors",
+      "description": "Detectors that fired for this tower-hour.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Anomaly Log",
+      "name": "Ground Truth Incident",
+      "description": "Injected incident covering this tower-hour, if any (simulation ground truth).",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Call Outcomes Hourly",
+      "name": "Date",
+      "description": "Foreign key to Date.",
+      "dataType": "dateTime",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "dd mmm yyyy",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Call Outcomes Hourly",
+      "name": "Time Key",
+      "description": "Foreign key to Time (first minute of the hour).",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Call Outcomes Hourly",
+      "name": "Tower ID",
+      "description": "Foreign key to Tower.",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Call Outcomes Hourly",
+      "name": "Status",
+      "description": "Call outcome: Answered, Dropped or Missed.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Call Outcomes Hourly",
+      "name": "Service Type",
+      "description": "Call (voice) or Text (SMS).",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Call Outcomes Hourly",
+      "name": "Records",
+      "description": "CDR events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Call Outcomes Hourly",
+      "name": "Total Duration Seconds",
+      "description": "Sum of event durations in seconds.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Capacity Multiplier",
+      "name": "Capacity Multiplier",
+      "description": "",
+      "dataType": "",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "0.00\"x\"",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Date",
+      "description": "Calendar day. Key for all fact tables.",
+      "dataType": "dateTime",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "dd mmm yyyy",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Year",
+      "description": "Calendar year.",
+      "dataType": "int64",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Month Number",
+      "description": "Month number 1-12.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Month",
+      "description": "Month and year, e.g. Apr 2023. Sorted by Month Sort.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Month Sort'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Month Sort",
+      "description": "yyyymm sort key for Month.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Week Start",
+      "description": "Monday that starts the week.",
+      "dataType": "dateTime",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "dd mmm yyyy",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Week",
+      "description": "Week label, e.g. Week of 03 Apr. Sorted by Week Sort.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Week Sort'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Week Sort",
+      "description": "Sort key for Week.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Day of Week Number",
+      "description": "1 = Monday ... 7 = Sunday.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Day Name",
+      "description": "Full day name. Sorted Monday to Sunday.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Day of Week Number'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Day Name Short",
+      "description": "Three-letter day name. Sorted Monday to Sunday.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Day of Week Number'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Day Type",
+      "description": "Weekday (Mon-Fri) or Weekend (Sat-Sun).",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Date Label",
+      "description": "Short label, e.g. Sat 01 Apr. Sorted by date.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Date Sort'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Date",
+      "name": "Date Sort",
+      "description": "Sort key for Date Label.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Detector Scorecard",
+      "name": "Detector",
+      "description": "Detector name. Sorted in notebook order.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Detector Sort'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Detector Scorecard",
+      "name": "Flags",
+      "description": "Flagged tower-hours.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Detector Scorecard",
+      "name": "Precision",
+      "description": "Share of flags inside an incident window.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Detector Scorecard",
+      "name": "Incident Hours Flagged",
+      "description": "Share of incident tower-hours flagged.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Detector Scorecard",
+      "name": "Incidents Detected",
+      "description": "Incidents (of 4) with at least one flag.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Detector Scorecard",
+      "name": "False Flags per Week",
+      "description": "Flags outside incidents per week (network).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Detector Scorecard",
+      "name": "INC-01 Signalling Slowdown",
+      "description": "Time to first flag, or missed.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Detector Scorecard",
+      "name": "INC-02 Site Outage",
+      "description": "Time to first flag, or missed.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Detector Scorecard",
+      "name": "INC-03 Gradual Degradation",
+      "description": "Time to first flag, or missed.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Detector Scorecard",
+      "name": "INC-04 Flash Crowd",
+      "description": "Time to first flag, or missed.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Detector Scorecard",
+      "name": "Detector Sort",
+      "description": "Sort key for Detector.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Drop Rate Threshold",
+      "name": "Drop Rate Threshold",
+      "description": "",
+      "dataType": "",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "0.0%",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "ETS Forecast Hourly",
+      "name": "Date",
+      "description": "Foreign key to Date.",
+      "dataType": "dateTime",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "dd mmm yyyy",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "ETS Forecast Hourly",
+      "name": "Time Key",
+      "description": "Foreign key to Time.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "ETS Forecast Hourly",
+      "name": "Tower ID",
+      "description": "Foreign key to Tower.",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "ETS Forecast Hourly",
+      "name": "ETS Forecast",
+      "description": "ETS point forecast of hourly records.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "ETS Forecast Hourly",
+      "name": "ETS Lower",
+      "description": "Calibrated 95% lower bound (per-daypart conformal scaling).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "ETS Forecast Hourly",
+      "name": "ETS Upper",
+      "description": "Calibrated 95% upper bound.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "ETS Forecast Hourly",
+      "name": "Model",
+      "description": "Forecasting model used.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Hourly",
+      "name": "Date",
+      "description": "Foreign key to Date.",
+      "dataType": "dateTime",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "dd mmm yyyy",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Hourly",
+      "name": "Time Key",
+      "description": "Foreign key to Time (first minute of the hour).",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Hourly",
+      "name": "Tower ID",
+      "description": "Foreign key to Tower.",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Hourly",
+      "name": "Actual",
+      "description": "Actual hourly records (blank for forecast-horizon hours).",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Hourly",
+      "name": "Forecast",
+      "description": "Prophet point forecast (yhat).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Hourly",
+      "name": "Forecast Lower",
+      "description": "Lower bound of the 95% forecast interval (yhat_lower).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Hourly",
+      "name": "Forecast Upper",
+      "description": "Upper bound of the 95% forecast interval (yhat_upper).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Hourly",
+      "name": "Is Future",
+      "description": "Yes for forecast-horizon hours with no actuals; No for history.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Hourly",
+      "name": "Anomaly Type",
+      "description": "Above range (actual > upper bound: congestion / flash crowd), Below range (actual < lower bound: fault / outage), Within range, or Future.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Anomaly Type Sort'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Hourly",
+      "name": "Anomaly Type Sort",
+      "description": "Sort key for Anomaly Type.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Hourly",
+      "name": "Anomaly Importance",
+      "description": "Records outside the interval: actual - upper (above) or lower - actual (below); 0 within range; blank for future.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Model Summary",
+      "name": "Model",
+      "description": "Forecasting model. Sorted by WAPE rank.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Model Rank'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Model Summary",
+      "name": "Model Rank",
+      "description": "1 = lowest out-of-sample WAPE.",
+      "dataType": "int64",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Model Summary",
+      "name": "WAPE",
+      "description": "Weighted absolute percentage error, incident hours excluded.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Model Summary",
+      "name": "MASE",
+      "description": "Mean absolute scaled error (vs in-sample weekly naive).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Model Summary",
+      "name": "Bias",
+      "description": "Forecast minus actual as a share of actual.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Model Summary",
+      "name": "Coverage",
+      "description": "Raw 95% interval coverage.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Model Summary",
+      "name": "Peak Coverage",
+      "description": "Raw 95% interval coverage, 17:00-21:59.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Model Summary",
+      "name": "Avg Interval Width",
+      "description": "Average raw interval width (records).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Model Summary",
+      "name": "WAPE Incl Incidents",
+      "description": "WAPE including incident hours.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Model Summary",
+      "name": "Coverage Incl Incidents",
+      "description": "Coverage including incident hours.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Forecast Model Summary",
+      "name": "Chosen",
+      "description": "True for the model used in the report.",
+      "dataType": "boolean",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Glossary",
+      "name": "Folder",
+      "description": "",
+      "dataType": "",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Glossary",
+      "name": "Measure",
+      "description": "",
+      "dataType": "",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Glossary",
+      "name": "Definition",
+      "description": "",
+      "dataType": "",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Glossary",
+      "name": "Format",
+      "description": "",
+      "dataType": "",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Hypothesis Verdicts",
+      "name": "Hypothesis ID",
+      "description": "H1-H8.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Hypothesis Verdicts",
+      "name": "Hypothesis",
+      "description": "Hypothesis text.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Hypothesis Verdicts",
+      "name": "Verdict",
+      "description": "Supported, Partly Supported or Rejected. Sorted in that order.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Verdict Sort'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Hypothesis Verdicts",
+      "name": "Evidence",
+      "description": "Key statistics behind the verdict.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Hypothesis Verdicts",
+      "name": "Caveat",
+      "description": "Data caveats.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Hypothesis Verdicts",
+      "name": "Notebook",
+      "description": "Notebook that tested the hypothesis.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Hypothesis Verdicts",
+      "name": "Verdict Sort",
+      "description": "Sort key for Verdict.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Incident Log",
+      "name": "Incident ID",
+      "description": "Incident identifier.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Incident Log",
+      "name": "Tower ID",
+      "description": "Foreign key to Tower.",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Incident Log",
+      "name": "Incident Type",
+      "description": "Signalling slowdown, Site outage, Gradual degradation or Flash crowd.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Incident Log",
+      "name": "Start",
+      "description": "Incident start.",
+      "dataType": "dateTime",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "dd mmm yyyy hh:nn",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Incident Log",
+      "name": "End",
+      "description": "Incident end.",
+      "dataType": "dateTime",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "dd mmm yyyy hh:nn",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Incident Log",
+      "name": "Description",
+      "description": "What was injected.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Incident Log",
+      "name": "Expected Signature",
+      "description": "How the incident should appear in the data.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Maintenance Windows",
+      "name": "Tower ID",
+      "description": "Foreign key to Tower.",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Maintenance Windows",
+      "name": "Window Rank",
+      "description": "1 = best window.",
+      "dataType": "int64",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Maintenance Windows",
+      "name": "Window Start",
+      "description": "Window start.",
+      "dataType": "dateTime",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "ddd dd mmm hh:nn",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Maintenance Windows",
+      "name": "Window End",
+      "description": "Window end.",
+      "dataType": "dateTime",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "ddd dd mmm hh:nn",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Maintenance Windows",
+      "name": "Expected Records",
+      "description": "Forecast records in the window (upper bound).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Maintenance Windows",
+      "name": "Share of Busy Hour",
+      "description": "Average hourly load in the window as a share of the tower's forecast busy hour.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Metric Selector",
+      "name": "Metric Selector Order",
+      "description": "",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "0",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Metric Selector",
+      "name": "Metric Selector Fields",
+      "description": "",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "'Metric Selector Order'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Metric Selector",
+      "name": "Metric Selector",
+      "description": "",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Metric Selector Order'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Daily",
+      "name": "Date",
+      "description": "Foreign key to Date.",
+      "dataType": "dateTime",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "dd mmm yyyy",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Daily",
+      "name": "Tower ID",
+      "description": "Foreign key to Tower.",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Daily",
+      "name": "Answered",
+      "description": "Answered events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Daily",
+      "name": "Dropped",
+      "description": "Dropped events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Daily",
+      "name": "Missed",
+      "description": "Missed events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Daily",
+      "name": "Calls",
+      "description": "Voice call events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Daily",
+      "name": "Texts",
+      "description": "Text events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Daily",
+      "name": "Records",
+      "description": "All CDR events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Hourly",
+      "name": "Date",
+      "description": "Foreign key to Date.",
+      "dataType": "dateTime",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "dd mmm yyyy",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Hourly",
+      "name": "Time Key",
+      "description": "Foreign key to Time (first minute of the hour).",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Hourly",
+      "name": "Tower ID",
+      "description": "Foreign key to Tower.",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Hourly",
+      "name": "Answered",
+      "description": "Answered events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Hourly",
+      "name": "Dropped",
+      "description": "Dropped events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Hourly",
+      "name": "Missed",
+      "description": "Missed events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Hourly",
+      "name": "Calls",
+      "description": "Voice call events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Hourly",
+      "name": "Texts",
+      "description": "Text (SMS) events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Hourly",
+      "name": "Records",
+      "description": "All CDR events (= Answered + Dropped + Missed = Calls + Texts).",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Minute",
+      "name": "Date",
+      "description": "Foreign key to Date.",
+      "dataType": "dateTime",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "dd mmm yyyy",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Minute",
+      "name": "Time Key",
+      "description": "Foreign key to Time.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Minute",
+      "name": "Tower ID",
+      "description": "Foreign key to Tower.",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Minute",
+      "name": "Answered",
+      "description": "Answered events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Minute",
+      "name": "Dropped",
+      "description": "Dropped events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Minute",
+      "name": "Missed",
+      "description": "Missed events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Minute",
+      "name": "Calls",
+      "description": "Voice call events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Minute",
+      "name": "Texts",
+      "description": "Text events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Network Minute",
+      "name": "Records",
+      "description": "All CDR events.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Signalling Hourly",
+      "name": "Date",
+      "description": "Foreign key to Date.",
+      "dataType": "dateTime",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "dd mmm yyyy",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Signalling Hourly",
+      "name": "Time Key",
+      "description": "Foreign key to Time (first minute of the hour).",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Signalling Hourly",
+      "name": "Tower ID",
+      "description": "Foreign key to Tower.",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Signalling Hourly",
+      "name": "Procedure ID",
+      "description": "PCMD procedure code (11, 15, 16).",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Signalling Hourly",
+      "name": "Procedure",
+      "description": "Procedure label, e.g. Procedure 11. Sorted by Procedure ID.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Procedure ID'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Signalling Hourly",
+      "name": "Procedures",
+      "description": "Count of procedures.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Signalling Hourly",
+      "name": "Total Duration ms",
+      "description": "Sum of procedure durations in milliseconds.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Signalling Hourly",
+      "name": "P50 Duration ms",
+      "description": "Median procedure duration within the hour (ms).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Signalling Hourly",
+      "name": "P95 Duration ms",
+      "description": "95th percentile procedure duration within the hour (ms).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Signalling Hourly",
+      "name": "Slow Procedures",
+      "description": "Procedures taking more than 500 ms.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Time",
+      "name": "Time Key",
+      "description": "Minute of day, 0-1439. Key for all fact tables.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Time",
+      "name": "Hour",
+      "description": "Hour of day, 0-23.",
+      "dataType": "int64",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Time",
+      "name": "Minute",
+      "description": "Minute within the hour, 0-59.",
+      "dataType": "int64",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Time",
+      "name": "Time",
+      "description": "Time of day as HH:mm. Sorted by Time Key.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Time Key'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Time",
+      "name": "Hour Label",
+      "description": "Hour as HH:00. Sorted by Hour.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "Hour",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Time",
+      "name": "Daypart",
+      "description": "Morning 06-11, Afternoon 12-16, Evening 17-21, Night 22-05.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Daypart Sort'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Time",
+      "name": "Daypart Sort",
+      "description": "Sort key for Daypart.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Time",
+      "name": "Period",
+      "description": "Peak (17:00-21:59, the evening busy period) or Off-peak.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Period Sort'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Time",
+      "name": "Period Sort",
+      "description": "Sort key for Period.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Tower ID",
+      "description": "Key to Tower (1:1).",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Risk Score",
+      "description": "Composite risk score 0-100 (notebook 08).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Risk Tier",
+      "description": "High (>= 60), Medium (35-59) or Low (< 35). Sorted High to Low.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Risk Tier Sort'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Risk Tier Sort",
+      "description": "Sort key for Risk Tier.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Risk Rank",
+      "description": "1 = highest risk tower.",
+      "dataType": "int64",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Reliability Gap",
+      "description": "Actual drops vs drops expected at the network load curve, minus 1 (incident hours excluded).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Drop Trend pp",
+      "description": "Drop rate change, 13-26 May vs 29 Apr-12 May, in percentage points.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Anomalies per Week",
+      "description": "Consensus anomaly hours per week, 13-26 May.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Recent Signalling ms",
+      "description": "Average procedure duration, 13-26 May (ms).",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "ETS Forecast 7D",
+      "description": "Sum of the ETS point forecast for the next 7 days.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "ETS Busy Hour Upper",
+      "description": "Highest calibrated upper-bound hourly forecast in the next 7 days.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Clean P99 Hour",
+      "description": "99th-percentile hourly records excluding incident hours: the capacity baseline.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Busy Hour Utilisation Upper",
+      "description": "ETS Busy Hour Upper / (1.25 x Clean P99 Hour), as computed in notebook 08.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Expected Busy Hour Drop Rate",
+      "description": "Drop rate expected at the forecast busy-hour load from the tower's load curve.",
+      "dataType": "double",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Capacity Status",
+      "description": "At risk (upper bound >= 100% of assumed capacity), Watch (>= 90%) or OK. Sorted by severity.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "'Capacity Status Sort'",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Capacity Status Sort",
+      "description": "Sort key for Capacity Status.",
+      "dataType": "int64",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Recommended Actions",
+      "description": "Playbook actions triggered for the tower (notebook 08).",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Next Maintenance Start",
+      "description": "Start of the best 3-hour maintenance window in the next 7 days.",
+      "dataType": "dateTime",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "ddd dd mmm hh:nn",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower Scorecard",
+      "name": "Next Maintenance End",
+      "description": "End of the best maintenance window.",
+      "dataType": "dateTime",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "ddd dd mmm hh:nn",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower",
+      "name": "Tower ID",
+      "description": "Tower GUID from the network feed. Key for all fact tables.",
+      "dataType": "string",
+      "isHidden": true,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower",
+      "name": "Tower",
+      "description": "Tower display name (one tower per city in the current data).",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": ""
+    },
+    {
+      "table": "Tower",
+      "name": "City",
+      "description": "City the tower serves.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": "",
+      "dataCategory": "City"
+    },
+    {
+      "table": "Tower",
+      "name": "County",
+      "description": "County.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": "",
+      "dataCategory": "County"
+    },
+    {
+      "table": "Tower",
+      "name": "State",
+      "description": "US state code.",
+      "dataType": "string",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": "",
+      "dataCategory": "StateOrProvince"
+    },
+    {
+      "table": "Tower",
+      "name": "Latitude",
+      "description": "Tower latitude.",
+      "dataType": "decimal",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": "",
+      "dataCategory": "Latitude"
+    },
+    {
+      "table": "Tower",
+      "name": "Longitude",
+      "description": "Tower longitude.",
+      "dataType": "decimal",
+      "isHidden": false,
+      "sortByColumn": "",
+      "formatString": "",
+      "calculated": false,
+      "expression": "",
+      "dataCategory": "Longitude"
+    }
+  ],
+  "measures": [
+    {
+      "table": "_Measures",
+      "name": "Drop Rate Threshold Value",
+      "description": "Drop-rate alert threshold chosen on the what-if slicer; 10% when nothing or several values are selected.",
+      "expression": "SELECTEDVALUE ( 'Drop Rate Threshold'[Drop Rate Threshold], 0.10 )",
+      "formatString": "0.0%",
+      "displayFolder": "99 Helpers",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Capacity Multiplier Value",
+      "description": "Assumed capacity as a multiple of the observed busy hour, from the what-if slicer; 1.25x by default.",
+      "expression": "SELECTEDVALUE ( 'Capacity Multiplier'[Capacity Multiplier], 1.25 )",
+      "formatString": "0.00\"x\"",
+      "displayFolder": "99 Helpers",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Last Data Date",
+      "description": "Last date with actual network records, ignoring all filters. Guards time-intelligence measures so forecast-only dates never show zero actuals.",
+      "expression": "CALCULATE ( MAX ( 'Network Hourly'[Date] ), REMOVEFILTERS () )",
+      "formatString": "dd mmm yyyy",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "First Data Date",
+      "description": "First date with actual network records, ignoring all filters.",
+      "expression": "CALCULATE ( MIN ( 'Network Hourly'[Date] ), REMOVEFILTERS () )",
+      "formatString": "dd mmm yyyy",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Total Records",
+      "description": "All call detail record (CDR) events: answered + dropped + missed, calls + texts.",
+      "expression": "SUM ( 'Network Hourly'[Records] )",
+      "formatString": "#,##0",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Total Calls",
+      "description": "Voice call events (any outcome).",
+      "expression": "SUM ( 'Network Hourly'[Calls] )",
+      "formatString": "#,##0",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Total Texts",
+      "description": "Text (SMS) events (any outcome).",
+      "expression": "SUM ( 'Network Hourly'[Texts] )",
+      "formatString": "#,##0",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Answered Events",
+      "description": "Events that completed successfully.",
+      "expression": "SUM ( 'Network Hourly'[Answered] )",
+      "formatString": "#,##0",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Dropped Events",
+      "description": "Events that were connected and then lost.",
+      "expression": "SUM ( 'Network Hourly'[Dropped] )",
+      "formatString": "#,##0",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Missed Events",
+      "description": "Events that were not answered.",
+      "expression": "SUM ( 'Network Hourly'[Missed] )",
+      "formatString": "#,##0",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Hours in Selection",
+      "description": "Distinct clock hours with network data in the current selection (towers combined).",
+      "expression": "COUNTROWS ( SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Date], 'Network Hourly'[Time Key] ) )",
+      "formatString": "#,##0",
+      "displayFolder": "99 Helpers",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Data Days in Selection",
+      "description": "Calendar days in the selection that fall inside the data window.",
+      "expression": "VAR _first = [First Data Date]\nVAR _last = [Last Data Date]\nRETURN\n    COUNTROWS ( FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] >= _first && 'Date'[Date] <= _last ) )",
+      "formatString": "#,##0",
+      "displayFolder": "99 Helpers",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "History Tower-Hours",
+      "description": "Tower-hours with actuals in the forecast table (denominator for anomaly and coverage rates).",
+      "expression": "CALCULATE ( COUNTROWS ( 'Forecast Hourly' ), KEEPFILTERS ( 'Forecast Hourly'[Is Future] = \"No\" ) )",
+      "formatString": "#,##0",
+      "displayFolder": "99 Helpers",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Daily Table Records",
+      "description": "Records from the daily table, used only to reconcile grains.",
+      "expression": "SUM ( 'Network Daily'[Records] )",
+      "formatString": "#,##0",
+      "displayFolder": "99 Helpers",
+      "isHidden": true
+    },
+    {
+      "table": "_Measures",
+      "name": "Minute Table Records",
+      "description": "Records from the minute table, used only to reconcile grains.",
+      "expression": "SUM ( 'Network Minute'[Records] )",
+      "formatString": "#,##0",
+      "displayFolder": "99 Helpers",
+      "isHidden": true
+    },
+    {
+      "table": "_Measures",
+      "name": "Grain Reconciliation Check",
+      "description": "OK when hourly, daily and minute tables agree for the selection. Blank when Time is filtered (the daily table has no time of day).",
+      "expression": "IF (\n    NOT ISFILTERED ( 'Time' ) && NOT ISBLANK ( [Total Records] ),\n    IF ( [Total Records] = [Daily Table Records] && [Total Records] = [Minute Table Records], \"OK\", \"Mismatch\" )\n)",
+      "formatString": "",
+      "displayFolder": "99 Helpers",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Avg Records per Hour",
+      "description": "Average records per clock hour with data, towers in the selection combined.",
+      "expression": "DIVIDE ( [Total Records], [Hours in Selection] )",
+      "formatString": "#,##0.0",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Avg Records per Day",
+      "description": "Average records per day with data, towers in the selection combined.",
+      "expression": "DIVIDE ( [Total Records], COUNTROWS ( SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Date] ) ) )",
+      "formatString": "#,##0",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Busy Hour Records",
+      "description": "Records in the single busiest clock hour of the selection (towers combined). Capacity is sized for this, not the average.",
+      "expression": "MAXX (\n    SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Date], 'Network Hourly'[Time Key] ),\n    CALCULATE ( SUM ( 'Network Hourly'[Records] ) )\n)",
+      "formatString": "#,##0",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Busy Hour",
+      "description": "Hour of day (HH:00) carrying the most records in the selection, summed over all days.",
+      "expression": "VAR _ranked =\n    TOPN ( 1, ADDCOLUMNS ( VALUES ( 'Time'[Hour Label] ), \"@Records\", [Total Records] ), [@Records], DESC )\nRETURN\n    IF ( NOT ISBLANK ( [Total Records] ), MAXX ( _ranked, 'Time'[Hour Label] ) )",
+      "formatString": "",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Busy Hour Ratio",
+      "description": "Busy hour records divided by the average hour. Higher values mean peakier demand.",
+      "expression": "DIVIDE ( [Busy Hour Records], [Avg Records per Hour] )",
+      "formatString": "0.00\"x\"",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Peak Period Share",
+      "description": "Share of records in the evening peak period (17:00-21:59).",
+      "expression": "DIVIDE ( CALCULATE ( [Total Records], KEEPFILTERS ( 'Time'[Period] = \"Peak\" ) ), [Total Records] )",
+      "formatString": "0.0%",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Avg Records per Minute",
+      "description": "Records per calendar minute (minutes with no events count as zero), towers combined. Uses the minute table.",
+      "expression": "VAR _minutes = [Data Days in Selection] * COUNTROWS ( 'Time' )\nRETURN\n    DIVIDE ( SUM ( 'Network Minute'[Records] ), _minutes )",
+      "formatString": "#,##0.00",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Busy Minute Records",
+      "description": "Records in the single busiest minute of the selection (towers combined).",
+      "expression": "MAXX (\n    SUMMARIZE ( 'Network Minute', 'Network Minute'[Date], 'Network Minute'[Time Key] ),\n    CALCULATE ( SUM ( 'Network Minute'[Records] ) )\n)",
+      "formatString": "#,##0",
+      "displayFolder": "01 Volume & Traffic",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Drop Rate",
+      "description": "Dropped events as a share of all events. Headline reliability KPI.",
+      "expression": "DIVIDE ( [Dropped Events], [Total Records] )",
+      "formatString": "0.00%",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Miss Rate",
+      "description": "Missed events as a share of all events.",
+      "expression": "DIVIDE ( [Missed Events], [Total Records] )",
+      "formatString": "0.00%",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Answer Rate",
+      "description": "Answered events as a share of all events (service success rate).",
+      "expression": "DIVIDE ( [Answered Events], [Total Records] )",
+      "formatString": "0.00%",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Failure Rate",
+      "description": "Dropped plus missed events as a share of all events.",
+      "expression": "DIVIDE ( [Dropped Events] + [Missed Events], [Total Records] )",
+      "formatString": "0.00%",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Call Drop Rate",
+      "description": "Dropped voice calls as a share of voice calls (excludes texts).",
+      "expression": "VAR _dropped =\n    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Records] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Status] = \"Dropped\" ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = \"Call\" ) )\nVAR _calls =\n    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Records] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = \"Call\" ) )\nRETURN\n    DIVIDE ( _dropped, _calls )",
+      "formatString": "0.00%",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Text Failure Rate",
+      "description": "Dropped or missed texts as a share of texts.",
+      "expression": "VAR _failed =\n    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Records] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Status] IN { \"Dropped\", \"Missed\" } ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = \"Text\" ) )\nVAR _texts =\n    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Records] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = \"Text\" ) )\nRETURN\n    DIVIDE ( _failed, _texts )",
+      "formatString": "0.00%",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Network Drop Rate",
+      "description": "Drop rate across all towers for the same dates and times; the benchmark for tower comparisons.",
+      "expression": "CALCULATE ( [Drop Rate], REMOVEFILTERS ( 'Tower' ) )",
+      "formatString": "0.00%",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Drop Rate vs Network (bps)",
+      "description": "Drop rate minus the all-tower drop rate, in basis points (1 bp = 0.01 percentage points). Positive = worse than network.",
+      "expression": "VAR _rate = [Drop Rate]\nRETURN\n    IF ( NOT ISBLANK ( _rate ), ( _rate - [Network Drop Rate] ) * 10000 )",
+      "formatString": "+#,##0;-#,##0;0",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Drop Threshold Breach",
+      "description": "1 when the drop rate is above the selected threshold (default 10%), otherwise 0.",
+      "expression": "VAR _rate = [Drop Rate]\nRETURN\n    IF ( NOT ISBLANK ( _rate ), IF ( _rate > [Drop Rate Threshold Value], 1, 0 ) )",
+      "formatString": "0",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Towers Above Threshold",
+      "description": "Towers whose drop rate over the selection is above the threshold.",
+      "expression": "VAR _threshold = [Drop Rate Threshold Value]\nRETURN\n    IF (\n        NOT ISBLANK ( [Total Records] ),\n        COUNTROWS ( FILTER ( VALUES ( 'Tower'[Tower ID] ), [Drop Rate] > _threshold ) ) + 0\n    )",
+      "formatString": "#,##0",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Tower-Hours Above Threshold",
+      "description": "Individual tower-hours whose drop rate is above the threshold. Small hours are noisy; read with the p-chart.",
+      "expression": "VAR _threshold = [Drop Rate Threshold Value]\nRETURN\n    IF (\n        NOT ISBLANK ( [Total Records] ),\n        COUNTROWS (\n            FILTER (\n                SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Tower ID], 'Network Hourly'[Date], 'Network Hourly'[Time Key] ),\n                [Drop Rate] > _threshold\n            )\n        ) + 0\n    )",
+      "formatString": "#,##0",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Avg Answered Call Duration (s)",
+      "description": "Average length of answered voice calls, in seconds.",
+      "expression": "VAR _seconds =\n    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Total Duration Seconds] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Status] = \"Answered\" ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = \"Call\" ) )\nVAR _calls =\n    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Records] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Status] = \"Answered\" ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = \"Call\" ) )\nRETURN\n    DIVIDE ( _seconds, _calls )",
+      "formatString": "#,##0.0",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Avg Dropped Call Duration (s)",
+      "description": "Average time a voice call lasted before it dropped, in seconds.",
+      "expression": "VAR _seconds =\n    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Total Duration Seconds] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Status] = \"Dropped\" ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = \"Call\" ) )\nVAR _calls =\n    CALCULATE ( SUM ( 'Call Outcomes Hourly'[Records] ), KEEPFILTERS ( 'Call Outcomes Hourly'[Status] = \"Dropped\" ), KEEPFILTERS ( 'Call Outcomes Hourly'[Service Type] = \"Call\" ) )\nRETURN\n    DIVIDE ( _seconds, _calls )",
+      "formatString": "#,##0.0",
+      "displayFolder": "02 Reliability",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Call Share",
+      "description": "Voice calls as a share of all events.",
+      "expression": "DIVIDE ( [Total Calls], [Total Records] )",
+      "formatString": "0.0%",
+      "displayFolder": "03 Service Mix",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Text Share",
+      "description": "Texts as a share of all events.",
+      "expression": "DIVIDE ( [Total Texts], [Total Records] )",
+      "formatString": "0.0%",
+      "displayFolder": "03 Service Mix",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Call to Text Ratio",
+      "description": "Voice calls per text.",
+      "expression": "DIVIDE ( [Total Calls], [Total Texts] )",
+      "formatString": "0.00",
+      "displayFolder": "03 Service Mix",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Active Towers",
+      "description": "Towers with at least one record in the selection.",
+      "expression": "DISTINCTCOUNT ( 'Network Hourly'[Tower ID] )",
+      "formatString": "#,##0",
+      "displayFolder": "04 Towers & Geography",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Tower Traffic Share",
+      "description": "Tower records as a share of all towers in the current slicer selection.",
+      "expression": "DIVIDE ( [Total Records], CALCULATE ( [Total Records], ALLSELECTED ( 'Tower' ) ) )",
+      "formatString": "0.0%",
+      "displayFolder": "04 Towers & Geography",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Tower Drop Rate Rank",
+      "description": "Rank of the tower by drop rate among selected towers; 1 = worst.",
+      "expression": "IF (\n    HASONEVALUE ( 'Tower'[Tower] ) && NOT ISBLANK ( [Drop Rate] ),\n    RANKX ( ALLSELECTED ( 'Tower'[Tower] ), [Drop Rate], , DESC, DENSE )\n)",
+      "formatString": "#,##0",
+      "displayFolder": "04 Towers & Geography",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Worst Tower",
+      "description": "Tower with the highest drop rate in the selection.",
+      "expression": "VAR _top =\n    TOPN ( 1, FILTER ( VALUES ( 'Tower'[Tower] ), NOT ISBLANK ( [Drop Rate] ) ), [Drop Rate], DESC )\nRETURN\n    MAXX ( _top, 'Tower'[Tower] )",
+      "formatString": "",
+      "displayFolder": "04 Towers & Geography",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Worst Tower Drop Rate",
+      "description": "Highest tower drop rate in the selection.",
+      "expression": "MAXX ( VALUES ( 'Tower'[Tower] ), [Drop Rate] )",
+      "formatString": "0.00%",
+      "displayFolder": "04 Towers & Geography",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Traffic Concentration (HHI)",
+      "description": "Herfindahl-Hirschman Index (HHI) of tower traffic shares: 1/6 = 0.167 means evenly spread over 6 towers, 1 = all on one tower.",
+      "expression": "VAR _total = [Total Records]\nRETURN\n    IF ( NOT ISBLANK ( _total ), SUMX ( VALUES ( 'Tower'[Tower ID] ), DIVIDE ( [Total Records], _total ) ^ 2 ) )",
+      "formatString": "0.000",
+      "displayFolder": "04 Towers & Geography",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Records Prior Day",
+      "description": "Total Records one day earlier. Blank after the last data date.",
+      "expression": "IF ( MIN ( 'Date'[Date] ) <= [Last Data Date], CALCULATE ( [Total Records], DATEADD ( 'Date'[Date], -1, DAY ) ) )",
+      "formatString": "#,##0",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Records DoD %",
+      "description": "Day-over-day (DoD) change in Total Records.",
+      "expression": "VAR _current = [Total Records]\nVAR _prior = [Records Prior Day]\nRETURN\n    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ), DIVIDE ( _current - _prior, _prior ) )",
+      "formatString": "+0.0%;-0.0%;0.0%",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Records Same Day LW",
+      "description": "Total Records on the same weekday last week (LW). Blank after the last data date.",
+      "expression": "IF ( MIN ( 'Date'[Date] ) <= [Last Data Date], CALCULATE ( [Total Records], DATEADD ( 'Date'[Date], -7, DAY ) ) )",
+      "formatString": "#,##0",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Records WoW %",
+      "description": "Week-over-week (WoW) change in Total Records against the same weekday last week.",
+      "expression": "VAR _current = [Total Records]\nVAR _prior = [Records Same Day LW]\nRETURN\n    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ), DIVIDE ( _current - _prior, _prior ) )",
+      "formatString": "+0.0%;-0.0%;0.0%",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Records Rolling 7D",
+      "description": "Total Records in the 7 days ending on the last date in context (capped at the last data date). Blank until 7 full days of history exist.",
+      "expression": "VAR _last = [Last Data Date]\nVAR _end = MIN ( MAX ( 'Date'[Date] ), _last )\nRETURN\n    IF (\n        MIN ( 'Date'[Date] ) <= _last && _end - 6 >= [First Data Date],\n        CALCULATE ( [Total Records], DATESINPERIOD ( 'Date'[Date], _end, -7, DAY ) )\n    )",
+      "formatString": "#,##0",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Records WTD",
+      "description": "Week-to-date (WTD) records, weeks starting Monday.",
+      "expression": "VAR _last = [Last Data Date]\nVAR _end = MIN ( MAX ( 'Date'[Date] ), _last )\nVAR _weekStart = _end - WEEKDAY ( _end, 2 ) + 1\nRETURN\n    IF ( MIN ( 'Date'[Date] ) <= _last, CALCULATE ( [Total Records], DATESBETWEEN ( 'Date'[Date], _weekStart, _end ) ) )",
+      "formatString": "#,##0",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Records MTD",
+      "description": "Month-to-date (MTD) records.",
+      "expression": "IF ( MIN ( 'Date'[Date] ) <= [Last Data Date], CALCULATE ( [Total Records], DATESMTD ( 'Date'[Date] ) ) )",
+      "formatString": "#,##0",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Records Same Period LM",
+      "description": "Total Records for the same dates one month earlier (last month, LM), cut at the matching day so a partial month compares like for like.",
+      "expression": "VAR _last = [Last Data Date]\nVAR _cutoff = EDATE ( _last, -1 )\nRETURN\n    IF (\n        MIN ( 'Date'[Date] ) <= _last,\n        CALCULATE ( [Total Records], DATEADD ( 'Date'[Date], -1, MONTH ), 'Date'[Date] <= _cutoff )\n    )",
+      "formatString": "#,##0",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Records MoM %",
+      "description": "Month-over-month (MoM) change in Total Records, like-for-like days.",
+      "expression": "VAR _current = [Total Records]\nVAR _prior = [Records Same Period LM]\nRETURN\n    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ), DIVIDE ( _current - _prior, _prior ) )",
+      "formatString": "+0.0%;-0.0%;0.0%",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Records Cumulative",
+      "description": "Running total of records from the start of the data to the last date in context.",
+      "expression": "VAR _last = [Last Data Date]\nVAR _end = MIN ( MAX ( 'Date'[Date] ), _last )\nRETURN\n    IF ( MIN ( 'Date'[Date] ) <= _last, CALCULATE ( [Total Records], 'Date'[Date] <= _end ) )",
+      "formatString": "#,##0",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Drop Rate Prior Day",
+      "description": "Drop rate one day earlier.",
+      "expression": "IF ( MIN ( 'Date'[Date] ) <= [Last Data Date], CALCULATE ( [Drop Rate], DATEADD ( 'Date'[Date], -1, DAY ) ) )",
+      "formatString": "0.00%",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Drop Rate DoD (bps)",
+      "description": "Day-over-day change in drop rate, in basis points.",
+      "expression": "VAR _current = [Drop Rate]\nVAR _prior = [Drop Rate Prior Day]\nRETURN\n    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ), ( _current - _prior ) * 10000 )",
+      "formatString": "+#,##0;-#,##0;0",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Drop Rate Same Day LW",
+      "description": "Drop rate on the same weekday last week.",
+      "expression": "IF ( MIN ( 'Date'[Date] ) <= [Last Data Date], CALCULATE ( [Drop Rate], DATEADD ( 'Date'[Date], -7, DAY ) ) )",
+      "formatString": "0.00%",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Drop Rate WoW (bps)",
+      "description": "Week-over-week change in drop rate, in basis points.",
+      "expression": "VAR _current = [Drop Rate]\nVAR _prior = [Drop Rate Same Day LW]\nRETURN\n    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ), ( _current - _prior ) * 10000 )",
+      "formatString": "+#,##0;-#,##0;0",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Drop Rate Rolling 7D",
+      "description": "Drop rate over the 7 days ending on the last date in context (records-weighted).",
+      "expression": "VAR _last = [Last Data Date]\nVAR _end = MIN ( MAX ( 'Date'[Date] ), _last )\nRETURN\n    IF (\n        MIN ( 'Date'[Date] ) <= _last && _end - 6 >= [First Data Date],\n        CALCULATE ( [Drop Rate], DATESINPERIOD ( 'Date'[Date], _end, -7, DAY ) )\n    )",
+      "formatString": "0.00%",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Hour of Day Index",
+      "description": "Average hour in the selected time band relative to the average hour of the day (1.00 = typical).",
+      "expression": "DIVIDE ( [Avg Records per Hour], CALCULATE ( [Avg Records per Hour], REMOVEFILTERS ( 'Time' ) ) )",
+      "formatString": "0.00",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Weekend vs Weekday Volume %",
+      "description": "Average weekend day volume compared with the average weekday.",
+      "expression": "VAR _weekend = CALCULATE ( [Avg Records per Day], KEEPFILTERS ( 'Date'[Day Type] = \"Weekend\" ) )\nVAR _weekday = CALCULATE ( [Avg Records per Day], KEEPFILTERS ( 'Date'[Day Type] = \"Weekday\" ) )\nRETURN\n    DIVIDE ( _weekend - _weekday, _weekday )",
+      "formatString": "+0.0%;-0.0%;0.0%",
+      "displayFolder": "05 Time Intelligence",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Records",
+      "description": "Prophet point forecast of records (yhat), history and horizon.",
+      "expression": "SUM ( 'Forecast Hourly'[Forecast] )",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Lower Bound",
+      "description": "Sum of the 95% interval lower bounds. Exact for a single tower-hour; an approximation when summed.",
+      "expression": "SUM ( 'Forecast Hourly'[Forecast Lower] )",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Upper Bound",
+      "description": "Sum of the 95% interval upper bounds. Exact for a single tower-hour; an approximation when summed.",
+      "expression": "SUM ( 'Forecast Hourly'[Forecast Upper] )",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Actual Records",
+      "description": "Actual records held in the forecast table (history hours only); equals Total Records for the same selection.",
+      "expression": "SUM ( 'Forecast Hourly'[Actual] )",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Error",
+      "description": "Actual minus forecast over history hours. Positive = demand above forecast.",
+      "expression": "VAR _actual = CALCULATE ( SUM ( 'Forecast Hourly'[Actual] ), KEEPFILTERS ( 'Forecast Hourly'[Is Future] = \"No\" ) )\nVAR _forecast = CALCULATE ( SUM ( 'Forecast Hourly'[Forecast] ), KEEPFILTERS ( 'Forecast Hourly'[Is Future] = \"No\" ) )\nRETURN\n    IF ( NOT ISBLANK ( _actual ), _actual - _forecast )",
+      "formatString": "+#,##0;-#,##0;0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Abs Error",
+      "description": "Sum of absolute tower-hour forecast errors over history hours.",
+      "expression": "CALCULATE (\n    SUMX ( 'Forecast Hourly', ABS ( 'Forecast Hourly'[Actual] - 'Forecast Hourly'[Forecast] ) ),\n    KEEPFILTERS ( 'Forecast Hourly'[Is Future] = \"No\" )\n)",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "WAPE",
+      "description": "In-sample weighted absolute percentage error (WAPE) of the R Prophet forecast over history hours. Out-of-sample accuracy by model is in Forecast Model Summary (folder 10).",
+      "expression": "DIVIDE ( [Forecast Abs Error], CALCULATE ( SUM ( 'Forecast Hourly'[Actual] ), KEEPFILTERS ( 'Forecast Hourly'[Is Future] = \"No\" ) ) )",
+      "formatString": "0.0%",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "MAPE",
+      "description": "Mean absolute percentage error (MAPE) over tower-hours with actuals above zero. Sensitive to quiet hours; prefer WAPE.",
+      "expression": "CALCULATE (\n    AVERAGEX (\n        FILTER ( 'Forecast Hourly', 'Forecast Hourly'[Actual] > 0 ),\n        ABS ( 'Forecast Hourly'[Actual] - 'Forecast Hourly'[Forecast] ) / 'Forecast Hourly'[Actual]\n    ),\n    KEEPFILTERS ( 'Forecast Hourly'[Is Future] = \"No\" )\n)",
+      "formatString": "0.0%",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Bias %",
+      "description": "Forecast minus actual as a share of actual over history. Positive = over-forecasting.",
+      "expression": "VAR _actual = CALCULATE ( SUM ( 'Forecast Hourly'[Actual] ), KEEPFILTERS ( 'Forecast Hourly'[Is Future] = \"No\" ) )\nVAR _forecast = CALCULATE ( SUM ( 'Forecast Hourly'[Forecast] ), KEEPFILTERS ( 'Forecast Hourly'[Is Future] = \"No\" ) )\nRETURN\n    DIVIDE ( _forecast - _actual, _actual )",
+      "formatString": "+0.0%;-0.0%;0.0%",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Interval Coverage %",
+      "description": "Share of history tower-hours inside the R Prophet 95% band (in-sample). Calibrated ETS coverage is reported in notebook 05.",
+      "expression": "DIVIDE (\n    CALCULATE ( COUNTROWS ( 'Forecast Hourly' ), KEEPFILTERS ( 'Forecast Hourly'[Anomaly Type] = \"Within range\" ) ),\n    [History Tower-Hours]\n)",
+      "formatString": "0.0%",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Avg Interval Width",
+      "description": "Average width of the 95% interval per tower-hour, in records.",
+      "expression": "AVERAGEX ( 'Forecast Hourly', 'Forecast Hourly'[Forecast Upper] - 'Forecast Hourly'[Forecast Lower] )",
+      "formatString": "#,##0.0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Next 7D",
+      "description": "Calibrated ETS forecast of records for the 7 days after the last data date, for the selected towers; ignores date and time slicers. ETS was the most accurate model out of sample (notebook 05; decision Q5).",
+      "expression": "CALCULATE (\n    SUM ( 'ETS Forecast Hourly'[ETS Forecast] ),\n    REMOVEFILTERS ( 'Date' ),\n    REMOVEFILTERS ( 'Time' )\n)",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Busy Hour Load",
+      "description": "Highest calibrated ETS upper-bound hourly load in the next 7 days (towers in selection combined). Conservative planning value.",
+      "expression": "CALCULATE (\n    MAXX (\n        SUMMARIZE ( 'ETS Forecast Hourly', 'ETS Forecast Hourly'[Date], 'ETS Forecast Hourly'[Time Key] ),\n        CALCULATE ( SUM ( 'ETS Forecast Hourly'[ETS Upper] ) )\n    ),\n    REMOVEFILTERS ( 'Date' ),\n    REMOVEFILTERS ( 'Time' )\n)",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Capacity per Hour",
+      "description": "Assumed hourly capacity: each tower's clean 99th-percentile hour (incident hours excluded) times the capacity multiplier (default 1.25x), summed over selected towers. An assumption, not engineering data (decision Q4).",
+      "expression": "VAR _baseline = SUM ( 'Tower Scorecard'[Clean P99 Hour] )\nRETURN\n    IF ( NOT ISBLANK ( _baseline ), _baseline * [Capacity Multiplier Value] )",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Capacity Utilisation %",
+      "description": "Forecast busy-hour load as a share of assumed capacity. Above 100% signals likely saturation.",
+      "expression": "DIVIDE ( [Forecast Busy Hour Load], [Capacity per Hour] )",
+      "formatString": "0.0%",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Capacity Headroom %",
+      "description": "Spare capacity left at the forecast busy hour. Negative = forecast exceeds assumed capacity.",
+      "expression": "VAR _capacity = [Capacity per Hour]\nRETURN\n    DIVIDE ( _capacity - [Forecast Busy Hour Load], _capacity )",
+      "formatString": "+0.0%;-0.0%;0.0%",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Anomaly Hours",
+      "description": "Tower-hours flagged by the consensus detector (two or more of five detectors, or a CUSUM drift alarm) from notebook 06. Caught all four injected incidents at about 41% precision.",
+      "expression": "VAR _n =\n    CALCULATE ( COUNTROWS ( 'Anomaly Log' ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ) )\nRETURN\n    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Anomaly Rate %",
+      "description": "Consensus anomaly hours as a share of history tower-hours.",
+      "expression": "DIVIDE ( [Anomaly Hours], [History Tower-Hours] )",
+      "formatString": "0.0%",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Band Above-Range (Legacy)",
+      "description": "Legacy: tower-hours above the R Prophet upper bound.",
+      "expression": "VAR _n = CALCULATE ( COUNTROWS ( 'Forecast Hourly' ), KEEPFILTERS ( 'Forecast Hourly'[Anomaly Type] = \"Above range\" ) )\nRETURN\n    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection\\Legacy Forecast Band",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Band Below-Range (Legacy)",
+      "description": "Legacy: tower-hours below the R Prophet lower bound.",
+      "expression": "VAR _n = CALCULATE ( COUNTROWS ( 'Forecast Hourly' ), KEEPFILTERS ( 'Forecast Hourly'[Anomaly Type] = \"Below range\" ) )\nRETURN\n    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection\\Legacy Forecast Band",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Band Importance (Legacy)",
+      "description": "Legacy: records beyond the nearest R Prophet bound, summed over breach hours.",
+      "expression": "SUM ( 'Forecast Hourly'[Anomaly Importance] )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection\\Legacy Forecast Band",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Avg Forecast Band Severity (Legacy)",
+      "description": "Legacy: average records beyond the band per breach hour.",
+      "expression": "DIVIDE ( [Forecast Band Importance (Legacy)], [Forecast Band Breaches (Legacy)] )",
+      "formatString": "#,##0.0",
+      "displayFolder": "07 Anomaly Detection\\Legacy Forecast Band",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Towers with Anomalies",
+      "description": "Towers with at least one consensus anomaly hour in the selection.",
+      "expression": "VAR _n =\n    CALCULATE ( DISTINCTCOUNT ( 'Anomaly Log'[Tower ID] ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ) )\nRETURN\n    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Last Anomaly Time",
+      "description": "Start of the most recent consensus anomaly hour in the selection.",
+      "expression": "VAR _anomalies =\n    CALCULATETABLE (\n        SUMMARIZE ( 'Anomaly Log', 'Anomaly Log'[Date], 'Anomaly Log'[Time Key] ),\n        KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () )\n    )\nRETURN\n    MAXX ( _anomalies, 'Anomaly Log'[Date] + 'Anomaly Log'[Time Key] / 1440 )",
+      "formatString": "dd mmm yyyy hh:nn",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Logged Incidents",
+      "description": "Incidents in the ground-truth log for the selected towers (simulation only).",
+      "expression": "COUNTROWS ( 'Incident Log' )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Drop Rate CI Lower",
+      "description": "Lower bound of the 95% Wilson score confidence interval (CI) for the drop rate.",
+      "expression": "VAR _n = [Total Records]\nVAR _p = [Drop Rate]\nVAR _z = 1.96\nVAR _denominator = 1 + _z ^ 2 / _n\nVAR _centre = ( _p + _z ^ 2 / ( 2 * _n ) ) / _denominator\nVAR _half = _z * SQRT ( _p * ( 1 - _p ) / _n + _z ^ 2 / ( 4 * _n ^ 2 ) ) / _denominator\nRETURN\n    IF ( _n > 0, _centre - _half )",
+      "formatString": "0.00%",
+      "displayFolder": "08 Statistics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Drop Rate CI Upper",
+      "description": "Upper bound of the 95% Wilson score confidence interval (CI) for the drop rate.",
+      "expression": "VAR _n = [Total Records]\nVAR _p = [Drop Rate]\nVAR _z = 1.96\nVAR _denominator = 1 + _z ^ 2 / _n\nVAR _centre = ( _p + _z ^ 2 / ( 2 * _n ) ) / _denominator\nVAR _half = _z * SQRT ( _p * ( 1 - _p ) / _n + _z ^ 2 / ( 4 * _n ^ 2 ) ) / _denominator\nRETURN\n    IF ( _n > 0, _centre + _half )",
+      "formatString": "0.00%",
+      "displayFolder": "08 Statistics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "p-Chart Centre Line",
+      "description": "Average drop rate across everything in the slicer selection; centre line of the statistical process control p-chart.",
+      "expression": "CALCULATE ( [Drop Rate], ALLSELECTED () )",
+      "formatString": "0.00%",
+      "displayFolder": "08 Statistics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "p-Chart UCL",
+      "description": "Upper control limit (UCL): centre line + 3 standard errors for the records in each point.",
+      "expression": "VAR _pBar = [p-Chart Centre Line]\nVAR _n = [Total Records]\nRETURN\n    IF ( _n > 0, _pBar + 3 * SQRT ( _pBar * ( 1 - _pBar ) / _n ) )",
+      "formatString": "0.00%",
+      "displayFolder": "08 Statistics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "p-Chart LCL",
+      "description": "Lower control limit (LCL): centre line - 3 standard errors, floored at 0.",
+      "expression": "VAR _pBar = [p-Chart Centre Line]\nVAR _n = [Total Records]\nRETURN\n    IF ( _n > 0, MAX ( 0, _pBar - 3 * SQRT ( _pBar * ( 1 - _pBar ) / _n ) ) )",
+      "formatString": "0.00%",
+      "displayFolder": "08 Statistics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Out of Control Flag",
+      "description": "1 when the drop rate is outside the p-chart control limits (special-cause variation).",
+      "expression": "VAR _rate = [Drop Rate]\nRETURN\n    IF ( NOT ISBLANK ( _rate ), IF ( _rate > [p-Chart UCL] || _rate < [p-Chart LCL], 1, 0 ) )",
+      "formatString": "0",
+      "displayFolder": "08 Statistics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Drop Rate Z-Score",
+      "description": "Standard errors between this drop rate and the centre line; |z| > 3 matches the control limits.",
+      "expression": "VAR _pBar = [p-Chart Centre Line]\nVAR _n = [Total Records]\nVAR _rate = [Drop Rate]\nRETURN\n    IF ( _n > 0, DIVIDE ( _rate - _pBar, SQRT ( _pBar * ( 1 - _pBar ) / _n ) ) )",
+      "formatString": "0.00",
+      "displayFolder": "08 Statistics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Hourly Records Std Dev",
+      "description": "Sample standard deviation of records per tower-hour.",
+      "expression": "STDEVX.S (\n    SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Tower ID], 'Network Hourly'[Date], 'Network Hourly'[Time Key] ),\n    CALCULATE ( SUM ( 'Network Hourly'[Records] ) )\n)",
+      "formatString": "#,##0.0",
+      "displayFolder": "08 Statistics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Hourly Records Mean",
+      "description": "Mean records per tower-hour (unlike Avg Records per Hour, towers are not combined).",
+      "expression": "AVERAGEX (\n    SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Tower ID], 'Network Hourly'[Date], 'Network Hourly'[Time Key] ),\n    CALCULATE ( SUM ( 'Network Hourly'[Records] ) )\n)",
+      "formatString": "#,##0.0",
+      "displayFolder": "08 Statistics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Hourly Records CV",
+      "description": "Coefficient of variation (CV) of records per tower-hour: standard deviation / mean.",
+      "expression": "DIVIDE ( [Hourly Records Std Dev], [Hourly Records Mean] )",
+      "formatString": "0.0%",
+      "displayFolder": "08 Statistics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Hourly Records Median",
+      "description": "Median records per tower-hour.",
+      "expression": "MEDIANX (\n    SUMMARIZE ( 'Network Hourly', 'Network Hourly'[Tower ID], 'Network Hourly'[Date], 'Network Hourly'[Time Key] ),\n    CALCULATE ( SUM ( 'Network Hourly'[Records] ) )\n)",
+      "formatString": "#,##0",
+      "displayFolder": "08 Statistics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "PCMD Procedures",
+      "description": "Control-plane procedures recorded in Per Call Measurement Data (PCMD).",
+      "expression": "SUM ( 'Signalling Hourly'[Procedures] )",
+      "formatString": "#,##0",
+      "displayFolder": "09 Signalling (PCMD)",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Avg Procedure Duration (ms)",
+      "description": "Average procedure duration in milliseconds, weighted by procedure count.",
+      "expression": "DIVIDE ( SUM ( 'Signalling Hourly'[Total Duration ms] ), [PCMD Procedures] )",
+      "formatString": "#,##0.0",
+      "displayFolder": "09 Signalling (PCMD)",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Avg Hourly P95 Duration (ms)",
+      "description": "Procedure-weighted average of the hourly 95th percentile durations. An approximation of the true P95 across the selection.",
+      "expression": "DIVIDE ( SUMX ( 'Signalling Hourly', 'Signalling Hourly'[P95 Duration ms] * 'Signalling Hourly'[Procedures] ), [PCMD Procedures] )",
+      "formatString": "#,##0.0",
+      "displayFolder": "09 Signalling (PCMD)",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Peak Hourly P95 Duration (ms)",
+      "description": "Highest hourly 95th percentile duration in the selection (worst tower-hour-procedure).",
+      "expression": "MAX ( 'Signalling Hourly'[P95 Duration ms] )",
+      "formatString": "#,##0.0",
+      "displayFolder": "09 Signalling (PCMD)",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Slow Procedures",
+      "description": "Procedures that took more than 500 ms.",
+      "expression": "SUM ( 'Signalling Hourly'[Slow Procedures] )",
+      "formatString": "#,##0",
+      "displayFolder": "09 Signalling (PCMD)",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Slow Procedure Rate",
+      "description": "Share of procedures taking more than 500 ms.",
+      "expression": "DIVIDE ( [Slow Procedures], [PCMD Procedures] )",
+      "formatString": "0.00%",
+      "displayFolder": "09 Signalling (PCMD)",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Data Coverage Text",
+      "description": "Header text stating the data window and tower count.",
+      "expression": "\"Data: \" & FORMAT ( [First Data Date], \"dd mmm yyyy\" ) & \" to \" & FORMAT ( [Last Data Date], \"dd mmm yyyy\" )\n    & \" | \" & FORMAT ( CALCULATE ( [Active Towers], REMOVEFILTERS () ), \"0\" ) & \" towers | simulated data\"",
+      "formatString": "",
+      "displayFolder": "00 Narrative",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Headline Reliability Text",
+      "description": "One-sentence reliability headline for the selection. The week-over-week comparison appears only when a single day is selected.",
+      "expression": "VAR _rate = [Drop Rate]\nVAR _wow = IF ( HASONEVALUE ( 'Date'[Date] ), [Drop Rate WoW (bps)] )\nRETURN\n    IF (\n        ISBLANK ( _rate ),\n        \"No network data in this selection.\",\n        \"Drop rate \" & FORMAT ( _rate, \"0.00%\" )\n            & IF ( ISBLANK ( _wow ), \"\", \" (\" & FORMAT ( _wow, \"+#,##0;-#,##0;0\" ) & \" bps vs same day last week)\" )\n            & \". Highest: \" & [Worst Tower] & \" at \" & FORMAT ( [Worst Tower Drop Rate], \"0.00%\" ) & \".\"\n    )",
+      "formatString": "",
+      "displayFolder": "00 Narrative",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Anomaly Status Text",
+      "description": "One-sentence summary of consensus anomalies for the selection.",
+      "expression": "VAR _n = [Anomaly Hours]\nRETURN\n    IF (\n        ISBLANK ( _n ),\n        \"No network history in this selection.\",\n        FORMAT ( _n, \"#,##0\" ) & \" consensus anomaly tower-hours (\" & FORMAT ( [Anomaly Rate %], \"0.0%\" ) & \"): \"\n            & FORMAT ( [High-Severity Anomalies], \"#,##0\" ) & \" high and \" & FORMAT ( [Medium-Severity Anomalies], \"#,##0\" ) & \" medium severity.\"\n    )",
+      "formatString": "",
+      "displayFolder": "00 Narrative",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Selected Metric Title",
+      "description": "Dynamic visual title for charts driven by the Metric Selector field parameter.",
+      "expression": "VAR _selected =\n    SUMMARIZE ( 'Metric Selector', 'Metric Selector'[Metric Selector], 'Metric Selector'[Metric Selector Fields] )\nVAR _metric =\n    IF ( COUNTROWS ( _selected ) = 1, MAXX ( _selected, 'Metric Selector'[Metric Selector] ), \"Records\" )\nVAR _tower =\n    IF ( ISFILTERED ( 'Tower'[Tower] ) && HASONEVALUE ( 'Tower'[Tower] ), VALUES ( 'Tower'[Tower] ), \"all towers\" )\nRETURN\n    _metric & \" by \" & _tower",
+      "formatString": "",
+      "displayFolder": "99 Helpers",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Prophet Next 7D (Reference)",
+      "description": "R Prophet forecast for the 7-day horizon (previous logic of Forecast Next 7D), kept for comparison. Out of sample, ETS was more accurate (notebook 05).",
+      "expression": "CALCULATE (\n    [Forecast Records],\n    'Forecast Hourly'[Is Future] = \"Yes\",\n    REMOVEFILTERS ( 'Date' ),\n    REMOVEFILTERS ( 'Time' )\n)",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity\\Prophet Reference",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Prophet Busy Hour Load (Reference)",
+      "description": "Highest R Prophet upper-bound hourly load in the horizon (previous logic of Forecast Busy Hour Load), kept for comparison.",
+      "expression": "CALCULATE (\n    MAXX (\n        SUMMARIZE ( 'Forecast Hourly', 'Forecast Hourly'[Date], 'Forecast Hourly'[Time Key] ),\n        CALCULATE ( SUM ( 'Forecast Hourly'[Forecast Upper] ) )\n    ),\n    'Forecast Hourly'[Is Future] = \"Yes\",\n    REMOVEFILTERS ( 'Date' ),\n    REMOVEFILTERS ( 'Time' )\n)",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity\\Prophet Reference",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Capacity per Hour (Max-Hour Baseline)",
+      "description": "Previous capacity logic: highest observed hour x multiplier. Overstates capacity where the highest hour is an incident (Los Angeles flash crowd).",
+      "expression": "VAR _observedBusyHour = CALCULATE ( [Busy Hour Records], REMOVEFILTERS ( 'Date' ), REMOVEFILTERS ( 'Time' ) )\nRETURN\n    _observedBusyHour * [Capacity Multiplier Value]",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity\\Prophet Reference",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "ETS Forecast Records",
+      "description": "Calibrated ETS point forecast of records; responds to date, time and tower filters (use on charts of the horizon).",
+      "expression": "SUM ( 'ETS Forecast Hourly'[ETS Forecast] )",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "ETS Lower Bound",
+      "description": "Sum of calibrated 95% lower bounds. Exact for one tower-hour; an approximation when summed.",
+      "expression": "SUM ( 'ETS Forecast Hourly'[ETS Lower] )",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "ETS Upper Bound",
+      "description": "Sum of calibrated 95% upper bounds. Exact for one tower-hour; an approximation when summed.",
+      "expression": "SUM ( 'ETS Forecast Hourly'[ETS Upper] )",
+      "formatString": "#,##0",
+      "displayFolder": "06 Forecast & Capacity",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Band Breaches (Legacy)",
+      "description": "Previous anomaly logic: history tower-hours outside the R Prophet 95% band. About 5% precision against the incident log (notebook 06); kept for comparison only.",
+      "expression": "VAR _n =\n    CALCULATE ( COUNTROWS ( 'Forecast Hourly' ), KEEPFILTERS ( 'Forecast Hourly'[Anomaly Type] IN { \"Above range\", \"Below range\" } ) )\nRETURN\n    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection\\Legacy Forecast Band",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Forecast Band Breach Rate % (Legacy)",
+      "description": "Legacy forecast-band breaches as a share of history tower-hours.",
+      "expression": "DIVIDE ( [Forecast Band Breaches (Legacy)], [History Tower-Hours] )",
+      "formatString": "0.0%",
+      "displayFolder": "07 Anomaly Detection\\Legacy Forecast Band",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "High-Severity Anomalies",
+      "description": "Consensus anomaly hours where three or more detectors fired.",
+      "expression": "VAR _n =\n    CALCULATE ( COUNTROWS ( 'Anomaly Log' ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ), KEEPFILTERS ( 'Anomaly Log'[Severity] = \"High\" ) )\nRETURN\n    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Medium-Severity Anomalies",
+      "description": "Consensus anomaly hours with fewer than three detectors (or CUSUM only).",
+      "expression": "VAR _n =\n    CALCULATE ( COUNTROWS ( 'Anomaly Log' ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ), KEEPFILTERS ( 'Anomaly Log'[Severity] = \"Medium\" ) )\nRETURN\n    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Volume Anomalies",
+      "description": "Consensus anomalies where the volume detector fired (outages, flash crowds). Route to capacity and field operations.",
+      "expression": "VAR _n =\n    CALCULATE ( COUNTROWS ( 'Anomaly Log' ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ), KEEPFILTERS ( 'Anomaly Log'[Volume Flag] = TRUE () ) )\nRETURN\n    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Reliability Anomalies",
+      "description": "Consensus anomalies where the drop-rate z or CUSUM drift detector fired. Route to radio optimisation.",
+      "expression": "VAR _n =\n    CALCULATE (\n        COUNTROWS ( 'Anomaly Log' ),\n        KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ),\n        KEEPFILTERS ( FILTER ( ALL ( 'Anomaly Log'[Drop Rate Flag], 'Anomaly Log'[CUSUM Flag] ), 'Anomaly Log'[Drop Rate Flag] || 'Anomaly Log'[CUSUM Flag] ) )\n    )\nRETURN\n    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Signalling Anomalies",
+      "description": "Consensus anomalies where the signalling-latency detector fired. Route to the core-network team.",
+      "expression": "VAR _n =\n    CALCULATE ( COUNTROWS ( 'Anomaly Log' ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ), KEEPFILTERS ( 'Anomaly Log'[Signalling Flag] = TRUE () ) )\nRETURN\n    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Detector Flags (Any)",
+      "description": "Tower-hours flagged by at least one detector, including single-detector (low severity) flags that do not alert.",
+      "expression": "VAR _n = COUNTROWS ( 'Anomaly Log' )\nRETURN\n    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Incident-Matched Anomalies",
+      "description": "Consensus anomaly hours that fall inside a logged incident (simulation ground truth).",
+      "expression": "VAR _n =\n    CALCULATE ( COUNTROWS ( 'Anomaly Log' ), KEEPFILTERS ( 'Anomaly Log'[Consensus] = TRUE () ), KEEPFILTERS ( NOT ISBLANK ( 'Anomaly Log'[Ground Truth Incident] ) ) )\nRETURN\n    IF ( NOT ISBLANK ( [History Tower-Hours] ), _n + 0 )",
+      "formatString": "#,##0",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Anomaly Precision %",
+      "description": "Share of consensus anomaly hours inside a logged incident (simulation ground truth).",
+      "expression": "DIVIDE ( [Incident-Matched Anomalies], [Anomaly Hours] )",
+      "formatString": "0.0%",
+      "displayFolder": "07 Anomaly Detection",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Tower Risk Score",
+      "description": "Composite risk score 0-100 from notebook 08 (reliability gap 30%, drop trend 20%, anomalies 20%, capacity 20%, signalling 10%). Exact for one tower; the average for several.",
+      "expression": "AVERAGE ( 'Tower Scorecard'[Risk Score] )",
+      "formatString": "0",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Tower Risk Tier",
+      "description": "High, Medium or Low for a single tower; blank when several tiers are in the selection.",
+      "expression": "SELECTEDVALUE ( 'Tower Scorecard'[Risk Tier] )",
+      "formatString": "",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "High-Risk Towers",
+      "description": "Towers in the High risk tier (score >= 60).",
+      "expression": "CALCULATE ( COUNTROWS ( 'Tower Scorecard' ), KEEPFILTERS ( 'Tower Scorecard'[Risk Tier] = \"High\" ) ) + 0",
+      "formatString": "#,##0",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Medium-Risk Towers",
+      "description": "Towers in the Medium risk tier (35-59).",
+      "expression": "CALCULATE ( COUNTROWS ( 'Tower Scorecard' ), KEEPFILTERS ( 'Tower Scorecard'[Risk Tier] = \"Medium\" ) ) + 0",
+      "formatString": "#,##0",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Load-Adjusted Reliability Gap",
+      "description": "Actual drops vs drops expected at the network's load curve (incident hours excluded). Positive = structurally worse than load explains. Exact for one tower; the average for several.",
+      "expression": "AVERAGE ( 'Tower Scorecard'[Reliability Gap] )",
+      "formatString": "+0.0%;-0.0%;0.0%",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Recent Drop Trend (pp)",
+      "description": "Drop-rate change 13-26 May vs 29 Apr-12 May, percentage points. Exact for one tower; the average for several.",
+      "expression": "AVERAGE ( 'Tower Scorecard'[Drop Trend pp] )",
+      "formatString": "+0.00;-0.00;0.00",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Recommended Actions",
+      "description": "Playbook actions for a single selected tower (notebook 08).",
+      "expression": "IF ( HASONEVALUE ( 'Tower'[Tower] ), MAX ( 'Tower Scorecard'[Recommended Actions] ) )",
+      "formatString": "",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Capacity Status",
+      "description": "At risk / Watch / OK for a single tower, from the calibrated ETS upper bound vs assumed capacity.",
+      "expression": "SELECTEDVALUE ( 'Tower Scorecard'[Capacity Status] )",
+      "formatString": "",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Towers on Capacity Watch",
+      "description": "Towers whose forecast busy hour (upper bound) is at least 90% of assumed capacity.",
+      "expression": "CALCULATE ( COUNTROWS ( 'Tower Scorecard' ), KEEPFILTERS ( 'Tower Scorecard'[Capacity Status Sort] <= 2 ) ) + 0",
+      "formatString": "#,##0",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Next Maintenance Window",
+      "description": "Best 3-hour maintenance window in the next 7 days for a single tower (lowest forecast upper bound).",
+      "expression": "VAR _start = CALCULATE ( MIN ( 'Maintenance Windows'[Window Start] ), KEEPFILTERS ( 'Maintenance Windows'[Window Rank] = 1 ) )\nVAR _end = CALCULATE ( MIN ( 'Maintenance Windows'[Window End] ), KEEPFILTERS ( 'Maintenance Windows'[Window Rank] = 1 ) )\nRETURN\n    IF ( HASONEVALUE ( 'Tower'[Tower] ) && NOT ISBLANK ( _start ), FORMAT ( _start, \"ddd dd mmm hh:nn\" ) & \" - \" & FORMAT ( _end, \"hh:nn\" ) )",
+      "formatString": "",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Best Model WAPE",
+      "description": "Lowest out-of-sample WAPE across benchmarked models (incident hours excluded).",
+      "expression": "CALCULATE ( MIN ( 'Forecast Model Summary'[WAPE] ), REMOVEFILTERS ( 'Forecast Model Summary' ) )",
+      "formatString": "0.0%",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Best Forecast Model",
+      "description": "Model with the lowest out-of-sample WAPE (used for Forecast Next 7D).",
+      "expression": "CALCULATE ( MAX ( 'Forecast Model Summary'[Model] ), REMOVEFILTERS ( 'Forecast Model Summary' ), 'Forecast Model Summary'[Model Rank] = 1 )",
+      "formatString": "",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Model WAPE",
+      "description": "Out-of-sample WAPE of the model in context (use with Forecast Model Summary[Model]).",
+      "expression": "IF ( HASONEVALUE ( 'Forecast Model Summary'[Model] ), MAX ( 'Forecast Model Summary'[WAPE] ) )",
+      "formatString": "0.0%",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Model Peak Coverage",
+      "description": "Raw 95% interval coverage in the evening peak for the model in context (before calibration).",
+      "expression": "IF ( HASONEVALUE ( 'Forecast Model Summary'[Model] ), MAX ( 'Forecast Model Summary'[Peak Coverage] ) )",
+      "formatString": "0.0%",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Hypotheses Supported",
+      "description": "Hypotheses with a Supported verdict.",
+      "expression": "CALCULATE ( COUNTROWS ( 'Hypothesis Verdicts' ), KEEPFILTERS ( 'Hypothesis Verdicts'[Verdict] = \"Supported\" ) ) + 0",
+      "formatString": "#,##0",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Hypotheses Partly Supported",
+      "description": "Hypotheses with a Partly Supported verdict.",
+      "expression": "CALCULATE ( COUNTROWS ( 'Hypothesis Verdicts' ), KEEPFILTERS ( 'Hypothesis Verdicts'[Verdict] = \"Partly Supported\" ) ) + 0",
+      "formatString": "#,##0",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Hypotheses Rejected",
+      "description": "Hypotheses with a Rejected verdict.",
+      "expression": "CALCULATE ( COUNTROWS ( 'Hypothesis Verdicts' ), KEEPFILTERS ( 'Hypothesis Verdicts'[Verdict] = \"Rejected\" ) ) + 0",
+      "formatString": "#,##0",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Consensus Detector Precision",
+      "description": "Precision of the consensus detector against the incident log (notebook 06).",
+      "expression": "CALCULATE ( MAX ( 'Detector Scorecard'[Precision] ), REMOVEFILTERS ( 'Detector Scorecard' ), 'Detector Scorecard'[Detector] = \"Consensus\" )",
+      "formatString": "0.0%",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Legacy Detector Precision",
+      "description": "Precision of the legacy forecast-band rule against the incident log (notebook 06).",
+      "expression": "CALCULATE ( MAX ( 'Detector Scorecard'[Precision] ), REMOVEFILTERS ( 'Detector Scorecard' ), 'Detector Scorecard'[Detector] = \"Forecast interval (current)\" )",
+      "formatString": "0.0%",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Detector Precision",
+      "description": "Precision of the detector in context (use with Detector Scorecard[Detector]).",
+      "expression": "IF ( HASONEVALUE ( 'Detector Scorecard'[Detector] ), MAX ( 'Detector Scorecard'[Precision] ) )",
+      "formatString": "0.0%",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    },
+    {
+      "table": "_Measures",
+      "name": "Detector False Flags per Week",
+      "description": "False flags per week for the detector in context.",
+      "expression": "IF ( HASONEVALUE ( 'Detector Scorecard'[Detector] ), MAX ( 'Detector Scorecard'[False Flags per Week] ) )",
+      "formatString": "#,##0.0",
+      "displayFolder": "10 Python Analytics",
+      "isHidden": false
+    }
+  ],
+  "relationships": [
+    {
+      "name": "'Network Hourly_Date_Date_Date'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Network Hourly'.Date",
+      "toColumn": "Date.Date"
+    },
+    {
+      "name": "'Network Hourly_Time Key_Time_Time Key'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Network Hourly'.'Time Key'",
+      "toColumn": "Time.'Time Key'"
+    },
+    {
+      "name": "'Network Hourly_Tower ID_Tower_Tower ID'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Network Hourly'.'Tower ID'",
+      "toColumn": "Tower.'Tower ID'"
+    },
+    {
+      "name": "'Network Minute_Date_Date_Date'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Network Minute'.Date",
+      "toColumn": "Date.Date"
+    },
+    {
+      "name": "'Network Minute_Time Key_Time_Time Key'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Network Minute'.'Time Key'",
+      "toColumn": "Time.'Time Key'"
+    },
+    {
+      "name": "'Network Minute_Tower ID_Tower_Tower ID'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Network Minute'.'Tower ID'",
+      "toColumn": "Tower.'Tower ID'"
+    },
+    {
+      "name": "'Network Daily_Date_Date_Date'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Network Daily'.Date",
+      "toColumn": "Date.Date"
+    },
+    {
+      "name": "'Network Daily_Tower ID_Tower_Tower ID'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Network Daily'.'Tower ID'",
+      "toColumn": "Tower.'Tower ID'"
+    },
+    {
+      "name": "'Forecast Hourly_Date_Date_Date'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Forecast Hourly'.Date",
+      "toColumn": "Date.Date"
+    },
+    {
+      "name": "'Forecast Hourly_Time Key_Time_Time Key'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Forecast Hourly'.'Time Key'",
+      "toColumn": "Time.'Time Key'"
+    },
+    {
+      "name": "'Forecast Hourly_Tower ID_Tower_Tower ID'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Forecast Hourly'.'Tower ID'",
+      "toColumn": "Tower.'Tower ID'"
+    },
+    {
+      "name": "'Call Outcomes Hourly_Date_Date_Date'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Call Outcomes Hourly'.Date",
+      "toColumn": "Date.Date"
+    },
+    {
+      "name": "'Call Outcomes Hourly_Time Key_Time_Time Key'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Call Outcomes Hourly'.'Time Key'",
+      "toColumn": "Time.'Time Key'"
+    },
+    {
+      "name": "'Call Outcomes Hourly_Tower ID_Tower_Tower ID'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Call Outcomes Hourly'.'Tower ID'",
+      "toColumn": "Tower.'Tower ID'"
+    },
+    {
+      "name": "'Signalling Hourly_Date_Date_Date'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Signalling Hourly'.Date",
+      "toColumn": "Date.Date"
+    },
+    {
+      "name": "'Signalling Hourly_Time Key_Time_Time Key'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Signalling Hourly'.'Time Key'",
+      "toColumn": "Time.'Time Key'"
+    },
+    {
+      "name": "'Signalling Hourly_Tower ID_Tower_Tower ID'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Signalling Hourly'.'Tower ID'",
+      "toColumn": "Tower.'Tower ID'"
+    },
+    {
+      "name": "'Incident Log_Tower ID_Tower_Tower ID'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Incident Log'.'Tower ID'",
+      "toColumn": "Tower.'Tower ID'"
+    },
+    {
+      "name": "'Tower Scorecard 1to1 Tower'",
+      "crossFilteringBehavior": "bothDirections",
+      "isActive": true,
+      "fromCardinality": "one",
+      "fromColumn": "'Tower Scorecard'.'Tower ID'",
+      "toColumn": "Tower.'Tower ID'"
+    },
+    {
+      "name": "'Anomaly Log_Date_Date_Date'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Anomaly Log'.Date",
+      "toColumn": "Date.Date"
+    },
+    {
+      "name": "'Anomaly Log_Time Key_Time_Time Key'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Anomaly Log'.'Time Key'",
+      "toColumn": "Time.'Time Key'"
+    },
+    {
+      "name": "'Anomaly Log_Tower ID_Tower_Tower ID'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Anomaly Log'.'Tower ID'",
+      "toColumn": "Tower.'Tower ID'"
+    },
+    {
+      "name": "'ETS Forecast Hourly_Date_Date_Date'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'ETS Forecast Hourly'.Date",
+      "toColumn": "Date.Date"
+    },
+    {
+      "name": "'ETS Forecast Hourly_Time Key_Time_Time Key'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'ETS Forecast Hourly'.'Time Key'",
+      "toColumn": "Time.'Time Key'"
+    },
+    {
+      "name": "'ETS Forecast Hourly_Tower ID_Tower_Tower ID'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'ETS Forecast Hourly'.'Tower ID'",
+      "toColumn": "Tower.'Tower ID'"
+    },
+    {
+      "name": "'Maintenance Windows_Tower ID_Tower_Tower ID'",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true,
+      "fromColumn": "'Maintenance Windows'.'Tower ID'",
+      "toColumn": "Tower.'Tower ID'"
+    }
+  ]
+}

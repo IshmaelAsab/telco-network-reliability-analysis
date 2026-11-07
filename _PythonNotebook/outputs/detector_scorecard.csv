@@ -1,0 +1,8 @@
+detector,flags,precision,incident_hours_flagged,incidents_detected,false_flags_per_week,INC-01 (Signalling slowdown),INC-02 (Site outage),INC-03 (Gradual degradation),INC-04 (Flash crowd)
+Forecast interval (current),332,0.05120481927710843,0.07555555555555556,3,39.375,missed,0 h,10 h,0 h
+Volume remainder,64,0.171875,0.04888888888888889,4,6.625,21 h,0 h,65 h,0 h
+Drop-rate z,181,0.47513812154696133,0.38222222222222224,3,11.875,6 h,missed,38 h,0 h
+Signalling z,71,0.7464788732394366,0.23555555555555555,2,2.25,0 h,missed,missed,0 h
+Isolation Forest,216,0.27314814814814814,0.26222222222222225,4,19.625,6 h,0 h,42 h,0 h
+CUSUM drift,66,0.7121212121212122,0.2088888888888889,4,2.375,10 h,3 h,42 h,0 h
+Consensus,189,0.4126984126984127,0.3466666666666667,4,13.875,6 h,0 h,42 h,0 h

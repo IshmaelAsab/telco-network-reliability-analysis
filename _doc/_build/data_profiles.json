@@ -1,0 +1,566 @@
+{
+ "Network Minute": {
+  "file": "cdr_stream_minute_gold.csv",
+  "grain": "Tower x minute (rows only for minutes with events)",
+  "rows": 401308,
+  "columns": 13,
+  "period": "01 Apr 2023 to 26 May 2023",
+  "facts": [
+   "401,308 rows cover 83% of the 483,840 tower-minutes; empty minutes have no row.",
+   "Busiest single tower-minute: 43 records; median non-empty minute: 3.",
+   "Records total 1,384,919, identical to the hour and day tables (reconciled in notebook 01)."
+  ],
+  "use": "Busy-minute and per-minute KPIs (Avg Records per Minute, Busy Minute Records); divides by calendar minutes so gaps count as zero.",
+  "chart": "ds_images/data/network_minute.png",
+  "sample": {
+   "columns": [
+    "Timestamp",
+    "Tower",
+    "Answered",
+    "Dropped",
+    "Missed",
+    "Records"
+   ],
+   "rows": [
+    [
+     "2023-04-01 00:00",
+     "Sacramento",
+     "2",
+     "0",
+     "0",
+     "2"
+    ],
+    [
+     "2023-04-01 00:01",
+     "Sacramento",
+     "2",
+     "0",
+     "0",
+     "2"
+    ],
+    [
+     "2023-04-01 00:03",
+     "Sacramento",
+     "1",
+     "0",
+     "0",
+     "1"
+    ],
+    [
+     "2023-04-01 00:04",
+     "Sacramento",
+     "1",
+     "0",
+     "0",
+     "1"
+    ]
+   ]
+  }
+ },
+ "Network Hourly": {
+  "file": "cdr_stream_hour_gold.csv",
+  "grain": "Tower x hour (complete: every tower-hour has a row)",
+  "rows": 8064,
+  "columns": 13,
+  "period": "01 Apr 2023 to 26 May 2023",
+  "facts": [
+   "6 towers x 56 days x 24 hours = 8,064 rows, no gaps.",
+   "1,384,919 CDR events: 843,876 calls and 541,043 texts; 50,654 dropped, 47,119 missed.",
+   "Daily volume grew from 23,084 a day in the first week to 26,888 in the last."
+  ],
+  "use": "Main reliability and traffic fact: drop, miss and answer rates, time intelligence, tower ranking, load-adjusted gap.",
+  "chart": "ds_images/data/network_hourly.png",
+  "sample": {
+   "columns": [
+    "Timestamp",
+    "Tower",
+    "Calls",
+    "Texts",
+    "Dropped",
+    "Records"
+   ],
+   "rows": [
+    [
+     "2023-04-01 00:00",
+     "Sacramento",
+     "19",
+     "22",
+     "0",
+     "41"
+    ],
+    [
+     "2023-04-01 01:00",
+     "Sacramento",
+     "11",
+     "17",
+     "0",
+     "28"
+    ],
+    [
+     "2023-04-01 02:00",
+     "Sacramento",
+     "13",
+     "17",
+     "0",
+     "30"
+    ],
+    [
+     "2023-04-01 03:00",
+     "Sacramento",
+     "12",
+     "13",
+     "0",
+     "25"
+    ]
+   ]
+  }
+ },
+ "Network Daily": {
+  "file": "cdr_stream_day_gold.csv",
+  "grain": "Tower x day",
+  "rows": 336,
+  "columns": 13,
+  "period": "01 Apr 2023 to 26 May 2023",
+  "facts": [
+   "336 rows (6 towers x 56 days); also the source of tower location (city, county, latitude, longitude).",
+   "Weekend vs weekday volume: Los Angeles +30%; Oakland -9%; Sacramento -9%; San Diego +26%; San Francisco -37%; San Jose -37%."
+  ],
+  "use": "Daily trend visuals, the Tower dimension (location for the map) and weekday/weekend comparisons.",
+  "chart": "ds_images/data/network_daily.png",
+  "sample": {
+   "columns": [
+    "Date",
+    "Tower",
+    "Day Name",
+    "Day Type",
+    "Records"
+   ],
+   "rows": [
+    [
+     "2023-04-01 00:00",
+     "Sacramento",
+     "Saturday",
+     "Weekend",
+     "2019"
+    ],
+    [
+     "2023-04-02 00:00",
+     "Sacramento",
+     "Sunday",
+     "Weekend",
+     "2065"
+    ],
+    [
+     "2023-04-03 00:00",
+     "Sacramento",
+     "Monday",
+     "Weekday",
+     "2304"
+    ],
+    [
+     "2023-04-04 00:00",
+     "Sacramento",
+     "Tuesday",
+     "Weekday",
+     "2304"
+    ]
+   ]
+  }
+ },
+ "Call Outcomes Hourly": {
+  "file": "cdr_status_type_hour_gold.csv",
+  "grain": "Tower x hour x status x service type",
+  "rows": 39949,
+  "columns": 7,
+  "period": "01 Apr 2023 to 26 May 2023",
+  "facts": [
+   "Voice calls: 4.53% dropped, 4.27% missed; texts: 2.29% dropped, 2.06% missed.",
+   "Dropped calls last 67 s on average against 207 s for answered calls, so customers notice them."
+  ],
+  "use": "Call vs text reliability, call-duration KPIs and the Call Drop Rate / Text Failure Rate measures.",
+  "chart": "ds_images/data/call_outcomes.png",
+  "sample": {
+   "columns": [
+    "Timestamp",
+    "Tower",
+    "Status",
+    "Service Type",
+    "Records",
+    "Total Duration Seconds"
+   ],
+   "rows": [
+    [
+     "2023-04-01 00:00",
+     "Sacramento",
+     "Answered",
+     "Call",
+     "18",
+     "3256"
+    ],
+    [
+     "2023-04-01 00:00",
+     "Sacramento",
+     "Answered",
+     "Text",
+     "21",
+     "270"
+    ],
+    [
+     "2023-04-01 00:00",
+     "Sacramento",
+     "Missed",
+     "Call",
+     "1",
+     "13"
+    ],
+    [
+     "2023-04-01 00:00",
+     "Sacramento",
+     "Missed",
+     "Text",
+     "1",
+     "9"
+    ]
+   ]
+  }
+ },
+ "Signalling Hourly": {
+  "file": "pcmd_stream_hour_gold.csv",
+  "grain": "Tower x hour x procedure",
+  "rows": 24191,
+  "columns": 9,
+  "period": "01 Apr 2023 to 26 May 2023",
+  "facts": [
+   "1,386,308 signalling procedures across 3 procedure types.",
+   "Network average 196.4 ms; 7.73% of procedures are slow.",
+   "No call identifier is shared with the CDR feed, so signalling is linked to outcomes per tower-hour."
+  ],
+  "use": "Signalling (PCMD) page, signalling anomaly detector and the H8 test (latency vs drops).",
+  "chart": "ds_images/data/signalling.png",
+  "sample": {
+   "columns": [
+    "Timestamp",
+    "Tower",
+    "Procedure",
+    "Procedures",
+    "Total Duration ms",
+    "P95 Duration ms"
+   ],
+   "rows": [
+    [
+     "2023-04-01 00:00",
+     "Sacramento",
+     "Procedure 11",
+     "15",
+     "913.91",
+     "122.073"
+    ],
+    [
+     "2023-04-01 00:00",
+     "Sacramento",
+     "Procedure 15",
+     "17",
+     "1887.01",
+     "234.02"
+    ],
+    [
+     "2023-04-01 00:00",
+     "Sacramento",
+     "Procedure 16",
+     "9",
+     "1280.15",
+     "238.96"
+    ],
+    [
+     "2023-04-01 01:00",
+     "Sacramento",
+     "Procedure 11",
+     "12",
+     "1174.42",
+     "294.579"
+    ]
+   ]
+  }
+ },
+ "Forecast Hourly (Prophet)": {
+  "file": "cdr_hour_forecast.csv",
+  "grain": "Tower x hour, history plus a 7-day horizon",
+  "rows": 9072,
+  "columns": 7,
+  "period": "01 Apr 2023 to 02 Jun 2023",
+  "facts": [
+   "8,064 history rows and 1,008 future rows (7 days x 24 hours x 6 towers).",
+   "332 history tower-hours fall outside the 95% band: the legacy alert rule, kept for reference."
+  ],
+  "use": "Legacy forecast-band measures and the historical fit; forward-looking measures use the ETS forecast instead.",
+  "chart": "ds_images/data/forecast_prophet.png",
+  "sample": {
+   "columns": [
+    "Timestamp",
+    "Actual",
+    "Forecast",
+    "Forecast Lower",
+    "Forecast Upper",
+    "Anomaly Type"
+   ],
+   "rows": [
+    [
+     "2023-04-01 00:00",
+     "41.0",
+     "29.47",
+     "10.215",
+     "49.067",
+     "Within range"
+    ],
+    [
+     "2023-04-01 01:00",
+     "28.0",
+     "30.872",
+     "11.38",
+     "49.646",
+     "Within range"
+    ],
+    [
+     "2023-04-01 02:00",
+     "30.0",
+     "30.608",
+     "10.409",
+     "51.056",
+     "Within range"
+    ],
+    [
+     "2023-04-01 03:00",
+     "25.0",
+     "27.857",
+     "8.359",
+     "48.873",
+     "Within range"
+    ]
+   ]
+  }
+ },
+ "Incident Log": {
+  "file": "incident_log.csv",
+  "grain": "One row per incident",
+  "rows": 4,
+  "columns": 8,
+  "period": "24 Apr to 20 May 2023",
+  "facts": [
+   "INC-01 San Jose Signalling slowdown (24 Apr to 25 Apr); INC-02 Oakland Site outage (09 May to 09 May); INC-03 Sacramento Gradual degradation (12 May to 18 May); INC-04 Los Angeles Flash crowd (20 May to 20 May)."
+  ],
+  "use": "Scores every anomaly detector (precision, time to detect) and labels incident hours in the Anomaly Log.",
+  "chart": "ds_images/data/incidents.png",
+  "sample": {
+   "columns": [
+    "Incident ID",
+    "Tower",
+    "Incident Type",
+    "Start",
+    "End"
+   ],
+   "rows": [
+    [
+     "INC-01",
+     "San Jose",
+     "Signalling slowdown",
+     "2023-04-24 00:00",
+     "2023-04-25 23:59"
+    ],
+    [
+     "INC-02",
+     "Oakland",
+     "Site outage",
+     "2023-05-09 14:00",
+     "2023-05-09 17:59"
+    ],
+    [
+     "INC-03",
+     "Sacramento",
+     "Gradual degradation",
+     "2023-05-12 00:00",
+     "2023-05-18 23:59"
+    ],
+    [
+     "INC-04",
+     "Los Angeles",
+     "Flash crowd",
+     "2023-05-20 17:00",
+     "2023-05-20 21:59"
+    ]
+   ]
+  }
+ },
+ "Tower Scorecard": {
+  "file": "tower_scorecard.csv (notebook 08)",
+  "grain": "One row per tower (1:1 with Tower)",
+  "rows": 6,
+  "columns": 20,
+  "period": "Scored on 13-26 May 2023; forecast week 27 May to 2 Jun",
+  "facts": [
+   "Risk = load-adjusted reliability gap 30%, drop-rate trend 20%, anomaly rate 20%, capacity utilisation 20%, signalling time 10%.",
+   "Tiers: Los Angeles 72 High, Sacramento 56 Medium, Oakland 32 Low, San Diego 27 Low, San Jose 18 Low, San Francisco 12 Low."
+  ],
+  "use": "Risk tier slicer, Tower Risk Score, recommended actions and next maintenance window on the Executive Overview and Tower Detail.",
+  "chart": "ds_images/data/tower_scorecard.png",
+  "sample": {
+   "columns": [
+    "Tower",
+    "risk_score",
+    "risk_tier",
+    "status"
+   ],
+   "rows": [
+    [
+     "Los Angeles",
+     "71.7",
+     "High",
+     "Watch (upper bound >= 90%)"
+    ],
+    [
+     "Sacramento",
+     "55.6",
+     "Medium",
+     "Watch (upper bound >= 90%)"
+    ],
+    [
+     "Oakland",
+     "32.2",
+     "Low",
+     "OK"
+    ],
+    [
+     "San Diego",
+     "27.0",
+     "Low",
+     "Watch (upper bound >= 90%)"
+    ]
+   ]
+  }
+ },
+ "Anomaly Log": {
+  "file": "anomaly_log.csv (notebook 06)",
+  "grain": "Tower-hour flagged by at least one detector",
+  "rows": 667,
+  "columns": 22,
+  "period": "1 Apr to 26 May 2023",
+  "facts": [
+   "667 tower-hours flagged by any detector; 189 meet the consensus rule (48 High, 141 Medium).",
+   "124 flagged hours fall inside a logged incident (used for scoring only)."
+  ],
+  "use": "Anomaly Detection page, Tower Detail alerts and every anomaly measure (consensus detector).",
+  "chart": "ds_images/data/anomaly_log.png",
+  "sample": {
+   "columns": [
+    "Timestamp",
+    "Tower",
+    "severity",
+    "detectors",
+    "n_detectors"
+   ],
+   "rows": [
+    [
+     "2023-04-02 09:00",
+     "Los Angeles",
+     "Low",
+     "Volume remainder",
+     "1"
+    ],
+    [
+     "2023-04-02 17:00",
+     "Los Angeles",
+     "Medium",
+     "Volume remainder, Isolation Forest",
+     "2"
+    ],
+    [
+     "2023-04-02 19:00",
+     "Los Angeles",
+     "Medium",
+     "Volume remainder, Isolation Forest",
+     "2"
+    ],
+    [
+     "2023-04-06 00:00",
+     "Los Angeles",
+     "Medium",
+     "Drop-rate z, Isolation Forest",
+     "2"
+    ]
+   ]
+  }
+ },
+ "ETS Forecast Hourly": {
+  "file": "python_forecast_hourly.csv (notebook 05)",
+  "grain": "Tower x hour, 7-day horizon",
+  "rows": 1008,
+  "columns": 10,
+  "period": "27 May to 02 Jun 2023",
+  "facts": [
+   "Next 7 days: 185,100 records forecast network-wide (calibrated 95% range per hour).",
+   "Intervals are scaled per daypart so held-out evening-peak coverage reaches about 96%."
+  ],
+  "use": "Forecast Next 7D, Forecast Busy Hour Load, Capacity Utilisation % and the forecast chart (production forecast).",
+  "chart": "ds_images/data/ets_forecast.png",
+  "sample": {
+   "columns": [
+    "Timestamp",
+    "Tower",
+    "Forecast",
+    "Lower",
+    "Upper",
+    "Daypart"
+   ],
+   "rows": [
+    [
+     "2023-05-27 00:00",
+     "Los Angeles",
+     "129.634",
+     "102.435",
+     "162.292",
+     "Night"
+    ],
+    [
+     "2023-05-27 01:00",
+     "Los Angeles",
+     "127.813",
+     "100.613",
+     "160.471",
+     "Night"
+    ],
+    [
+     "2023-05-27 02:00",
+     "Los Angeles",
+     "134.048",
+     "106.849",
+     "166.706",
+     "Night"
+    ],
+    [
+     "2023-05-27 03:00",
+     "Los Angeles",
+     "134.584",
+     "107.385",
+     "167.242",
+     "Night"
+    ]
+   ]
+  }
+ },
+ "Python reference tables": {
+  "file": "maintenance_windows.csv, detector_scorecard.csv, forecast_model_summary.csv, hypothesis_verdicts.csv",
+  "grain": "Small reference tables",
+  "rows": 33,
+  "columns": null,
+  "period": "Fixed results of the latest notebook run",
+  "facts": [
+   "Maintenance Windows: 12 rows, the two lowest-impact 3-hour windows per tower in the forecast week.",
+   "Detector Scorecard: 7 detectors scored against the incident log; consensus precision 41.3%.",
+   "Forecast Model Summary: 6 models ranked by WAPE; ETS chosen at 6.9%.",
+   "Hypothesis Verdicts: 8 hypotheses \u2014 Supported 5, Partly Supported 2, Rejected 1."
+  ],
+  "use": "Statistical Insights page, Forecast & Capacity model table, maintenance windows and the evidence behind every recommendation.",
+  "chart": "ds_images/data/detectors.png",
+  "chart2": "ds_images/data/models.png",
+  "sample": null
+ }
+}

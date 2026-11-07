@@ -1,0 +1,42 @@
+/// Network reliability semantic model: tower-level call detail records, signalling, Prophet forecasts and anomalies. Star schema around Date, Time and Tower.
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-GB
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Gold Folder","Date","Time","Tower","Network Hourly","Network Minute","Network Daily","Forecast Hourly","Call Outcomes Hourly","Signalling Hourly","Incident Log"]
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+ref table Date
+ref table Time
+ref table Tower
+ref table 'Network Hourly'
+ref table 'Network Minute'
+ref table 'Network Daily'
+ref table 'Forecast Hourly'
+ref table 'Call Outcomes Hourly'
+ref table 'Signalling Hourly'
+ref table 'Incident Log'
+ref table 'Drop Rate Threshold'
+ref table 'Capacity Multiplier'
+ref table _Measures
+ref table 'Metric Selector'
+ref table 'Tower Scorecard'
+ref table 'Anomaly Log'
+ref table 'ETS Forecast Hourly'
+ref table 'Maintenance Windows'
+ref table 'Hypothesis Verdicts'
+ref table 'Detector Scorecard'
+ref table 'Forecast Model Summary'
+ref table Glossary
+
+ref cultureInfo en-US
+

@@ -1,0 +1,106 @@
+relationship 'Network Hourly_Date_Date_Date'
+	fromColumn: 'Network Hourly'.Date
+	toColumn: Date.Date
+
+relationship 'Network Hourly_Time Key_Time_Time Key'
+	fromColumn: 'Network Hourly'.'Time Key'
+	toColumn: Time.'Time Key'
+
+relationship 'Network Hourly_Tower ID_Tower_Tower ID'
+	fromColumn: 'Network Hourly'.'Tower ID'
+	toColumn: Tower.'Tower ID'
+
+relationship 'Network Minute_Date_Date_Date'
+	fromColumn: 'Network Minute'.Date
+	toColumn: Date.Date
+
+relationship 'Network Minute_Time Key_Time_Time Key'
+	fromColumn: 'Network Minute'.'Time Key'
+	toColumn: Time.'Time Key'
+
+relationship 'Network Minute_Tower ID_Tower_Tower ID'
+	fromColumn: 'Network Minute'.'Tower ID'
+	toColumn: Tower.'Tower ID'
+
+relationship 'Network Daily_Date_Date_Date'
+	fromColumn: 'Network Daily'.Date
+	toColumn: Date.Date
+
+relationship 'Network Daily_Tower ID_Tower_Tower ID'
+	fromColumn: 'Network Daily'.'Tower ID'
+	toColumn: Tower.'Tower ID'
+
+relationship 'Forecast Hourly_Date_Date_Date'
+	fromColumn: 'Forecast Hourly'.Date
+	toColumn: Date.Date
+
+relationship 'Forecast Hourly_Time Key_Time_Time Key'
+	fromColumn: 'Forecast Hourly'.'Time Key'
+	toColumn: Time.'Time Key'
+
+relationship 'Forecast Hourly_Tower ID_Tower_Tower ID'
+	fromColumn: 'Forecast Hourly'.'Tower ID'
+	toColumn: Tower.'Tower ID'
+
+relationship 'Call Outcomes Hourly_Date_Date_Date'
+	fromColumn: 'Call Outcomes Hourly'.Date
+	toColumn: Date.Date
+
+relationship 'Call Outcomes Hourly_Time Key_Time_Time Key'
+	fromColumn: 'Call Outcomes Hourly'.'Time Key'
+	toColumn: Time.'Time Key'
+
+relationship 'Call Outcomes Hourly_Tower ID_Tower_Tower ID'
+	fromColumn: 'Call Outcomes Hourly'.'Tower ID'
+	toColumn: Tower.'Tower ID'
+
+relationship 'Signalling Hourly_Date_Date_Date'
+	fromColumn: 'Signalling Hourly'.Date
+	toColumn: Date.Date
+
+relationship 'Signalling Hourly_Time Key_Time_Time Key'
+	fromColumn: 'Signalling Hourly'.'Time Key'
+	toColumn: Time.'Time Key'
+
+relationship 'Signalling Hourly_Tower ID_Tower_Tower ID'
+	fromColumn: 'Signalling Hourly'.'Tower ID'
+	toColumn: Tower.'Tower ID'
+
+relationship 'Incident Log_Tower ID_Tower_Tower ID'
+	fromColumn: 'Incident Log'.'Tower ID'
+	toColumn: Tower.'Tower ID'
+
+relationship 'Tower Scorecard 1to1 Tower'
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'Tower Scorecard'.'Tower ID'
+	toColumn: Tower.'Tower ID'
+
+relationship 'Anomaly Log_Date_Date_Date'
+	fromColumn: 'Anomaly Log'.Date
+	toColumn: Date.Date
+
+relationship 'Anomaly Log_Time Key_Time_Time Key'
+	fromColumn: 'Anomaly Log'.'Time Key'
+	toColumn: Time.'Time Key'
+
+relationship 'Anomaly Log_Tower ID_Tower_Tower ID'
+	fromColumn: 'Anomaly Log'.'Tower ID'
+	toColumn: Tower.'Tower ID'
+
+relationship 'ETS Forecast Hourly_Date_Date_Date'
+	fromColumn: 'ETS Forecast Hourly'.Date
+	toColumn: Date.Date
+
+relationship 'ETS Forecast Hourly_Time Key_Time_Time Key'
+	fromColumn: 'ETS Forecast Hourly'.'Time Key'
+	toColumn: Time.'Time Key'
+
+relationship 'ETS Forecast Hourly_Tower ID_Tower_Tower ID'
+	fromColumn: 'ETS Forecast Hourly'.'Tower ID'
+	toColumn: Tower.'Tower ID'
+
+relationship 'Maintenance Windows_Tower ID_Tower_Tower ID'
+	fromColumn: 'Maintenance Windows'.'Tower ID'
+	toColumn: Tower.'Tower ID'
+

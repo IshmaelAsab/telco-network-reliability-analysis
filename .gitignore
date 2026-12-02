@@ -244,3 +244,13 @@ _doc/_build/report_images/
 _doc/_build/ds_images/pages/
 _doc/_build/ds_images/visuals/
 _doc/_build/health_model_catalog.json
+
+# AI assistant prompts and instructions (kept local, not published)
+*[Pp]rompt*.md
+prompts/
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.claude/
+.cursor/
+.cursorrules
